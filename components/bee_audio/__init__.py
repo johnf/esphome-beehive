@@ -27,12 +27,9 @@ CONF_FRAMES = "frames"
 CONF_BANDS = "bands"
 CONF_LOW = "low"
 CONF_HIGH = "high"
-CONF_COLONY_PROMINENCE_THRESHOLD = "colony_prominence_threshold"
-CONF_QUEENLESS_THRESHOLD = "queenless_threshold"
+CONF_HUM_THRESHOLD = "hum_threshold"
+CONF_NO_COLONY_AFTER = "no_colony_after"
 CONF_QUEEN_PIPING_THRESHOLD = "queen_piping_threshold"
-CONF_ACTIVE_THRESHOLD = "active_threshold"
-CONF_NORMAL_THRESHOLD = "normal_threshold"
-CONF_PRE_SWARM_CENTROID = "pre_swarm_centroid"
 CONF_MODULATION_DURATION = "modulation_duration"
 CONF_MODULATION_BAND = "modulation_band"
 CONF_MODULATION_RATE = "modulation_rate"
@@ -83,12 +80,11 @@ CONFIG_SCHEMA = cv.Schema(
         cv.Optional(CONF_BANDS, default={}): cv.Schema(
             {cv.Optional(key): BAND_SCHEMA for key in BANDS}
         ),
-        cv.Optional(CONF_COLONY_PROMINENCE_THRESHOLD, default="3dB"): cv.decibel,
-        cv.Optional(CONF_QUEENLESS_THRESHOLD, default="6dB"): cv.decibel,
-        cv.Optional(CONF_QUEEN_PIPING_THRESHOLD, default="10dB"): cv.decibel,
-        cv.Optional(CONF_ACTIVE_THRESHOLD, default="-95dB"): cv.decibel,
-        cv.Optional(CONF_NORMAL_THRESHOLD, default="-105dB"): cv.decibel,
-        cv.Optional(CONF_PRE_SWARM_CENTROID, default="400Hz"): cv.frequency,
+        cv.Optional(CONF_HUM_THRESHOLD, default="6dB"): cv.decibel,
+        cv.Optional(
+            CONF_NO_COLONY_AFTER, default="2d"
+        ): cv.positive_time_period_milliseconds,
+        cv.Optional(CONF_QUEEN_PIPING_THRESHOLD, default="15dB"): cv.decibel,
         cv.Optional(CONF_MODULATION_DURATION, default="10s"): cv.All(
             cv.positive_time_period_milliseconds,
             cv.Range(min=cv.TimePeriod(seconds=4), max=cv.TimePeriod(seconds=60)),
@@ -143,16 +139,9 @@ async def to_code(config):
         if band_conf := config[CONF_BANDS].get(key):
             cg.add(var.set_band(band, band_conf[CONF_LOW], band_conf[CONF_HIGH]))
 
-    cg.add(
-        var.set_colony_prominence_threshold(
-            config[CONF_COLONY_PROMINENCE_THRESHOLD]
-        )
-    )
-    cg.add(var.set_queenless_threshold(config[CONF_QUEENLESS_THRESHOLD]))
+    cg.add(var.set_hum_threshold(config[CONF_HUM_THRESHOLD]))
+    cg.add(var.set_no_colony_after(config[CONF_NO_COLONY_AFTER]))
     cg.add(var.set_queen_piping_threshold(config[CONF_QUEEN_PIPING_THRESHOLD]))
-    cg.add(var.set_active_threshold(config[CONF_ACTIVE_THRESHOLD]))
-    cg.add(var.set_normal_threshold(config[CONF_NORMAL_THRESHOLD]))
-    cg.add(var.set_pre_swarm_centroid(config[CONF_PRE_SWARM_CENTROID]))
     cg.add(
         var.set_modulation_duration(
             config[CONF_MODULATION_DURATION].total_milliseconds

@@ -39,12 +39,9 @@ substitutions:
   # Audio analysis. Band levels are mean power spectral density in dB re
   # full-scale^2/Hz, independent of fft_size. See README "Audio Baseline".
   audio_frames: "4"
-  audio_colony_prominence_threshold: "3dB"
-  audio_queenless_threshold: "6dB"
-  audio_queen_piping_threshold: "10dB"
-  audio_active_threshold: "-95dB"
-  audio_normal_threshold: "-105dB"
-  audio_pre_swarm_centroid: "400Hz"
+  audio_hum_threshold: "6dB"
+  audio_no_colony_after: "2d"
+  audio_queen_piping_threshold: "15dB"
   # Seconds of audio for the modulation spectrum (colony strength proxy).
   # Longer is steadier but the device stays awake for the whole capture.
   audio_modulation_duration: "10s"
@@ -82,7 +79,7 @@ external_components:
 
 deep_sleep:
   id: deep_sleep_control
-  run_duration: 60s # Max awake time before forced sleep
+  run_duration: 90s # Max awake time before forced sleep
   sleep_duration: ${measurement_interval_ms}ms
 
 # Home Assistant subscribes as soon as the API connects and shows any entity
@@ -119,12 +116,9 @@ bee_audio:
   fft_size: 2048
   # Number of consecutive FFT frames averaged per reading (~256ms each)
   frames: ${audio_frames}
-  colony_prominence_threshold: ${audio_colony_prominence_threshold}
-  queenless_threshold: ${audio_queenless_threshold}
+  hum_threshold: ${audio_hum_threshold}
+  no_colony_after: ${audio_no_colony_after}
   queen_piping_threshold: ${audio_queen_piping_threshold}
-  active_threshold: ${audio_active_threshold}
-  normal_threshold: ${audio_normal_threshold}
-  pre_swarm_centroid: ${audio_pre_swarm_centroid}
   modulation_duration: ${audio_modulation_duration}
   update_interval: never
 
@@ -287,6 +281,9 @@ text_sensor:
     hive_state:
       name: "Hive State"
       id: hive_state
+    queen_state:
+      name: "Queen State"
+      id: queen_state
   # A text sensor because a float timestamp only resolves to ~2 minutes
   - platform: template
     name: "Last Wake"

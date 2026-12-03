@@ -4,6 +4,7 @@
 #include "esphome/components/sensor/sensor.h"
 #include "esphome/components/text_sensor/text_sensor.h"
 #include "esphome/core/component.h"
+#include "piping.h"
 
 #include "driver/i2s_std.h"
 #include "dsps_fft2r.h"
@@ -40,15 +41,7 @@ inline constexpr FrequencyBand DEFAULT_BANDS[BAND_COUNT] = {
     {876.0f, 1080.0f}, // BAND_QUEENLESS_HIGH
 };
 
-enum class HiveState {
-  QUIET,
-  NORMAL,
-  ACTIVE,
-  QUEEN_ACTIVITY,
-  QUEENLESS,
-  PRE_SWARM,
-  NO_COLONY
-};
+enum class HiveState { QUIET, HUMMING, NO_COLONY };
 
 class BeeAudioComponent : public PollingComponent {
 public:
@@ -70,16 +63,11 @@ public:
   void set_band(Band band, float low_hz, float high_hz) {
     this->bands_[band] = {low_hz, high_hz};
   }
-  void set_colony_prominence_threshold(float db) {
-    this->colony_prominence_threshold_db_ = db;
-  }
-  void set_queenless_threshold(float db) { this->queenless_threshold_db_ = db; }
+  void set_hum_threshold(float db) { this->hum_threshold_db_ = db; }
+  void set_no_colony_after(uint32_t ms) { this->no_colony_after_ms_ = ms; }
   void set_queen_piping_threshold(float db) {
     this->queen_piping_threshold_db_ = db;
   }
-  void set_active_threshold(float db) { this->active_threshold_db_ = db; }
-  void set_normal_threshold(float db) { this->normal_threshold_db_ = db; }
-  void set_pre_swarm_centroid(float hz) { this->pre_swarm_centroid_hz_ = hz; }
 
   // Modulation spectrum configuration
   void set_modulation_duration(uint32_t ms) {
@@ -117,6 +105,9 @@ public:
   void set_hive_state_sensor(text_sensor::TextSensor *sensor) {
     this->hive_state_sensor_ = sensor;
   }
+  void set_queen_state_sensor(text_sensor::TextSensor *sensor) {
+    this->queen_state_sensor_ = sensor;
+  }
 
 protected:
   int i2s_lrclk_pin_{0};
@@ -129,12 +120,9 @@ protected:
   FrequencyBand bands_[BAND_COUNT] = {
       DEFAULT_BANDS[0], DEFAULT_BANDS[1], DEFAULT_BANDS[2], DEFAULT_BANDS[3],
       DEFAULT_BANDS[4], DEFAULT_BANDS[5], DEFAULT_BANDS[6]};
-  float colony_prominence_threshold_db_{3.0f};
-  float queenless_threshold_db_{6.0f};
-  float queen_piping_threshold_db_{10.0f};
-  float active_threshold_db_{-95.0f};
-  float normal_threshold_db_{-105.0f};
-  float pre_swarm_centroid_hz_{400.0f};
+  float hum_threshold_db_{6.0f};
+  uint32_t no_colony_after_ms_{172800000};
+  float queen_piping_threshold_db_{15.0f};
 
   uint32_t modulation_duration_ms_{10000};
   FrequencyBand modulation_band_{150.0f, 250.0f};
@@ -169,6 +157,9 @@ protected:
   float modulation_index_{0.0f};
   float modulation_frequency_{0.0f};
 
+  PipingTracker tooting_{TOOTING};
+  PipingTracker quacking_{QUACKING};
+
   sensor::Sensor *band_sensors_[BAND_COUNT] = {};
   sensor::Sensor *dominant_frequency_sensor_{nullptr};
   sensor::Sensor *sound_level_rms_sensor_{nullptr};
@@ -177,6 +168,7 @@ protected:
   sensor::Sensor *modulation_frequency_sensor_{nullptr};
   binary_sensor::BinarySensor *queen_piping_sensor_{nullptr};
   text_sensor::TextSensor *hive_state_sensor_{nullptr};
+  text_sensor::TextSensor *queen_state_sensor_{nullptr};
 
   float band_power_[BAND_COUNT] = {};
 
@@ -186,9 +178,11 @@ protected:
   void free_buffers_();
   bool discard_startup_samples_();
   bool capture_and_analyse_();
-  bool modulation_enabled_() const {
+  bool long_capture_enabled_() const {
     return this->modulation_index_sensor_ != nullptr ||
-           this->modulation_frequency_sensor_ != nullptr;
+           this->modulation_frequency_sensor_ != nullptr ||
+           this->queen_piping_sensor_ != nullptr ||
+           this->queen_state_sensor_ != nullptr;
   }
   bool allocate_modulation_buffers_();
   bool capture_modulation_();
@@ -198,8 +192,8 @@ protected:
   float calculate_band_power_(const FrequencyBand &band) const;
   float calculate_dominant_frequency_() const;
   float calculate_spectral_centroid_() const;
-  bool detect_queen_piping_() const;
-  HiveState classify_hive_state_(float centroid) const;
+  void publish_piping_();
+  HiveState classify_hive_state_();
   static const char *hive_state_to_string_(HiveState state);
   int hz_to_bin_(float hz) const;
 };

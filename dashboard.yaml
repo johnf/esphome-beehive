@@ -29,8 +29,8 @@ views:
       grid_options:
         columns: 12
     - type: tile
-      entity: binary_sensor.beehive_monitor_queen_piping_detected
-      name: Queen piping
+      entity: sensor.beehive_monitor_queen_state
+      name: Queen state
       icon: mdi:crown
       color: red
       grid_options:

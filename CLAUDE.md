@@ -26,12 +26,9 @@ to detect bee colony health indicators.
 | fft_size | 256, 512, 1024, 2048, 4096 | 2048 |
 | frames | 1-32 | 4 |
 | bands.<name>.low/high | frequency | research defaults in bee_audio.h |
-| colony_prominence_threshold | dB | 3dB |
-| queenless_threshold | dB | 6dB |
-| queen_piping_threshold | dB | 10dB |
-| active_threshold | dB | -95dB |
-| normal_threshold | dB | -105dB |
-| pre_swarm_centroid | frequency | 400Hz |
+| hum_threshold | dB | 6dB |
+| no_colony_after | time | 2d |
+| queen_piping_threshold | dB | 15dB |
 | modulation_duration | 4-60s | 10s |
 | modulation_band.low/high | frequency | 150-250Hz |
 | modulation_rate.low/high | frequency | 10-25Hz |
@@ -44,7 +41,7 @@ Modulation spectrum (Abdollahi et al. 2026, arXiv 2607.20386): a 100 ms /
 over 256-hop segments gives modulation power 0-40 Hz. `modulation_index` is the
 percentage of 1-40 Hz envelope power inside `modulation_rate`;
 `modulation_frequency` is the peak rate. The capture only runs when one of
-those sensors is configured.
+those sensors or a queen piping sensor is configured.
 
 ## Building
 
@@ -71,8 +68,9 @@ components/
     __init__.py       # Hub component configuration
     sensor.py         # Frequency band sensors
     binary_sensor.py  # Queen piping detection
-    text_sensor.py    # Hive state classification
+    text_sensor.py    # Hive and queen states
     bee_audio.h       # C++ header
+    piping.h          # Tooting and quacking detection, no ESP dependencies
     bee_audio.cpp     # ESP-IDF I2S + ESP-DSP FFT implementation
 beehive-monitor.yaml  # Main ESPHome package configuration
 example.yaml          # Device config used for local builds and CI
