@@ -6,8 +6,8 @@ temperature, and humidity monitoring.
 
 ## Features
 
-- **Audio Analysis**: FFT-based frequency band monitoring to detect queen
-  piping, queenless conditions, and pre-swarm behaviour
+- **Audio Analysis**: FFT-based monitoring to detect colony hum and queen
+  piping
 - **Weight Monitoring**: Track hive weight changes using 4x 50kg load cells via
   NAU7802 ADC
 - **Environmental Sensing**: Temperature and humidity via SHT40 sensor
@@ -487,7 +487,7 @@ from the bottom edge. If you drill elsewhere, update `left_holes_y`.
    #   i2s_bclk_pin: "GPIO3"
    #   i2s_din_pin: "GPIO7"
    #   ina226_solar_address: "0x40"
-   #   audio_active_threshold: "-95dB"
+   #   audio_hum_threshold: "6dB"
    ```
 
    A complete working example is in [example.yaml](example.yaml).
@@ -642,27 +642,24 @@ the strongest modulation rate. Both are new and uncalibrated: log them for a
 season alongside inspections before trusting them, and compare night-time
 readings (roughly 8-11 pm, when foragers are home) rather than daytime ones.
 The band and rate can be overridden with `modulation_band:` and
-`modulation_rate:` blocks on the `bee_audio` component. Omit both modulation
-sensors to skip the capture entirely and shorten awake time.
+`modulation_rate:` blocks on the `bee_audio` component. Queen piping is found
+in the same capture, so omit the modulation and queen sensors to skip it and
+shorten awake time.
 
 The classification thresholds are exposed as substitutions and will need
 tuning for your microphone placement, hive size and background noise:
 
 | Substitution | Default | Meaning |
 |--------------|---------|---------|
-| `audio_colony_prominence_threshold` | 3dB | Worker band less than this above the low-frequency band → `no_colony` |
-| `audio_active_threshold` | -95dB | Worker band above this → `active` |
-| `audio_normal_threshold` | -105dB | Baseline band above this → `normal`, below → `quiet` |
-| `audio_queenless_threshold` | 6dB | Both queenless bands this far above baseline → `queenless` |
-| `audio_queen_piping_threshold` | 10dB | Tooting or quacking this far above baseline → piping |
-| `audio_pre_swarm_centroid` | 400Hz | Centroid above this while active → `pre_swarm` |
+| `audio_hum_threshold` | 6dB | Baseline band this far above the worker band → `humming` |
+| `audio_no_colony_after` | 2d | No hum for this long → `no_colony` |
+| `audio_queen_piping_threshold` | 15dB | A note this far above the surrounding frequencies counts as piping |
 | `audio_modulation_duration` | 10s | Audio captured for the modulation spectrum (4-60 s) |
 
 To tune, record the band sensors in Home Assistant for a few days and set
-`audio_normal_threshold` between the quietest night-time baseline level and the
-daytime level, and `audio_active_threshold` around the worker band level on a
-busy afternoon. The band edges themselves can be overridden with a `bands:`
-block on the `bee_audio` component, for example:
+`audio_hum_threshold` between the gap (baseline minus worker) on a quiet night
+and the gap on a hot afternoon. The band edges themselves can be overridden with
+a `bands:` block on the `bee_audio` component, for example:
 
 ```yaml
 bee_audio:
@@ -721,13 +718,25 @@ The system classifies the hive into one of these states:
 
 | State | Description |
 |-------|-------------|
-| `quiet` | Very low activity, possibly night-time or cold |
-| `normal` | Typical colony activity |
-| `active` | Elevated worker activity |
-| `queen_activity` | Queen piping detected (tooting or quacking) |
-| `queenless` | Elevated mid/high frequency bands indicating queenless colony |
-| `pre_swarm` | Elevated spectral centroid with high activity |
-| `no_colony` | No bee hum: the worker band isn't above the low-frequency background. Checked first |
+| `humming` | Colony hum heard in two readings in a row. Loudest on hot afternoons |
+| `quiet` | No hum, which is normal at night and in cool weather |
+| `no_colony` | No hum for `audio_no_colony_after`. The timer restarts on power-up or a firmware update |
+
+### Queen State
+
+Piping from virgin queens, found by its pitch and rhythm in the modulation
+capture. A laying queen is silent, so `not_heard` says nothing about whether the
+colony has a queen.
+
+| State | Description |
+|-------|-------------|
+| `not_heard` | No piping in this reading |
+| `tooting` | A virgin queen has emerged |
+| `quacking` | Queens are still in their cells |
+| `tooting_and_quacking` | Both, so a swarm may follow |
+
+Queens pipe in short bouts that a 10 second capture can miss. Raise
+`audio_modulation_duration` to 30s while queens are due.
 
 ## Power Consumption
 
@@ -790,28 +799,23 @@ Example automations:
 
 ```yaml
 automation:
-  - alias: 'Alert on Queenless Hive'
+  - alias: 'Alert on Silent Hive'
     trigger:
       - platform: state
-        entity_id: text_sensor.beehive_monitor_hive_state
-        to: 'queenless'
-        for:
-          hours: 1
+        entity_id: sensor.beehive_monitor_hive_state
+        to: 'no_colony'
     action:
       - service: notify.mobile_app
         data:
           title: 'Beehive Alert'
-          message: 'Hive may be queenless - check colony!'
+          message: 'No hum for days - check the colony!'
 
-  # Piping is detected from a one-second sample every five minutes, so a
-  # single detection may be noise. Require it to persist across two readings.
+  # Queens pipe in short bouts, so alert on a single reading
   - alias: 'Alert on Queen Piping'
     trigger:
       - platform: state
         entity_id: binary_sensor.beehive_monitor_queen_piping_detected
         to: 'on'
-        for:
-          minutes: 6
     action:
       - service: notify.mobile_app
         data:
@@ -912,7 +916,7 @@ Contributions are welcome! Please open an issue or submit a pull request.
 
 ## References
 
-- [Bee Audio Analysis Research](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7506584/) - Scientific basis for frequency bands
+- [Decoding the Behavior of a Queenless Colony Using Sound Signals](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10669568/) - Source of the queenless frequency bands
 - [Abdollahi et al. 2026, Modulation Tensorgrams for Colony Strength](https://arxiv.org/abs/2607.20386) - Basis for the modulation spectrum sensors
 - [ESPHome Documentation](https://esphome.io/)
 - [ESP-DSP Library](https://github.com/espressif/esp-dsp)

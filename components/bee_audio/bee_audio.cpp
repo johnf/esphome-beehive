@@ -1,6 +1,8 @@
 #include "bee_audio.h"
 #include "esphome/core/application.h"
 #include "esphome/core/log.h"
+#include "esp_attr.h"
+#include "esp_rtc_time.h"
 #include <algorithm>
 #include <cinttypes>
 #include <cmath>
@@ -29,6 +31,13 @@ static const size_t MOD_SEGMENT = 256;
 static const size_t MOD_HOP = MOD_SEGMENT / 2;
 // Modulation rates below this are treated as drift rather than buzz dynamics
 static const float MOD_MIN_HZ = 1.0f;
+
+// A single noisy reading must not count as a colony
+static const uint8_t HUM_MIN_READINGS = 2;
+
+// Retained through deep sleep, cleared by any other reset
+RTC_DATA_ATTR static uint64_t last_hum_us = 0;
+RTC_DATA_ATTR static uint8_t hum_streak = 0;
 
 static size_t next_power_of_two(size_t n) {
   size_t p = 1;
@@ -71,7 +80,7 @@ void BeeAudioComponent::setup() {
   }
 
   size_t fft_table_size = this->fft_size_;
-  if (this->modulation_enabled_()) {
+  if (this->long_capture_enabled_()) {
     this->stft_window_ = this->sample_rate_ / STFT_WINDOWS_PER_SECOND;
     this->stft_hop_ = this->sample_rate_ / STFT_HOPS_PER_SECOND;
     this->stft_fft_size_ = next_power_of_two(this->stft_window_);
@@ -151,25 +160,15 @@ void BeeAudioComponent::update() {
     this->spectral_centroid_sensor_->publish_state(centroid);
   }
 
-  bool piping = this->detect_queen_piping_();
-  if (piping) {
-    ESP_LOGD(TAG, "Queen piping detected! Tooting: %.1f dB, Quacking: %.1f dB "
-                  "above baseline",
-             this->band_power_[BAND_TOOTING] - this->band_power_[BAND_BASELINE],
-             this->band_power_[BAND_QUACKING] - this->band_power_[BAND_BASELINE]);
-  }
-  if (this->queen_piping_sensor_ != nullptr) {
-    this->queen_piping_sensor_->publish_state(piping);
-  }
-
   if (this->hive_state_sensor_ != nullptr) {
-    HiveState state = this->classify_hive_state_(centroid);
+    HiveState state = this->classify_hive_state_();
     this->hive_state_sensor_->publish_state(hive_state_to_string_(state));
   }
 
-  if (this->modulation_enabled_()) {
+  if (this->long_capture_enabled_()) {
     if (this->capture_modulation_()) {
       this->analyse_envelope_();
+      this->publish_piping_();
       ESP_LOGD(TAG, "Modulation index: %.1f%%, peak modulation: %.1f Hz",
                this->modulation_index_, this->modulation_frequency_);
       if (this->modulation_index_sensor_ != nullptr) {
@@ -202,17 +201,12 @@ void BeeAudioComponent::dump_config() {
     ESP_LOGCONFIG(TAG, "  Band %s: %.0f-%.0f Hz", BAND_NAMES[b],
                   this->bands_[b].low_hz, this->bands_[b].high_hz);
   }
-  ESP_LOGCONFIG(TAG, "  Colony Prominence Threshold: %.1f dB",
-                this->colony_prominence_threshold_db_);
-  ESP_LOGCONFIG(TAG, "  Queenless Threshold: %.1f dB",
-                this->queenless_threshold_db_);
+  ESP_LOGCONFIG(TAG, "  Hum Threshold: %.1f dB", this->hum_threshold_db_);
+  ESP_LOGCONFIG(TAG, "  No Colony After: %" PRIu32 " h",
+                this->no_colony_after_ms_ / 3600000);
   ESP_LOGCONFIG(TAG, "  Queen Piping Threshold: %.1f dB",
                 this->queen_piping_threshold_db_);
-  ESP_LOGCONFIG(TAG, "  Active Threshold: %.1f dB", this->active_threshold_db_);
-  ESP_LOGCONFIG(TAG, "  Normal Threshold: %.1f dB", this->normal_threshold_db_);
-  ESP_LOGCONFIG(TAG, "  Pre-swarm Centroid: %.0f Hz",
-                this->pre_swarm_centroid_hz_);
-  if (this->modulation_enabled_()) {
+  if (this->long_capture_enabled_()) {
     ESP_LOGCONFIG(TAG, "  Modulation Duration: %" PRIu32 " ms (%zu hops)",
                   this->modulation_duration_ms_, this->envelope_len_);
     ESP_LOGCONFIG(TAG, "  Modulation Band: %.0f-%.0f Hz",
@@ -522,6 +516,15 @@ bool BeeAudioComponent::capture_modulation_() {
   const size_t prime_hops = this->stft_window_ / this->stft_hop_;
   size_t bytes_read = 0;
 
+  const float hop_s = static_cast<float>(this->stft_hop_) /
+                      static_cast<float>(this->sample_rate_);
+  const float piping_threshold =
+      powf(10.0f, this->queen_piping_threshold_db_ / 10.0f);
+  const int piping_bins = static_cast<int>(TOOTING.high_hz / stft_resolution) + 1;
+  float power[128];
+
+  this->tooting_.reset();
+  this->quacking_.reset();
   std::memset(this->stft_input_, 0, this->stft_window_ * sizeof(float));
 
   for (size_t hop = 0; hop < prime_hops + this->envelope_len_; hop++) {
@@ -566,7 +569,18 @@ bool BeeAudioComponent::capture_modulation_() {
       magnitude += sqrtf(real * real + imag * imag);
     }
     this->envelope_[hop - prime_hops] = magnitude;
+
+    for (int k = 0; k < piping_bins; k++) {
+      float real = this->stft_data_[k * 2];
+      float imag = this->stft_data_[k * 2 + 1];
+      power[k] = real * real + imag * imag;
+    }
+    const float floor = piping_floor(power, stft_resolution);
+    this->tooting_.add_hop(power, stft_resolution, floor, piping_threshold, hop_s);
+    this->quacking_.add_hop(power, stft_resolution, floor, piping_threshold, hop_s);
   }
+  this->tooting_.finish(hop_s);
+  this->quacking_.finish(hop_s);
 
   i2s_channel_disable(this->rx_chan_);
 
@@ -715,65 +729,53 @@ float BeeAudioComponent::calculate_spectral_centroid_() const {
   return weighted_sum / magnitude_sum;
 }
 
-bool BeeAudioComponent::detect_queen_piping_() const {
-  float baseline = this->band_power_[BAND_BASELINE];
-  float tooting = this->band_power_[BAND_TOOTING] - baseline;
-  float quacking = this->band_power_[BAND_QUACKING] - baseline;
+void BeeAudioComponent::publish_piping_() {
+  const bool tooting = this->tooting_.detected();
+  const bool quacking = this->quacking_.detected();
 
-  return tooting > this->queen_piping_threshold_db_ ||
-         quacking > this->queen_piping_threshold_db_;
+  if (this->queen_piping_sensor_ != nullptr) {
+    this->queen_piping_sensor_->publish_state(tooting || quacking);
+  }
+  if (this->queen_state_sensor_ != nullptr) {
+    const char *state = "not_heard";
+    if (tooting && quacking) {
+      state = "tooting_and_quacking";
+    } else if (tooting) {
+      state = "tooting";
+    } else if (quacking) {
+      state = "quacking";
+    }
+    this->queen_state_sensor_->publish_state(state);
+  }
 }
 
-HiveState BeeAudioComponent::classify_hive_state_(float centroid) const {
-  float baseline = this->band_power_[BAND_BASELINE];
-  float worker = this->band_power_[BAND_WORKER];
+// Updates the retained hum history, so call once per reading
+HiveState BeeAudioComponent::classify_hive_state_() {
+  const float prominence =
+      this->band_power_[BAND_BASELINE] - this->band_power_[BAND_WORKER];
+  const uint64_t now_us = esp_rtc_get_time_us();
 
-  ESP_LOGD(TAG,
-           "Classification - Baseline: %.1f, Worker: %.1f, Tooting: %.1f, "
-           "Quacking: %.1f",
-           baseline, worker, this->band_power_[BAND_TOOTING],
-           this->band_power_[BAND_QUACKING]);
-  ESP_LOGD(TAG,
-           "Classification - QueenlessMid: %.1f, QueenlessHigh: %.1f, "
-           "Centroid: %.1f Hz",
-           this->band_power_[BAND_QUEENLESS_MID],
-           this->band_power_[BAND_QUEENLESS_HIGH], centroid);
+  ESP_LOGD(TAG, "Hum prominence: %.1f dB", prominence);
 
-  // Without bees the spectrum falls off with frequency; a colony's hum lifts
-  // the worker band above the low-frequency background.
-  if (worker - this->band_power_[BAND_LOW_FREQ] <
-      this->colony_prominence_threshold_db_) {
+  if (last_hum_us == 0) {
+    last_hum_us = now_us;
+  }
+
+  if (prominence < this->hum_threshold_db_) {
+    hum_streak = 0;
+  } else if (hum_streak < HUM_MIN_READINGS) {
+    hum_streak++;
+  }
+
+  if (hum_streak >= HUM_MIN_READINGS) {
+    last_hum_us = now_us;
+
+    return HiveState::HUMMING;
+  }
+
+  if (now_us - last_hum_us >= this->no_colony_after_ms_ * 1000ULL) {
 
     return HiveState::NO_COLONY;
-  }
-
-  if ((this->band_power_[BAND_QUEENLESS_MID] - baseline) >
-          this->queenless_threshold_db_ &&
-      (this->band_power_[BAND_QUEENLESS_HIGH] - baseline) >
-          this->queenless_threshold_db_) {
-
-    return HiveState::QUEENLESS;
-  }
-
-  if (this->detect_queen_piping_()) {
-
-    return HiveState::QUEEN_ACTIVITY;
-  }
-
-  if (centroid > this->pre_swarm_centroid_hz_ &&
-      worker > this->active_threshold_db_) {
-
-    return HiveState::PRE_SWARM;
-  }
-
-  if (worker > this->active_threshold_db_) {
-
-    return HiveState::ACTIVE;
-  }
-
-  if (baseline > this->normal_threshold_db_) {
-
-    return HiveState::NORMAL;
   }
 
   return HiveState::QUIET;
@@ -784,21 +786,9 @@ const char *BeeAudioComponent::hive_state_to_string_(HiveState state) {
   case HiveState::QUIET:
 
     return "quiet";
-  case HiveState::NORMAL:
+  case HiveState::HUMMING:
 
-    return "normal";
-  case HiveState::ACTIVE:
-
-    return "active";
-  case HiveState::QUEEN_ACTIVITY:
-
-    return "queen_activity";
-  case HiveState::QUEENLESS:
-
-    return "queenless";
-  case HiveState::PRE_SWARM:
-
-    return "pre_swarm";
+    return "humming";
   case HiveState::NO_COLONY:
 
     return "no_colony";

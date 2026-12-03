@@ -12,8 +12,8 @@ substitutions:
   # i2s_bclk_pin: "GPIO3"
   # i2s_din_pin: "GPIO7"
   # ina226_solar_address: "0x40"
-  # audio_active_threshold: "-95dB"
-  # audio_normal_threshold: "-105dB"
+  # audio_hum_threshold: "6dB"
+  # audio_no_colony_after: "2d"
 
 packages:
   beehive: !include beehive-monitor.yaml
