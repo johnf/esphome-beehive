@@ -21,7 +21,7 @@ case.
 - **Solar panel:** a 2-way pluggable screw terminal, so a bare-lead panel needs
   no crimping.
 - **Battery:** a 2-way pluggable screw terminal at a different pitch from the
-  solar one, marked + and −, so neither plug fits the other's header. It takes
+  solar one (below), marked + and −. It takes
   a cylindrical LiFePO4 cell with tabs and leads, bought that way or soldered by
   the builder. Rejected:
   - A cell holder, in the box or on the board: spring contacts corrode in a
@@ -31,9 +31,22 @@ case.
     contact beats easy swapping.
   - JST-PH, as for the old LiPo pouch: cylindrical cells don't come with it,
     and it means crimping.
+- **Pitches:** every pluggable terminal is 3.5 mm or 5.08 mm, and two with the
+  same number of ways never share a pitch, so no plug fits the wrong header.
+  Never 3.81 mm: it cross-mates with 3.5 mm.
+
+  | Terminal | Ways | Pitch | Why |
+  |---|---|---|---|
+  | Solar | 2 | 3.5 mm | panel leads are thin |
+  | Battery | 2 | 5.08 mm | thicker cell leads, and can't take the solar plug |
+  | CELL 1 to CELL 4 | 3 | 3.5 mm | the only 3-way terminals |
+  | Cell thermistors (ADR 0003) | 4 | 3.5 mm | carries no supply |
+  | Load cell probes (ADR 0010) | 4 | 5.08 mm | carries 3.3 V, and can't take the thermistor plug |
 
 ## Consequences
 
+- The cell thermistor terminal's part, C395831, must be checked to be 3.5 mm
+  pitch before the order, or replaced by one that is.
 - Screw terminals are not keyed, so the silkscreen carries the colour order.
   The solar input has a reverse-polarity MOSFET (ADR 0003), and so does the
   battery, so leads swapped in a terminal do no harm.

@@ -102,7 +102,7 @@ The options, with their cost in board changes:
   pluggable screw terminal (C395831). With separate grounds a loose wire opens
   only its own bead, and four ways can't be mistaken for the 2-way solar or
   3-way load cell terminals. The load cell probes' 4-way terminal (ADR 0010)
-  is at a different pitch, so neither plug fits the other's header and the
+  is at a different pitch (ADR 0004), so neither plug fits the other's header and the
   ambient probe's 3.3 V can't reach TS/MR. The beads are bought with the parts you fit
   yourself. One bead goes straight to the BQ25185's TS/MR pin, with no other
   parts. The charger biases it with 38 µA and stops charging, and its safety
