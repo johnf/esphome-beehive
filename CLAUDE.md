@@ -109,6 +109,7 @@ case/                 # OpenSCAD enclosures and exported STLs
 docs/                 # building, setup, using, how-it-works, development
   adr/                # Architecture decision records
   research/           # Literature reviews and options compared
+  datasheets/         # Datasheets for the parts the ADRs name, with an index
 kicad/                # Not yet created: the boards are being redesigned from scratch
   main/               # Main board project (beehive-main)
   hive/               # Hive board project (beehive-hive)
@@ -141,6 +142,8 @@ Where things go:
 - `docs/how-it-works.md`: what the device and `bee_audio` do.
 - `docs/development.md`: building firmware, KiCad checks, case exports.
 - `docs/adr/`: why. Design rationale goes here, not in the other docs.
+- `docs/datasheets/`: the datasheet for each part an ADR names, listed in its README with source and
+  revision. Add one when an ADR names a new part.
 - `docs/research/`: literature reviews with sources, such as what in-hive sound can tell us,
   and options compared for a decision, with any models in `case/explore/`. ADRs cite them; they
   don't decide anything themselves.
