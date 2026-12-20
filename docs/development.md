@@ -49,13 +49,18 @@ build.
 
 ## Hardware
 
-Each board is its own KiCad 10 project, `kicad/main/` and `kicad/hive/`, sharing
-the symbols, footprints and 3D models in `kicad/lib/`. Every part carries an
-`LCSC` field with its JLCPCB part number.
+Both boards are being designed again from scratch, from the decisions in
+[`adr/`](adr/). The previous boards, built around a FeatherS3D, are at the
+`feather-pcb` tag.
 
-When `kicad/` changes, CI runs ERC and DRC and exports each board's schematic PDF
-and parts list. DRC
-fails on any finding and honours the exclusions saved in each `.kicad_pro`:
+Each board will be its own KiCad 10 project, `kicad/main/` and `kicad/hive/`,
+sharing the symbols, footprints and 3D models in `kicad/lib/`. Every part
+carries an `LCSC` field with its JLCPCB part number.
+
+CI runs ERC and DRC and exports each board's schematic PDF and parts list. Until
+the new boards exist it runs only by hand; with the first board, it goes back to
+running whenever `kicad/` changes. DRC fails on any finding and honours the
+exclusions saved in each `.kicad_pro`:
 
 ```bash
 kicad-cli sch erc --exit-code-violations --severity-all kicad/main/beehive-main.kicad_sch
@@ -73,7 +78,7 @@ After changing it, re-export the STLs and images:
 
 ```bash
 cd case
-for p in box lid clamp foot hive_base hive_lid; do
+for p in box lid clamp foot; do
   openscad -D "part=\"$p\"" -o stl/$p.stl beehive-case.scad
 done
 openscad -D 'part="layout"' --camera=0,0,0,50,0,25,600 --viewall --autocenter \
@@ -86,11 +91,6 @@ openscad -D 'part="assembly"' --camera=0,0,0,50,0,25,600 --viewall --autocenter 
 openscad -D 'part="seal_section"' --camera=0.99,37.98,0,0,0,0,40 --projection=ortho \
   --imgsize=1600,1100 --colorscheme=Tomorrow -o images/seal-section.png \
   beehive-case.scad
-for p in hive_base hive_lid; do
-  openscad -D "part=\"$([ $p = hive_lid ] && echo hive_lid_fitted || echo $p)\"" \
-    --camera=0,0,0,50,0,25,150 --viewall --autocenter --imgsize=1600,1100 \
-    --colorscheme=Tomorrow -o images/${p/_/-}.png beehive-case.scad
-done
 ```
 
 `case/scale.scad` models the [scale](building.md#scale): the cell cups and
@@ -133,14 +133,11 @@ need supports. `a1mini.ini` approximates the A1 mini with the print settings in
 [Building](building.md#printing) and gives print times and filament use:
 
 ```bash
-for p in box lid clamp foot hive_base hive_lid cell_cup cell_pad junction_box; do
+for p in box lid clamp foot cell_cup cell_pad junction_box; do
   prusa-slicer --export-gcode --load a1mini.ini --center 90,90 \
     -o /tmp/$p.gcode stl/$p.stl 2>&1 | grep -A3 -i warning
 done
 ```
-
-`hive_lid` reports "Floating bridge anchors": that is the one-layer bridge over
-each counterbore that you drill out, and it prints fine.
 
 To change the O-ring cross-section, change `oring_d`, `groove_depth` (0.75 x the
 cross-section, rounded to a multiple of the layer height) and `groove_w`

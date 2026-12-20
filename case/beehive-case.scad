@@ -1,7 +1,7 @@
 // Beehive monitor enclosures. Export one part at a time, e.g.
 //   openscad -D 'part="box"' -o stl/box.stl beehive-case.scad
-// Parts: box, lid, clamp, foot, hive_base, hive_lid
-// Views: assembly, layout, seal_section, hive_lid_fitted
+// Parts: box, lid, clamp, foot
+// Views: assembly, layout, seal_section
 
 part = "assembly";
 
@@ -123,38 +123,6 @@ foot_pos = [
   [foot_inset, outer[1] - foot_inset],
   [outer[0] - foot_inset, outer[1] - foot_inset]
 ];
-
-/* ---------- Hive board housing ---------- */
-
-hive_board = [39, 36];
-hive_component_h = 14;
-hive_solder = 3;
-hwall = 2;
-hfloor = 2;
-htop = 2;
-hclr = 0.5;
-hboss_zone = 7;
-hinner = [
-  hive_board[0] + 2 * hclr,
-  hive_board[1] + 2 * hclr + 2 * hboss_zone,
-  hive_solder + board_t + hive_component_h + 1
-];
-houter = [hinner[0] + 2 * hwall, hinner[1] + 2 * hwall, hinner[2] + hfloor + htop];
-hboard_pos = [hclr, hboss_zone + hclr];
-hboard_top = hive_solder + board_t;
-hsplit = hboard_top + 3;
-hledge_w = 2;
-hpost_d = 8;
-hpost_y = [hpost_d / 2 - 1, hinner[1] - hpost_d / 2 + 1];  // set into the end walls to clear the board
-htube_d = 8;
-hcbore_d = 6;
-hcbore_floor = 3;
-hrib = 2.5;
-hrib_inset = 2;
-hcable_d = 8;
-hcable_x = 8;
-hhole_d = 2;
-hhole_pitch = 4;
 
 /* ---------- Helpers ---------- */
 
@@ -341,103 +309,6 @@ module foot() {
   cylinder(d = foot_peg_d, h = foot_h + foot_peg_h);
 }
 
-/* ---------- Hive housing parts ---------- */
-
-module hive_shell(z0, z1) {
-  translate([0, 0, z0]) linear_extrude(z1 - z0)
-    rrect([0, 0], [houter[0], houter[1]], 3);
-}
-
-module hive_cavity() {
-  translate([hwall, hwall, hfloor]) cube(hinner);
-}
-
-module hive_cable_cut() {
-  translate([hwall + hcable_x, -1, hfloor + hsplit]) rotate([-90, 0, 0]) cylinder(d = hcable_d, h = hwall + 2);
-}
-
-module hive_base() {
-  difference() {
-    union() {
-      difference() {
-        hive_shell(0, hfloor + hsplit);
-        hive_cavity();
-      }
-      translate([hwall, hwall, hfloor]) {
-        for (x = [0, hinner[0] - hclr - hledge_w])
-          translate([x, hboard_pos[1], 0]) cube([hclr + hledge_w, hive_board[1], hive_solder]);
-        for (y = hpost_y) translate([hinner[0] / 2, y, 0]) cylinder(d = hpost_d, h = hsplit);
-        // cable-tie anchor
-        translate([hcable_x - 5, 1, 0]) {
-          cube([2, 3, 5.5]);
-          translate([8, 0, 0]) cube([2, 3, 5.5]);
-          translate([0, 0, 4]) cube([10, 3, 1.5]);
-        }
-      }
-    }
-    for (y = hpost_y)
-      translate([hwall + hinner[0] / 2, hwall + y, hfloor + hsplit]) insert_hole(hfloor + hsplit - 1);
-    hive_cable_cut();
-  }
-}
-
-// avoid: [[x, y, r], ...] in grid coordinates; holes within r are skipped
-module hive_grid(size, avoid = []) {
-  nx = max(0, floor((size[0] - hhole_pitch) / hhole_pitch));
-  ny = max(0, floor((size[1] - hhole_pitch) / hhole_pitch));
-  for (i = [0:nx], j = [0:ny]) {
-    p = [(size[0] - nx * hhole_pitch) / 2 + i * hhole_pitch, (size[1] - ny * hhole_pitch) / 2 + j * hhole_pitch];
-    if (len([for (a = avoid) if (norm(p - [a[0], a[1]]) < a[2]) 1]) == 0)
-      translate(p) children();
-  }
-}
-
-// Modelled as fitted; print it upside down.
-module hive_lid() {
-  zb = hfloor + hsplit;
-  zt = houter[2];
-  tubes = [for (y = hpost_y) [hwall + hinner[0] / 2, hwall + y]];
-  wall_rows = [for (z = [zb + 3 : hhole_pitch : zt - htop - 2]) z];
-  rib_xs = [hboard_pos[0] + hrib_inset, hboard_pos[0] + hive_board[0] - hrib_inset - hrib];
-  rib_ys = [hrib_inset, hive_board[1] - hrib_inset - hrib];
-  // rib ends over the board, in grid coordinates, for hole avoidance
-  ribs = [for (x = rib_xs, y = rib_ys) [x + hrib / 2, hclr + y + hrib / 2, hrib / 2 + hhole_d / 2 + 1]];
-  difference() {
-    union() {
-      difference() {
-        hive_shell(zb, zt);
-        hive_cavity();
-      }
-      for (t = tubes) translate([t[0], t[1], zb]) cylinder(d = htube_d, h = zt - zb);
-      // Ribs from the side walls press on the board; below the split they stand off the base walls.
-      for (x = rib_xs, y = rib_ys) {
-        x0 = x < hinner[0] / 2 ? 0 : x;
-        x1 = x < hinner[0] / 2 ? x + hrib : hinner[0];
-        translate([hwall, hwall + hboard_pos[1] + y, 0]) {
-          translate([x0, 0, zb - eps]) cube([x1 - x0, hrib, zt - zb]);
-          translate([max(x0, hclr), 0, hfloor + hboard_top])
-            cube([min(x1, hinner[0] - hclr) - max(x0, hclr), hrib, zb - hfloor - hboard_top]);
-        }
-      }
-    }
-    for (t = tubes) {
-      // stops one layer short: a sacrificial bridge over the counterbore, drilled out after printing
-      translate([t[0], t[1], zb - 1]) cylinder(d = screw_clear_d, h = hcbore_floor + 1 - layer_h);
-      translate([t[0], t[1], zb + hcbore_floor]) cylinder(d = hcbore_d, h = zt);
-    }
-    hive_cable_cut();
-    translate([hwall, hwall + hboss_zone, zt - htop - 1])
-      hive_grid([hinner[0], hinner[1] - 2 * hboss_zone], ribs) cylinder(d = hhole_d, h = htop + 2, $fn = 12);
-    for (z = wall_rows, x = [-1, houter[0] - hwall - 1])
-      translate([x, hwall + hboss_zone, z])
-        hive_grid([0, hinner[1] - 2 * hboss_zone], [for (r = ribs) [0, r[1], r[2]]]) rotate([0, 90, 0]) cylinder(d = hhole_d, h = hwall + 2, $fn = 12);
-    end_xs = [for (x = [hwall + 3 : hhole_pitch : houter[0] - hwall - 3]) if (abs(x - houter[0] / 2) > htube_d / 2 + 2) x];
-    for (z = wall_rows, x = end_xs, y = [-1, houter[1] - hwall - 1])
-      if (y > 0 || abs(x - hwall - hcable_x) > hcable_d / 2 + 2)
-        translate([x, y, z]) rotate([-90, 0, 0]) cylinder(d = hhole_d, h = hwall + 2, $fn = 12);
-  }
-}
-
 /* ---------- For other models ---------- */
 
 // Box with lid and feet fitted, standing on z = 0.
@@ -487,14 +358,6 @@ module layout() {
     translate([board_right + connector_clearance / 2 + clamp_gap, inner[1] / 2, 0.5]) rotate(90) label("CABLE ZONE");
     translate([inner[0] / 2, connector_clearance / 2 + 4, 0.5]) label("CABLE ZONE");
   }
-  translate([outer[0] + 30, 0, 0]) {
-    hive_base();
-    color("seagreen", 0.45)
-      translate([hwall + hboard_pos[0], hwall + hboard_pos[1], hfloor + hive_solder]) cube([hive_board[0], hive_board[1], board_t]);
-    color("white", 0.12)
-      translate([hwall + hboard_pos[0], hwall + hboard_pos[1], hfloor + hboard_top]) cube([hive_board[0], hive_board[1], hive_component_h]);
-    translate([houter[0] / 2, houter[1] / 2, hfloor + hboard_top + hive_component_h]) label("HIVE BOARD", 4);
-  }
 }
 
 // Cross-section through a long wall: uncompressed O-ring overlapping the flush lid shows the squeeze.
@@ -510,9 +373,6 @@ if (part == "box") box();
 else if (part == "lid") translate([0, 0, lid_t]) mirror([0, 0, 1]) lid();
 else if (part == "clamp") clamp();
 else if (part == "foot") foot();
-else if (part == "hive_base") hive_base();
-else if (part == "hive_lid") translate([0, 0, houter[2]]) mirror([0, 0, 1]) hive_lid();
-else if (part == "hive_lid_fitted") hive_lid();
 else if (part == "layout") layout();
 else if (part == "seal_section") seal_section();
 else if (part == "assembly") {
@@ -522,8 +382,4 @@ else if (part == "assembly") {
   to_inner() for (y = clamps_y)
     translate([board_right + clamp_gap, board_pos[1] + y - clamp_w / 2, board_z + board_t + 5]) clamp();
   for (p = foot_pos) translate([p[0], p[1], -foot_h - 10]) foot();
-  translate([outer[0] + 40, 0, 0]) {
-    hive_base();
-    translate([0, 0, 20]) hive_lid();
-  }
 }

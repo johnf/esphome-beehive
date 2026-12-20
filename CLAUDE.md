@@ -80,7 +80,9 @@ pnpm format             # fixes formatting when the first two fail
 CI runs only for what a change touches, and not at all for docs alone.
 `.github/workflows/firmware.yml` runs `esphome config` and `esphome compile` on
 `example.yaml`, with ccache, when `components/`, the YAML or `requirements.txt`
-change. `.github/workflows/kicad.yml` checks the boards when `kicad/` changes. There are no releases: device configurations track the default
+change. `.github/workflows/kicad.yml` checks the boards, but runs only by hand until the new
+boards exist; restore its `push` and `pull_request` triggers on `kicad/**` with the first one.
+There are no releases: device configurations track the default
 branch and use `refresh: always` so nothing is cached.
 
 ## Development
@@ -107,13 +109,17 @@ case/                 # OpenSCAD enclosures and exported STLs
 docs/                 # building, setup, using, how-it-works, development
   adr/                # Architecture decision records
   research/           # Literature reviews and options compared
-kicad/
+kicad/                # Not yet created: the boards are being redesigned from scratch
   main/               # Main board project (beehive-main)
   hive/               # Hive board project (beehive-hive)
   lib/                # Shared symbols, footprints and 3D models
 ```
 
 ### KiCad
+
+Both boards are being designed again from scratch. Their inputs are the ADRs and the parts'
+datasheets only. The previous Feather-based boards are at the `feather-pcb` tag; don't copy from
+them or consult them while drawing, only to compare once a new schematic is complete.
 
 Edit KiCad files only through the Copperpour MCP tools, never as text. Both
 projects reference `kicad/lib/` via `${KIPRJMOD}/../lib/`. Every part carries
@@ -148,14 +154,12 @@ mentions it once, in the README.
 
 `case/beehive-case.scad` is printed on a Bambu Lab A1 mini (180 mm cube). After
 changing it, re-export every STL and image with the commands in
-`docs/development.md`. Images come only from `part` values in the model (the hive
-lid uses the `hive_lid_fitted` view), never from wrapper files.
+`docs/development.md`. Images come only from `part` values in the model, never
+from wrapper files.
 
 Validate printability by slicing every STL with PrusaSlicer and
-`case/a1mini.ini` (`docs/development.md` has the loop). Treat any new warning as a defect;
-the only expected one is "Floating bridge anchors" on `hive_lid`, from the
-drill-out layer over its counterbores. Keep `a1mini.ini` in step with the print
-settings in `docs/building.md`.
+`case/a1mini.ini` (`docs/development.md` has the loop). Treat any warning as a
+defect. Keep `a1mini.ini` in step with the print settings in `docs/building.md`.
 
 To check fits, intersect parts in a scratch file that includes the model, and
 pass `-D 'part="none"'`. A `part` set inside the scratch file is overridden by

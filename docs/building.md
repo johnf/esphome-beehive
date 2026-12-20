@@ -1,17 +1,21 @@
 # Building
 
-The monitor is two PCBs that JLCPCB makes and assembles, a FeatherS3D that plugs
-into the main board, and parts you buy and fit yourself.
+The monitor is two PCBs that JLCPCB makes and assembles, and parts you buy and
+fit yourself.
 
 - **Main board** sits in a sealed box under the hive with the battery. It holds
-  the load cell, solar and battery connections, the charger and power monitors.
-- **Hive board** sits in a small vented housing on the floor of the brood box. It
+  the ESP32-S3, the load cell, solar and battery connections, the charger and
+  power monitors.
+- **Hive board** lies flat on the centre top bars of the brood box under a
+  printed cap ([ADR 0007](adr/0007-hive-sensors-on-the-centre-top-bars.md)). It
   holds the microphone and the temperature and humidity sensor.
 - A network cable joins them. It carries power and sensor signals, not
   Ethernet.
 
-> **Not ready to order yet.** The boards are designed but have not been quoted
-> or built, so this guide covers what is known. The stripboard build on the
+> **Not ready to order yet.** Both boards are being designed again from
+> scratch, from the decisions in [`adr/`](adr/), and the enclosures will follow
+> them. Where this guide describes the boards, their connectors or the battery,
+> it describes the previous design and will change. The stripboard build on the
 > [`stripboard`](https://github.com/johnf/esphome-beehive/tree/stripboard)
 > branch is the one that has been deployed.
 
@@ -19,9 +23,8 @@ into the main board, and parts you buy and fit yourself.
 
 | Part | Qty | Notes |
 |------|-----|-------|
-| Main board, assembled | 1 | `kicad/main/` |
-| Hive board, assembled | 1 | `kicad/hive/` |
-| [FeatherS3D](https://unexpectedmaker.com/feathers3d) | 1 | Plugs into the main board |
+| Main board, assembled | 1 | Being redesigned |
+| Hive board, assembled | 1 | Being redesigned |
 | Single-cell (1S) 3.7 V LiPo pouch, 2000 mAh or more, JST-PH 2-way lead | 1 | Sized to fit the main box. e.g. [Core Electronics 2000mAh](https://core-electronics.com.au/polymer-lithium-ion-battery-2000mah-38459.html). See [Battery and panel](#battery-and-panel) |
 | Solar panel, 6 V nominal, 3 W, bare leads | 1 | Or several 6 V panels in parallel adding up to about 3 W, never in series. See [Battery and panel](#battery-and-panel) |
 | 50 kg half-bridge load cell, three leads | 4 | 34 × 34 mm, such as the SC902, with leads of at least 340 mm. See [Scale](#scale) |
@@ -32,7 +35,6 @@ into the main board, and parts you buy and fit yourself.
 | 2x4 (90 × 35 mm) timber | 2 at 600 mm, 2 at 580 mm | Rails under the paver, and sleepers on the blocks |
 | Countersunk wood screws, 4 × 30 mm, stainless or galvanised | 8 | Pads to rails |
 | Pan-head wood screws, 4 × 20 mm, stainless or galvanised | 8 | Cups to sleepers |
-| Adhesive ePTFE acoustic vent | 1 | Over the microphone hole in the hive housing |
 | Case parts and hardware | | See [Case](#case) |
 
 ## Battery and panel
@@ -80,27 +82,20 @@ carries its LCSC number so JLCPCB can assemble it, through-hole parts included.
 The Gerbers and placement files, and the steps for placing the order, will be
 added here once the first boards are ordered.
 
-The ICS-43434 microphone is obsolete. Check JLCPCB's stock before each order,
-and buy one per board plus one spare for every five boards, at least one.
-Below 1,000 in stock, or ten times your run, don't order this board revision;
-wait for the next one.
-
 ## Assembly
 
-1. **Feather.** Plug the FeatherS3D into the headers on the main board and
-   secure it with a standoff or strap so it can't work loose.
-2. **Hive cable.** An RJ45 plug won't pass through a cable gland, so thread the
+1. **Hive cable.** An RJ45 plug won't pass through a cable gland, so thread the
    cable through the main box gland first and crimp that end afterwards. Plug
    it into the jacks marked NOT ETHERNET on each board. Never plug a network
    device into either jack: they carry 3.3 V.
-3. **Load cells.** Build the [scale](#scale) first. Thread the load cell cable
+2. **Load cells.** Build the [scale](#scale) first. Thread the load cell cable
    through the load cell gland and screw its four wires into the red position
    (pin 1) of CELL 1 to CELL 4, as the [wiring table](#wiring) shows. Leave the
    white and black positions empty.
-4. **Solar panel.** Screw its leads into the solar terminal, matching the
+3. **Solar panel.** Screw its leads into the solar terminal, matching the
    silkscreen polarity. The input is protected against reversal, so a mistake
    does no harm, but nothing charges.
-5. **Battery.** Plug the battery in last.
+4. **Battery.** Plug the battery in last.
 
 Then [set up the firmware](setup.md).
 
@@ -187,13 +182,14 @@ underneath), empty.
 
 ## Case
 
-`case/beehive-case.scad` is a parametric OpenSCAD model of two enclosures, with
+`case/beehive-case.scad` is a parametric OpenSCAD model of the main box, with
 exported STLs in `case/stl/`.
 
-> The current model was designed around the stripboards. Both enclosures will
-> be redesigned around the PCB outlines, and printed before the boards are
-> ordered. The hive housing will be sealed apart from a membrane vent over the
-> microphone and an air path to the temperature sensor.
+> The main box was designed around the stripboards. It will be redesigned
+> around the new main board, and printed before the boards are ordered. The
+> hive board's cap, cable clip and notch parts
+> ([ADR 0007](adr/0007-hive-sensors-on-the-centre-top-bars.md)) are not modelled
+> yet.
 
 ![Assembly](../case/images/assembly.png)
 
@@ -212,16 +208,6 @@ about 2% to fit the groove, whose centre line is 488 mm (`groove_len`). A larger
 2.4 mm ring or cord also works: cut it to 488 mm and butt-join the ends with
 cyanoacrylate.
 
-**Hive housing** sits loose on the mesh floor inside the brood box. The base is
-solid so the temperature sensor reads hive air, not air through the mesh. The
-top and sides are a grid of 2 mm holes, too small for bees. The cable leaves
-through a notch at one end, tied to an anchor. Check the holes at each
-inspection: if bees seal them with propolis, the sensor reads the air in the
-housing rather than the hive.
-
-![Hive housing base](../case/images/hive-base.png)
-![Hive housing lid](../case/images/hive-lid.png)
-
 ### Printing
 
 Print in PLA, except `cell_cup` and `cell_pad`, which carry the hive all year:
@@ -229,23 +215,21 @@ print those in PETG, because PLA creeps under a constant load in summer heat.
 Start from the Bambu Lab A1 mini 0.20 mm Standard profile with
 4 wall loops, 35% infill and no brim (`box` and `lid` are 175 mm long on a
 180 mm bed). Iron the top surface of `lid`, which is its sealing face. Print
-`lid`, `hive_lid` and `cell_pad` as exported (outside face down). Each screw hole in
-`hive_lid` has a one-layer bridge at the bottom of its counterbore; push a 3 mm
-drill through it after printing. Press the heat-set inserts into the lid lugs,
-board posts, clamp towers and hive housing posts with a soldering iron before
+`lid` and `cell_pad` as exported (outside face down). Press the heat-set inserts
+into the lid lugs, board posts and clamp towers with a soldering iron before
 assembly, flush or just below the surface; the lid must sit flat on the lugs.
 
 | Part | Qty |
 | ---- | --- |
-| `box`, `lid`, `hive_base`, `hive_lid`, `junction_box` | 1 each |
+| `box`, `lid`, `junction_box` | 1 each |
 | `clamp` | 2 |
 | `foot` (glue into the floor) | 4 |
 | `cell_cup`, `cell_pad` | 4 each |
 | PG9 cable gland, 4-8 mm (load cell cable, hive cable) | 2 |
 | PG7 cable gland, 3-6.5 mm (solar) | 1 |
 | M12 ePTFE breather vent | 1 |
-| M3 x 10 socket head cap screw, stainless | 14 |
-| M3 x 5.7 mm heat-set insert, 4.0 mm hole (e.g. ruthex) | 14 |
+| M3 x 10 socket head cap screw, stainless | 12 |
+| M3 x 5.7 mm heat-set insert, 4.0 mm hole (e.g. ruthex) | 12 |
 | O-ring, 155 mm OD x 2.4 mm, nitrile | 1 |
 | Adhesive-lined heatshrink (solar pair) | 1 |
 | Silica gel sachet | 1 |
