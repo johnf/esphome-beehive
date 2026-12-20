@@ -40,25 +40,9 @@ The charger alone has to control charging. The ESP32-S3 spends almost all its
 time in deep sleep, and firmware can hang, sit in OTA mode or be
 misconfigured.
 
-These temperatures are estimates, not measurements. They assume 43 °C air in
-the shade, the high end of a western Sydney heatwave (Penrith reached 48.9 °C
-in January 2020), the PLA main box (0.054 m² of surface), and 10 W/m²K of
-combined convection and radiation, which is still air; a breeze lowers every
-figure. Under the paver, its underside reaches about 55 °C in full sun and
-radiates onto the lid at about 6 W/m²K. The charger's heat (see Consequences)
-raises the box by under 1 °C.
-
-| Siting | Sun on the box | Dark box | Light box |
-| --- | --- | --- | --- |
-| Under the load cell paver | none; the paver above is hot | about 45 °C | about 45 °C |
-| Shade under the hive | none | about 44 °C | about 44 °C |
-| Under the hive, low sun on a long wall | 700 W/m² on 0.007 m² | about 53 °C | about 47 °C |
-| In the open at noon | 1000 W/m² on the lid | over 70 °C | about 55 °C |
-
-Absorptance is taken as 0.9 for a dark box and 0.3 for a light one. The cell
-lags the air by an hour or so, but a heatwave afternoon lasts longer than that.
-In shade the cell sits at about the 45 °C charging limit on the worst days; in
-sun it goes past it.
+Estimates of the box's temperature by siting and colour are in
+[Main box temperature](../research/box-temperature.md). In shade the cell sits
+at about the 45 °C charging limit on the worst days; in sun it goes past it.
 
 The options, with their cost in board changes:
 
@@ -102,7 +86,7 @@ The options, with their cost in board changes:
   pluggable screw terminal (C395831). With separate grounds a loose wire opens
   only its own bead, and four ways can't be mistaken for the 2-way solar or
   3-way load cell terminals. The load cell probes' 4-way terminal (ADR 0010)
-  is at a different pitch, so neither plug fits the other's header and the
+  is at a different pitch (ADR 0004), so neither plug fits the other's header and the
   ambient probe's 3.3 V can't reach TS/MR. The beads are bought with the parts you fit
   yourself. One bead goes straight to the BQ25185's TS/MR pin, with no other
   parts. The charger biases it with 38 µA and stops charging, and its safety
@@ -154,26 +138,38 @@ The options, with their cost in board changes:
   found. Rejected:
   - DW01A, as in the first board design: its 4.3 V overcharge threshold never
     trips on a 3.6 V cell.
-- **Cell's negative lead:** cell, then the fuel gauge's 10 mΩ sense resistor,
-  then the FS8205A, then an AO3400 (C20917, a Basic part) for reverse
-  polarity, then board ground. The protection IC and the fuel gauge take
-  their ground from the cell side, so the gauge stays powered and keeps its
-  count when the protection IC cuts the cell off. The AO3400's gate goes to
-  the cell's positive lead through a resistor: with the cell the right way
-  round it conducts both ways, and reversed it stays off, so nothing on the
-  board sees a negative voltage. It adds about 25 mΩ to the discharge path.
-  Rejected:
+- **Cell's negative lead:** the battery terminal, then an AO3400 (C20917, a
+  Basic part) for reverse polarity, then the cell-side ground, then the fuel
+  gauge's 10 mΩ sense resistor, then the FS8205A, then board ground. The
+  protection IC and the fuel gauge take their ground from the cell side, after
+  the AO3400, so the gauge stays powered and keeps its count when the
+  protection IC cuts the cell off. The AO3400's gate goes to the terminal's
+  positive side through a resistor: with the cell the right way round it
+  conducts both ways, and reversed it stays off. Nothing connects across the
+  terminal ahead of it, so nothing sees a reversed cell. It adds about 25 mΩ,
+  which the gauge sees as about 20 mV of voltage error at 0.4 A and its
+  counting corrects. Rejected:
   - No reverse protection: the battery terminal isn't keyed against swapped
     leads (ADR 0004), and a reversed cell would destroy the charger and the
     gauge.
+  - The AO3400 after the FS8205A: the gauge and the protection IC would sit
+    across a reversed cell ahead of it.
+  - A P-channel MOSFET in the positive lead: the same protection, but its
+    resistance sits where the charger measures the cell.
 - **Low battery:** the BQ25185 cuts the cell off below 3.0 V, a fixed
-  threshold with 150 mV of hysteresis. A WiFi burst of about 0.4 A from a
-  nearly flat cell would dip under it, the board would lose power, the cell
-  would recover and the board would boot and try again until the sun came
-  out. So the firmware reads the fuel gauge before starting WiFi, and below
-  about 10% with no solar input it skips WiFi and sleeps for an hour. The
-  charger's cut-off is the backstop. 10% and an hour are starting values for
-  the first board. Rejected:
+  threshold with 150 mV of hysteresis. The discharge path, from the cell
+  through the protection FETs, the AO3400 and the charger's BATFET, is about
+  0.3 Ω, so a WiFi burst of 0.4-0.5 A sags 0.12-0.15 V and trips it at a
+  resting 3.15 V, about 10-15% charge. The board would lose power, the cell
+  would recover and the board would boot and try again. So the firmware reads
+  the fuel gauge before starting WiFi, and while the gauge reads under 15% or
+  the cell under 3.2 V it skips WiFi and sleeps for an hour, sun or no sun.
+  WiFi starts again only once the cell has charged past both. The charger's
+  cut-off is the backstop. 15%, 3.2 V and an hour are starting values for the
+  first board. Rejected:
+  - Skipping WiFi only with no solar input: a weak dawn panel counts as
+    input but can't carry a WiFi burst, so the board would brown out and
+    retry all morning.
   - A divider on the buck-boost's enable pin: it draws current all the time,
     and the firmware check is needed anyway to report sensibly.
 - **Charge enable:** the charger's /CE pin goes to a GPIO with a pull-down, so
@@ -190,76 +186,14 @@ The options, with their cost in board changes:
 - **3.3 V supply, USB, sensor supply, I2C pull-ups and fuel gauge:** see
   ADR 0008.
 
-### Sizing
-
-One design for every builder: only the cell's capacity and the panel's area
-change, never the charger, its current setting or the voltages. The design is
-sized for Sydney and similar Australian climates, not for places with weeks
-without sun.
-
-- **Target:** run 7 days with no sun, starting full, on an aged cell. An
-  east-coast low brings about a week of rain. Anything longer happens once or
-  twice a year, and the battery is charged by hand then. On an average winter
-  day, the panel must harvest at least twice the day's use at a partly shaded
-  site.
-- **Battery:** 2100 mAh LiFePO4 or more; a 26650 cell, typically 3000-3400
-  mAh, is the common size above that. The 180 mAh a
-  day was measured from a 3.7 V lithium-ion cell; through the buck-boost, a
-  3.2 V LiFePO4 cell supplies about 210 mAh a day for the same energy. Only
-  70% of the rating counts as usable, because an aged cell keeps about 80%
-  and the device stops at about 10%. A 3000 mAh cell runs about 10 days
-  with no sun. Generally, capacity ≥ days × 210 mAh ÷ 0.7.
-- **Panel:** 6 V 3 W for Sydney. It harvests 1.7-2.3 times the day's use on an
-  average winter day, a little short of the target at the low end because a
-  LiFePO4 cell needs more mAh for the same energy. In full sun it gives about
-  345 mA, below the charger's 590 mA setting. The battery isn't the limit;
-  the panel is.
-
-| Panel | Average winter day | Dull winter day |
-|---|---|---|
-| 1 W | 120-160 mAh, less than the 210 mAh used | about 25 mAh |
-| 2 W | 240-320 mAh, 1.1-1.5× | about 50 mAh |
-| 3 W | 360-480 mAh, 1.7-2.3× | about 75 mAh |
-
-With 3 W, a dull winter week costs about 135 mAh a day net, 945 mAh over the
-week, and a week with no sun at all costs 1470 mAh, all within the 2100 mAh
-usable.
-
-These are estimates, until there is winter data. They assume:
-
-- **Late-spring harvest:** 600-800 mAh a day gross on the 1 W panel, measured
-  when the cell had room to charge (20 November: 76.7% to 99.7% in one day;
-  18-21 October: about 4% to 99.5% in three days).
-- **Winter sun:** Sydney's mean daily exposure in June is about 0.4 of October
-  and November's ([BOM, Observatory Hill](https://www.bom.gov.au/climate/averages/tables/cw_066062_All.shtml)).
-- **Dull days:** in dull summer weeks the cell lost 2.5-3.5% a day net, so a
-  dull summer day harvests about two thirds of the day's use, about 120 mAh. A
-  dull winter day harvests 0.4 of that.
-- **Siting:** a typical hive site gets half the measured sun, from shade and a
-  panel that isn't aimed. This applies to average and dull days alike.
-- **Scaling:** a 3 W panel gives three times the 1 W panel's current through
-  a linear charger, as the 1 W panel did through the CN3065.
-- **Use:** the PCB build uses what the stripboard unit does. Its Wake Charge
-  sensor will confirm it. Running the modulation capture less often
-  ([#20](https://github.com/johnf/esphome-beehive/issues/20)) would add margin.
-
-Rejected:
-
-- 5 days with no sun: it needs 1500 mAh, an 18650 LiFePO4 cell, but an
-  east-coast low brings about a week of rain.
-- 1 W panel: at a partly shaded winter site it harvests less than the device
-  uses, and drains the cell over a winter.
-- 2 W panel: 1.1-1.5 times the use misses the twice-the-use target, and costs
-  only a few dollars less than 3 W.
+- **Sizing:** the battery and panel are
+  [ADR 0013](0013-battery-and-panel-sizing.md).
 
 ## Consequences
 
 - The charger burns the panel-to-cell voltage difference as heat inside the
   case: about 0.1 W from a 3 W panel in full sun, and nothing once the cell is
   full.
-- The main box must leave room for a cylindrical cell of 2100 mAh or more, so
-  builders can scale up without a new case
-  ([#31](https://github.com/johnf/esphome-beehive/issues/31)).
 - 590 mA is about 0.2C on a 3000 mAh cell. LiFePO4 cells take 0.5C or more,
   so cells down to about 1200 mAh charge safely.
 - A full cell leaves the panel at open circuit, well inside the charger's
@@ -300,9 +234,9 @@ Rejected:
   the cell; what the panel supplies straight to SYS never passes it.
 - Protection ICs of the DW01 family can hold the cell off when it is first
   connected until a charger appears, and the HY2112 datasheet doesn't say
-  whether it does. USB powers nothing (ADR 0008), so the build guide says to
-  power the solar terminal once after fitting the cell, from the panel or a
-  5 V supply.
+  whether it does. USB powers nothing (ADR 0008), so the build guide, once
+  rewritten for the boards, says to power the solar terminal once after
+  fitting the cell, from the panel or a 5 V supply.
 - The two protection circuits in series trip at slightly different voltages;
   whichever trips first wins, which is harmless.
 - PLA softens around 55-60 °C and creeps under load below that, which a main

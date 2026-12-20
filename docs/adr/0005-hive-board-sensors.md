@@ -36,13 +36,7 @@ the ICS-43434 chosen then was listed as obsolete.
 - `bee_audio` needs a PDM capture, at 12 kHz with a 1.536 MHz clock,
   analysed at that rate or decimated. Band thresholds are rechecked, because
   the PDM-to-PCM gain is unknown.
-- Under PDM the hive cable's WS conductor carries no signal and becomes the
-  data line's return: grounded at both ends, with no GPIO, so it is a solid
-  return whatever the firmware does.
-- PDM over the hive cable isn't bench-tested. Desk research found 1.536 MHz
-  has comfortable timing over 60-100 cm of Cat5e and 3.072 MHz doesn't. The
-  boards carry precautions instead: source termination near 100 Ω on the
-  clock, a series resistor on data, and unfitted filter and buffer
-  footprints.
+- The PDM clock, data and their returns over the hive cable, and the
+  precautions for it, are [ADR 0012](0012-hive-cable.md).
 - If bees propolise the mesh, the SHT40 reads stale air. It is checked at each
   inspection, when the board is lifted out, and replaced if it is sealed.

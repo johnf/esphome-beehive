@@ -19,7 +19,10 @@ matter, and a swarm must show within a reading or two.
   cups on two 2x4 sleepers laid flat on the besser blocks, which are usually
   hollow: a cup on a corner would hang over a core. Printed pads, screwed under
   two 2x4 rails, press on their domes, and the paver lies on the rails. The cups
-  and pads are PETG, because they carry the hive all year.
+  and pads are PLA, the only filament the builder has. They carry the hive
+  all year and PLA creeps, so the 1 mm gap between pad and cup (below) is
+  checked at each inspection: once it closes, part of the load bypasses the
+  cells and the weight reads low with no other sign.
 - **Joining them:** a SparkFun Load Sensor Combinator beside the cells, in a
   printed box on the blocks. It joins the cells into one full bridge the same
   way the main board's ring does.

@@ -16,26 +16,23 @@ so you can see how the bees are doing without opening it.
 - **Power**: solar input, battery level and what each reading costs
 
 The device wakes every five minutes, takes its readings, sends them to Home
-Assistant over WiFi and sleeps again, using about 180 mAh a day (measured on
-the stripboard build, 21 November to 20 December 2026). In Sydney a
-3 W solar panel keeps it running through winter; with no sun at all a full
-2000 mAh battery lasts about 8 days. Elsewhere, scale the battery and panel
-([sizing](docs/building.md#battery-and-panel)).
+Assistant over WiFi and sleeps again. A small solar panel and a LiFePO4
+battery keep it running through a Sydney winter
+([sizing](docs/adr/0013-battery-and-panel-sizing.md)).
 
 ## Status
 
 The monitor is moving from a hand-built stripboard prototype to two
 fab-assembled PCBs: a main board under the hive and a hive board inside the
-brood box, joined by a network patch lead. The PCBs are designed but not yet
-ordered, and the firmware on `main` targets them.
+brood box. The boards are being redesigned. Until they are, the design is in the [ADRs](docs/adr/).
 
 The stripboard build, its wiring and its firmware live on the
 [`stripboard`](https://github.com/johnf/esphome-beehive/tree/stripboard) branch.
 
 ## Getting started
 
-1. [Build it](docs/building.md): order the boards and the other parts,
-   assemble them and print the case.
+1. [Build it](docs/building.md): the scale, the temperature probes and the
+   case. The boards come once they are redesigned.
 2. [Set it up](docs/setup.md): install the firmware with ESPHome, add it to Home
    Assistant and calibrate the scale.
 3. [Use it](docs/using.md): what each sensor means, the dashboard, alerts and
@@ -43,8 +40,8 @@ The stripboard build, its wiring and its firmware live on the
 
 ## More
 
-- [How it works](docs/how-it-works.md): the audio analysis, the measurement
-  cycle and the power system
+- [How it works](docs/how-it-works.md): the audio analysis, and the measurement
+  cycle
 - [Development](docs/development.md): building the firmware, the KiCad
   projects and the case model
 - [Design decisions](docs/adr/): why it is built the way it is

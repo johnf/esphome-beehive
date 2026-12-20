@@ -8,7 +8,7 @@ The drift can only be removed against a temperature that follows the cells,
 with a slope fitted from each site's data. The sound research also wants an
 outside air reference for brood temperature.
 
-The cells are a few grams of aluminium between PETG cups and pads and timber
+The cells are a few grams of aluminium between PLA cups and pads and timber
 sleepers and rails, under the paver. The junction box stands on the concrete
 blocks, which hold far more heat and follow the day hours later.
 
@@ -22,7 +22,8 @@ blocks, which hold far more heat and follow the day hours later.
 - **To the main board on the load cell cable's spare pairs:** green for the
   load cell probe's data and ground, brown for the ambient probe's data and
   3.3 V, into a 4-way pluggable screw terminal at a different pitch from the
-  cell thermistor terminal (ADR 0003), which carries no supply.
+  battery thermistor terminal (ADR 0003, pitches in ADR 0004), which carries no
+  supply.
 - **Two 1-Wire buses, one probe each,** each on its own GPIO with a 4.7 kΩ
   pull-up to the switched sensor supply and an ESD clamp. The probes are off in
   deep sleep like the other sensors.

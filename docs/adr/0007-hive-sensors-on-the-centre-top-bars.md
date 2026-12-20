@@ -23,7 +23,7 @@ its 13 mm RJ45 jack fit neither. The evidence is in
 - **Cover:** a printed cap with a 1 mm top over the board, and mesh across the
   strip underneath. Board, parts and cap are at most 3.5 mm above the top bars.
 - **Cable:** Cat5e soldered to pads at one edge of the board and held by a
-  cable tie through the board (ADR 0004), with no connector at the hive end.
+  cable tie through the board (ADR 0012), with no connector at the hive end.
   It lies in the gap between the two centre top bars, held up halfway by a printed ring clip, and leaves through a U notch
   cut down from the rim of the back wall, 7 mm wide and 14 mm deep, under a
   printed keeper. A printed blank fills the notch when there is no cable.

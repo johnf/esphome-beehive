@@ -56,7 +56,8 @@ builders.
   - **I2C buses:** two, one per ESP32-S3 controller, both pulled up to the
     switched sensor supply. The board bus carries the fuel gauge, the NAU7802
     and both INA226s, with a 10 kΩ pair. The hive bus goes only up the hive
-    cable to the SHT40, with a 3.3 kΩ pair strong enough for 1-2 m of cable.
+    cable to the SHT40, with a 3.3 kΩ pair strong enough for the hive cable
+    (ADR 0012).
     A wet, chewed or propolised cable that holds SDA or SCL low then stops the
     hive's readings and nothing else, which no firmware bus recovery could
     fix on a shared bus. The fuel gauge is the only part powered in deep sleep,
@@ -90,8 +91,9 @@ builders.
     It was the cheapest for runs of 1-10 boards built from LCSC stock in
     October 2026.
   - Two boards: a main board under the hive and a hive board on the centre top
-    bars (ADR 0007), joined by a cable (ADR 0004). The hive board holds only
-    the SHT40, the microphone and decoupling.
+    bars (ADR 0007), joined by a cable (ADR 0012). The hive board holds only
+    the SHT40, the microphone, decoupling, and the cable's ESD and
+    termination parts.
   - Both boards are as small as sensible; the case is redesigned around them.
   - Two layers, with the bottom kept as an almost unbroken ground plane under
     the NAU7802. Four layers were wanted for a forgiving first layout if they
