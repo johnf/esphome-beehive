@@ -23,6 +23,12 @@ case.
   Each end drives its clocks or data through 33 Ω, and two SRV05-4 arrays per
   board clamp every cable line for ESD. Their VP pin is left open so the
   steering diodes cannot back-power the sensor rail while it is off (ADR 0008).
+  The cable's SDA and SCL are the main board's hive I2C bus, not the bus its
+  own sensors share (ADR 0008). Its 3V3 leaves the main board through 100 Ω
+  in a 1206 package, so a short in the cable or the potted joint draws at most
+  33 mA (0.11 W) and can't pull down the sensor supply. The hive draws about
+  1.5 mA, so it sees about 3.15 V, within both sensors' range, and the resistor
+  and the hive board's decoupling filter the microphone's supply.
 - **Load cells:** four 3-way pluggable screw terminals, CELL 1 to CELL 4, each
   taking one cell's red, white and black leads. The board joins the outer
   wires like to like round the platform (white 1-2, black 2-3, white 3-4,

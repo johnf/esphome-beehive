@@ -53,10 +53,15 @@ builders.
     rail into a brown-out reset. Layout checks the values against the
     sensor-side capacitance. The gate GPIO must not be one of GPIO33-37
     (below).
-  - **I2C pull-ups:** one 3.3 kΩ pair, strong enough for the 1-2 m hive cable,
-    to the switched sensor supply. The fuel gauge is the only part on the bus
-    powered in deep sleep, and its open-drain pins can't feed the bus, so the
-    bus needs no isolation.
+  - **I2C buses:** two, one per ESP32-S3 controller, both pulled up to the
+    switched sensor supply. The board bus carries the fuel gauge, the NAU7802
+    and both INA226s, with a 10 kΩ pair. The hive bus goes only up the hive
+    cable to the SHT40, with a 3.3 kΩ pair strong enough for 1-2 m of cable.
+    A wet, chewed or propolised cable that holds SDA or SCL low then stops the
+    hive's readings and nothing else, which no firmware bus recovery could
+    fix on a shared bus. The fuel gauge is the only part powered in deep sleep,
+    and its open-drain pins can't feed the bus, so neither bus needs
+    isolation.
   - **Buttons:** BOOT on GPIO0 and RESET on EN (TS-1187A, C318884), with a
     10 kΩ pull-up (C25804) and 1 µF (C15849) on EN as Espressif recommends, so a
     board whose firmware won't start can still be flashed over USB.
