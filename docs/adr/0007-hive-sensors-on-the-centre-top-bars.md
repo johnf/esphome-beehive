@@ -8,7 +8,7 @@ of the top bars tracked colony strength, and the modulation method `bee_audio`
 follows was built on recordings made on top of the central frame. But a flat
 excluder leaves about 6.4 mm above the top bars, and ten frames pushed together
 leave an 8-10 mm gap between them, which today's 39 × 36 mm board with its
-13 mm RJ45 jack fits neither. The options and evidence are in
+13 mm RJ45 jack fits neither. The evidence is in
 [Hive sensor placement](../research/hive-sensor-placement.md).
 
 ## Decision
