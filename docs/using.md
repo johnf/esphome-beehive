@@ -146,6 +146,15 @@ automation:
           message: 'Queen piping detected - virgin queens present, afterswarm likely'
 ```
 
+## Varroa treatments
+
+Lift the hive board and its cable out before any varroa treatment, and fit the
+notch blank. Refit them when the treatment comes out. Formic acid, oxalic acid
+and thymol vapours attack the humidity sensor, the microphone and the solder
+joints, and trays and strips go on the top bars or between the frames where the
+board and cable lie. Temperature, humidity and sound read nothing while the
+board is out; weight carries on.
+
 ## Troubleshooting
 
 ### No audio data or no temperature

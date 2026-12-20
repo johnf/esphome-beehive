@@ -44,6 +44,9 @@ open. A notch beat a drilled hole because the cable lifts in and out.
   pushed together, 25-27 mm top bars and about 6.4 mm of top bee space, which
   leaves about 2.9 mm between the cap and the excluder. A box with less can
   take shallow rebates in the two centre top bars.
+- The board comes out for every varroa treatment: acid and thymol vapours
+  attack the SHT40, the microphone and the joints, and treatments sit on the
+  top bars or between the frames where the board and cable lie.
 - Bees will propolise the cap, the mesh and the cable in the gap, and may build
   comb along the cable.
 - A damaged hive cable means resoldering the board's cable at the bench, not
