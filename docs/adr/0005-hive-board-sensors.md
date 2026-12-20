@@ -27,8 +27,9 @@ the ICS-43434 chosen then was listed as obsolete.
   hears through a hole in the PCB, sealed underneath by an adhesive ePTFE
   acoustic vent (1-2 dB loss over 100 Hz-10 kHz). The SHT40 is on the
   underside, reading the air in the gap between the top bars. Mesh across the
-  underside keeps bees off both. The board is conformally coated except over
-  the microphone port and the SHT40.
+  underside keeps bees off both. The board, the hive cable's joints included,
+  is conformally coated with an acrylic coating that can be soldered through,
+  except over the microphone port and the SHT40.
 
 ## Consequences
 
