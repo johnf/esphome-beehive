@@ -42,26 +42,14 @@ whenever the cell is full.
   warm case. The diode's 0.85 V drop puts the panel nearer its maximum power
   point.
 - **Load monitor:** a second INA226 (0x41, 0.1 Ω) between the battery and the
-  Feather's VBAT pin. The awake window is over 99.8% of the device's charge,
-  and this monitor is powered for all of it, so it measures the cost of each
-  wake. Battery-side monitoring was rejected: it is unpowered in deep sleep
-  and the fuel gauge already reports state of charge.
+  3.3 V buck-boost (ADR 0008). The awake window is over 99.8% of the device's
+  charge, and this monitor is powered for all of it, so it measures the cost of
+  each wake. Battery-side monitoring was rejected: it is unpowered in deep sleep.
 - **Protection:** DW01A and FS8205A on the main board between the cell and the
   load, in addition to the cell's own protection board, so a replacement cell
   without one is still covered.
-- **Feather supply:** the charger output feeds the FeatherS3D's VBAT pin, not
-  3V3. LDO2's input is the VBAT/USB node, so feeding 3V3 would leave it
-  unpowered. The Feather's own charger only runs on USB; both chargers are
-  4.2 V CC/CV and share the cell harmlessly.
-- **Fuel gauge:** the Feather's MAX17048 (I2C 0x36) sees the cell through VBAT
-  and sits on the always-on LDO1, so its ModelGauge state survives deep sleep.
-- **Sensor rail:** every sensor runs from LDO2 (GPIO39), which turns off in
-  deep sleep. Anything powered elsewhere draws standby current all night.
-- **I2C isolation:** a BSS138 pair, gated by LDO2, splits the bus. The
-  Feather side keeps its own 10 kΩ pull-ups to the always-on 3V3; the sensor
-  and cable side has 3.3 kΩ pull-ups to LDO2, strong enough for the 1-2 m hive
-  cable. Without it, the always-on pull-ups feed the sleeping sensor rail
-  through the sensors' I2C clamp diodes, half-powering it all night.
+- **3.3 V supply, USB, sensor supply, I2C pull-ups and fuel gauge:** see
+  ADR 0008.
 
 ### Sizing
 

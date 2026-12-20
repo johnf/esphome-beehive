@@ -3,7 +3,7 @@
 ## Context
 
 The circuit was prototyped in Fritzing, whose breadboard view suited the
-stripboard build. The next hardware is a fab-assembled PCB (ADR 0002).
+stripboard build. The next hardware is a fab-assembled PCB (ADR 0008).
 Fritzing's PCB tooling is weak, it has no headless checks, and its files are
 hard for an agent to read or edit; the repo needed a Python extractor just to
 list the nets.

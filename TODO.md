@@ -6,9 +6,8 @@
       in December 2026. Pick a right-angle jack JLCPCB stocks, then check which way it opens,
       against its drawing.
 - [ ] Pre-order the SHT40-AD1F: JLCPCB's stock is already claimed by back orders.
-- [ ] Main board: replace Q1 (AO3401A) with a series rectifier diode, and add a BSS138 pair
-      gated by LDO2 to isolate the sensor side of the I2C bus, moving R8/R9 to that side
-      (ADR 0003).
+- [ ] Main board: replace Q1 (AO3401A) with a series rectifier diode (ADR 0003), and replace the
+      FeatherS3D with the ESP32-S3 module and what it needs (ADR 0008).
 - [ ] Confirm the FS8205A (Q2, C908265) SOT-23-6 pinout against the Fuxinsemi datasheet.
 - [ ] Buy ICS-43434 spares with the first order, by the stock rule in docs/building.md
       (ADR 0005).
@@ -19,7 +18,7 @@
       mounting holes and connector positions are proven against a real case. Export Edge.Cuts as
       DXF.
   - Main case: the cable glands, the RJ45 just behind its gland, the terminal blocks reachable,
-    the battery and the FeatherS3D's USB port.
+    the battery, the USB-C socket and the module's antenna.
   - Hive case: bee-proof. Bees propolise any gap they can reach, so it is sealed apart from a
     membrane vent over the microphone port and an air path to the SHT40. The board mounts face
     down with the microphone port facing up. The patch lead enters through a sealed gland or
