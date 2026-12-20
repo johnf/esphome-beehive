@@ -1,20 +1,27 @@
 // Hive sensor placement options on an Australian 10-frame full-depth Langstroth
-// brood box. Exploration only, nothing here is printed.
-//   openscad -D 'option="blade"' -D 'view="overview"' -o x.png sensor-placement.scad
-// Options: floor, tab, blade, excluder_pod
-// Views: overview, section, wall, inspection
-// Every part is built from clipped cubes so cut faces keep their colour.
+// brood box, and printable mock-ups to try them in a real box.
+//   openscad -D 'option="blade_slot"' -D 'view="inspect2"' -o x.png sensor-placement.scad
+//   openscad -D 'part="blade_tip"' -o stl/blade_tip.stl sensor-placement.scad
+// Options: floor, tab, blade_slot, blade_hole, excluder_pod
+// Views: overview, section, wall, inspect1, inspect2, inspect3
+// Parts: blade_tip, blade_head, tip_guard, cover_slot, cover_hole, grommet,
+//   park_clip, tab_dummy
+// The hive is built from clipped cubes so section faces keep their colour.
 
-option = "blade";
+option = "blade_slot";
 view = "overview";
+part = "none";
 
+$fn = 48;
 big = 2000;
+eps = 0.01;
 
 wall = 22;
 inner = [362, 465];
 box_h = 243;
 outer = [inner[0] + 2 * wall, inner[1] + 2 * wall];
 rebate_w = 10;
+back_face = inner[1] + wall;
 
 top_space = 6.4;
 tb_top = box_h - top_space;
@@ -43,8 +50,12 @@ framed_excluder_t = 11;
 framed_rim_w = 20;
 grid_t = 2;
 
+blade_option = option == "blade_slot" || option == "blade_hole";
+step = view == "inspect1" ? 1 : view == "inspect2" ? 2 : view == "inspect3" ? 3 : 0;
 exploded = view == "overview" ? 140 : 0;
 show_upper = view == "section" || view == "wall";
+excluder_off = (step > 0) && !(option == "blade_hole" && step < 3);
+lifted_frame = step == 3 || (step == 2 && (option == "excluder_pod"));
 
 wood = "BurlyWood";
 frame_wood = "Tan";
@@ -57,7 +68,7 @@ metal = "Silver";
 mesh = [0.25, 0.25, 0.25];
 
 ribbon_x = frame_x(5);
-wall_cut_x = option == "tab" ? ribbon_x + 1 : gap_x + 1.5;
+wall_cut_x = option == "tab" ? ribbon_x + 1 : gap_x + 0.4;
 clip_lo = view == "section" ? [-big, centre_y, -big] : [-big, -big, -big];
 clip_hi = view == "wall" ? [wall_cut_x, big, big] : [big, big, big];
 
@@ -67,18 +78,36 @@ module bx(p, s) {
   if (hi[0] > lo[0] && hi[1] > lo[1] && hi[2] > lo[2]) translate(lo) cube(hi - lo);
 }
 
-module box(cut_slot = false) {
+module clipped(c) {
+  inset = [0, view == "section" ? 0.1 : 0, 0];
+  color(c) intersection() {
+    children();
+    translate(clip_lo + inset) cube(clip_hi - clip_lo - inset - [view == "wall" ? 0.1 : 0, 0, 0]);
+  }
+}
+
+// Hive
+
+module box() {
+  lip_y = inner[1] + rebate_w;
+  lip = wall - rebate_w;
   color(wood) {
     bx([-wall, -wall, 0], [wall, outer[1], box_h]);
     bx([inner[0], -wall, 0], [wall, outer[1], box_h]);
-    bx([0, -wall, 0], [inner[0], wall - rebate_w, box_h]);
+    bx([0, -wall, 0], [inner[0], lip, box_h]);
     bx([0, -rebate_w, 0], [inner[0], rebate_w, rebate_floor]);
     bx([0, inner[1], 0], [inner[0], rebate_w, rebate_floor]);
-    if (cut_slot) {
-      bx([0, inner[1] + rebate_w, 0], [gap_x - slot_w / 2, wall - rebate_w, box_h]);
-      bx([gap_x + slot_w / 2, inner[1] + rebate_w, 0], [inner[0] - gap_x - slot_w / 2, wall - rebate_w, box_h]);
-      bx([gap_x - slot_w / 2, inner[1] + rebate_w, 0], [slot_w, wall - rebate_w, blade_z - 0.5]);
-    } else bx([0, inner[1] + rebate_w, 0], [inner[0], wall - rebate_w, box_h]);
+    if (option == "blade_slot") {
+      bx([0, lip_y, 0], [gap_x - slot_w / 2, lip, box_h]);
+      bx([gap_x + slot_w / 2, lip_y, 0], [inner[0] - gap_x - slot_w / 2, lip, box_h]);
+      bx([gap_x - slot_w / 2, lip_y, 0], [slot_w, lip, blade_z - 0.5]);
+    } else if (option == "blade_hole") {
+      hw = hole_d / 2;
+      bx([0, lip_y, 0], [gap_x - hw, lip, box_h]);
+      bx([gap_x + hw, lip_y, 0], [inner[0] - gap_x - hw, lip, box_h]);
+      bx([gap_x - hw, lip_y, 0], [hole_d, lip, hole_z - hw]);
+      bx([gap_x - hw, lip_y, hole_z + hw], [hole_d, lip, box_h - hole_z - hw]);
+    } else bx([0, lip_y, 0], [inner[0], lip, box_h]);
   }
 }
 
@@ -98,7 +127,10 @@ module frame(i) {
   color(comb) bx([x - comb_t / 2, end_bar_t + 1, bottom + bottom_bar[1]], [comb_t, inner[1] - 2 * end_bar_t - 2, frame_depth - tb[2] - bottom_bar[1] - 4]);
 }
 
-module frames_all(skip = -1) for (i = [0:frames - 1]) if (i != skip) frame(i);
+module frames_all() {
+  for (i = [0:frames - 1]) if (!(lifted_frame && i == 4)) frame(i);
+  if (lifted_frame) translate([0, 0, 170]) frame(4);
+}
 
 module flat_excluder(z) {
   x0 = centre_x - flat_excluder[0] / 2;
@@ -117,7 +149,7 @@ module flat_excluder(z) {
 module framed_excluder(z) {
   color(wood) {
     bx([-wall, -wall, z], [outer[0], framed_rim_w, framed_excluder_t]);
-    bx([-wall, inner[1] + wall - framed_rim_w, z], [outer[0], framed_rim_w, framed_excluder_t]);
+    bx([-wall, back_face - framed_rim_w, z], [outer[0], framed_rim_w, framed_excluder_t]);
     bx([-wall, -wall, z], [framed_rim_w, outer[1], framed_excluder_t]);
     bx([inner[0] + wall - framed_rim_w, -wall, z], [framed_rim_w, outer[1], framed_excluder_t]);
   }
@@ -135,98 +167,228 @@ module upper_box(z) {
 }
 
 // Today: the hive board in its vented housing on the mesh floor.
+
 module floor_housing() {
   color(printed) bx([centre_x - 22, centre_y - 27.5, 0], [44, 55, 23.3]);
   color(cable) bx([centre_x - 3, centre_y + 27.5, 2], [6, inner[1] - centre_y - 27.5, 6]);
 }
 
-// Option A: a 1 mm tab across the two centre top bars, flat cable out between
-// the brood box rim and the excluder, junction board with the RJ45 jack outside.
+// Option A: a 1 mm tab across the two centre top bars. A flat cable runs out
+// between the brood box rim and the excluder to a junction box with the jack.
+
 tab = [45, 28, 1];
 ribbon = [10, 0.8];
 junction = [40, 14, 50];
 
-module tab_parts() {
+module tab_board() {
   p = [gap_x - tab[0] / 2, centre_y - tab[1] / 2, tb_top];
   color(pcb) bx(p, tab);
   color([0.15, 0.15, 0.15]) bx(p + [4, 4, tab[2]], [tab[0] - 8, tab[1] - 8, 1]);
   color(mesh) bx([gap_x - 4, centre_y - 4, tb_top - 0.8], [8, 8, 0.8]);
-  color(cable) {
-    rx = ribbon_x - ribbon[0] / 2;
-    bx([rx, centre_y + tab[1] / 2 - 4, tb_top + 1], [ribbon[0], inner[1] - centre_y - tab[1] / 2 + 4, ribbon[1]]);
-    bx([rx, inner[1] - ribbon[1], tb_top + 1], [ribbon[0], ribbon[1], box_h - tb_top - 1]);
-    bx([rx, inner[1], box_h], [ribbon[0], wall, ribbon[1]]);
-    bx([rx, inner[1] + wall, box_h - 60], [ribbon[0], ribbon[1], 60 + ribbon[1]]);
-  }
-  color(printed) bx([ribbon_x - junction[0] / 2, inner[1] + wall, box_h - 60 - junction[2]], junction);
 }
 
-// Option B: one long PCB standing on edge in the gap between the two centre top
-// bars. It rests on the rebate floor, leaves through a saw slot in the back
-// wall's lip and hooks over the wall, with the RJ45 jack on the outside arm.
+module tab_parts() {
+  rx = ribbon_x - ribbon[0] / 2;
+  parked = step >= 2;
+  if (!parked) {
+    tab_board();
+    color(cable) {
+      bx([rx, centre_y + tab[1] / 2 - 4, tb_top + 1], [ribbon[0], inner[1] - centre_y - tab[1] / 2 + 4, ribbon[1]]);
+      bx([rx, inner[1] - ribbon[1], tb_top + 1], [ribbon[0], ribbon[1], box_h - tb_top - 1]);
+    }
+  } else {
+    translate([ribbon_x + 32, back_face + 3.5, box_h - 25]) rotate([-90, 0, 0]) translate([-gap_x, -centre_y, -tb_top - tab[2] - 1]) tab_board();
+  }
+  color(cable) {
+    bx([rx, inner[1], box_h], [ribbon[0], wall, ribbon[1]]);
+    if (parked) bx([rx + ribbon[0], back_face, box_h - 30], [20, ribbon[1], ribbon[0]]);
+    bx([rx, back_face, box_h - 60], [ribbon[0], ribbon[1], 60 + ribbon[1]]);
+  }
+  color(printed) bx([ribbon_x - junction[0] / 2, back_face, box_h - 60 - junction[2]], junction);
+}
+
+// Options B1 and B2: one long PCB standing on edge in the gap between the two
+// centre top bars, sensors at the tip under a mesh guard. Outside the wall it
+// turns down into a head carrying the RJ45 jack under a printed cover.
+// B1 leaves through a saw slot and lifts out. B2 leaves through a drilled hole
+// and pulls out backwards. Either parks in clips on the back wall.
+
 blade_t = 1.6;
+dummy_t = 2;
 blade_h = 9;
 blade_z = rebate_floor;
-blade_tip_y = centre_y - 25;
+blade_top = blade_z + blade_h;
+tip_y = centre_y - 25;
+head_y = back_face + 5;
+head = [40, 34];
+head_z = blade_top - head[1];
+end_y = head_y + head[0];
+split_y = tip_y + 150;
+lap = 20;
+
 slot_w = 3;
-head = [blade_t, 36, 70];
-head_cover = [26, 40, 78];
-tip_cover = [7, 32, blade_h + 2];
+guard = [6, 30, 10];
+hole_d = 14;
+hole_z = blade_z + guard[2] / 2;
+grommet_flange = [20, 1.5];
+pass = [guard[0] + 0.4, guard[2] + 0.4];
+pass_z = blade_z - 0.2;
+
+cover_wall = 2;
+cover_gap = 2;
+cover_x = [gap_x - blade_t / 2 - cover_gap - cover_wall, gap_x + blade_t / 2 + 16 + cover_wall];
+cover_y = [back_face + 2, end_y + cover_wall];
+cover_z = [head_z - 2, box_h];
+blade_clr = 0.4;
+
+jack = [15, 16, 13];
+jack_y = head_y + 16;
+
+clip_x = [90, 250];
+clip_z = 150;
+clip_chan = [dummy_t + 1, 6];
+clip_w = 18;
+clip_off = 5;
+
+module blade_outline(t) {
+  translate([gap_x - t / 2, 0, 0]) {
+    translate([0, tip_y, blade_z]) cube([t, end_y - tip_y, blade_h]);
+    translate([0, head_y, head_z]) cube([t, head[0], head[1]]);
+  }
+}
+
+module tip_guard() {
+  y0 = tip_y - 2;
+  difference() {
+    translate([gap_x - guard[0] / 2, y0, blade_z]) cube(guard);
+    translate([gap_x - (dummy_t + blade_clr) / 2, y0 + 2, blade_z - eps]) cube([dummy_t + blade_clr, guard[1], blade_h + eps]);
+    for (y = [y0 + 6, y0 + 17]) translate([gap_x - guard[0], y, blade_z + 2]) cube([2 * guard[0], 8, 5]);
+  }
+}
+
+module cover(tongue) {
+  difference() {
+    translate([cover_x[0], cover_y[0], cover_z[0]]) cube([cover_x[1] - cover_x[0], cover_y[1] - cover_y[0], cover_z[1] - cover_z[0]]);
+    translate([cover_x[0] + cover_wall, cover_y[0] + cover_wall, cover_z[0] - eps]) cube([cover_x[1] - cover_x[0] - 2 * cover_wall, cover_y[1] - cover_y[0] - 2 * cover_wall, cover_z[1] - cover_z[0] - cover_wall + eps]);
+    translate([gap_x - (dummy_t + blade_clr) / 2, cover_y[0] - eps, cover_z[0] - eps]) cube([dummy_t + blade_clr, cover_wall + 2 * eps, blade_top + blade_clr - cover_z[0] + eps]);
+  }
+  if (tongue) translate([gap_x - (slot_w - 0.4) / 2, inner[1] + rebate_w + 1, blade_top + blade_clr]) cube([slot_w - 0.4, cover_y[0] + cover_wall - inner[1] - rebate_w - 1, box_h - blade_top - blade_clr]);
+}
+
+module grommet() {
+  lip_y = inner[1] + rebate_w;
+  difference() {
+    union() {
+      translate([gap_x, lip_y, hole_z]) rotate([-90, 0, 0]) cylinder(d = hole_d - 0.3, h = wall - rebate_w);
+      translate([gap_x, back_face, hole_z]) rotate([-90, 0, 0]) cylinder(d = grommet_flange[0], h = grommet_flange[1]);
+    }
+    translate([gap_x - pass[0] / 2, lip_y - 1, pass_z]) cube([pass[0], wall, pass[1]]);
+  }
+}
+
+module park_clip(x) {
+  y0 = back_face;
+  difference() {
+    translate([x, y0, clip_z - 8]) cube([clip_w, clip_chan[0] + clip_off + 3, clip_chan[1] + 8]);
+    translate([x - eps, y0 + clip_off, clip_z]) cube([clip_w + 2 * eps, clip_chan[0], big]);
+    translate([x + clip_w / 2, y0 - eps, clip_z - 4]) rotate([-90, 0, 0]) cylinder(d = 3.4, h = 4);
+  }
+}
+
+module blade_assembly() {
+  color(pcb) {
+    bx([gap_x - blade_t / 2, tip_y, blade_z], [blade_t, end_y - tip_y, blade_h]);
+    bx([gap_x - blade_t / 2, head_y, head_z], [blade_t, head[0], head[1]]);
+  }
+  clipped(metal) translate([gap_x + blade_t / 2, jack_y, head_z]) cube(jack);
+  color(metal) for (y = [tip_y + 6, tip_y + 17]) bx([gap_x + blade_t / 2, y, blade_z + 2], [0.8, 3, 3]);
+  clipped(mesh) translate([gap_x - guard[0] / 2 - 0.3, tip_y + 2, blade_z + 1]) cube([guard[0] + 0.6, 26, 7]);
+  clipped(printed) tip_guard();
+  clipped(printed) cover(option == "blade_slot");
+  color(cable) translate([gap_x + blade_t / 2 + jack[0] / 2, jack_y + jack[1] / 2, head_z - 80]) cylinder(d = 6, h = 80);
+}
+
+park_head_x = 20;
+module park() {
+  translate([park_head_x + end_y, back_face + clip_off + clip_chan[0] / 2 - gap_x, clip_z - blade_z]) rotate([0, 0, 90]) children();
+}
 
 module blade_parts() {
-  bx0 = gap_x - blade_t / 2;
-  color(pcb) {
-    bx([bx0, blade_tip_y, blade_z], [blade_t, inner[1] + wall - blade_tip_y + 2, blade_h]);
-    bx([bx0, inner[1] + wall + 0.5, blade_z + blade_h - head[2]], head);
-  }
-  color(metal) bx([gap_x + blade_t / 2, inner[1] + wall + 4, blade_z + blade_h - head[2] + 2], [13, 16, 21]);
-  color(printed) {
-    tx = gap_x - tip_cover[0] / 2;
-    bx([tx, blade_tip_y - 2, blade_z - 1], [tip_cover[0], tip_cover[1], 1]);
-    bx([tx, blade_tip_y - 2, blade_z - 1], [tip_cover[0], 2, tip_cover[2]]);
-    bx([gap_x - slot_w / 2 + 0.2, inner[1] + rebate_w, blade_z + blade_h], [slot_w - 0.4, wall - rebate_w, box_h - blade_z - blade_h]);
-    cy = inner[1] + wall;
-    cz = blade_z + blade_h - head_cover[2] + 4;
-    bx([gap_x - head_cover[0] / 2, cy, cz + head_cover[2] - 2], [head_cover[0], head_cover[1], 2]);
-    bx([gap_x - head_cover[0] / 2, cy + head_cover[1] - 2, cz], [head_cover[0], 2, head_cover[2]]);
-    for (x = [gap_x - head_cover[0] / 2, gap_x + head_cover[0] / 2 - 2]) bx([x, cy, cz], [2, head_cover[1], head_cover[2]]);
-  }
-  color(mesh) for (x = [gap_x - tip_cover[0] / 2, gap_x + tip_cover[0] / 2 - 0.6])
-    bx([x, blade_tip_y, blade_z - 1], [0.6, tip_cover[1] - 2, tip_cover[2]]);
+  moved = step == 0 ? 0 : option == "blade_slot" && step == 2 ? 1 : option == "blade_hole" && step == 1 ? 2 : 3;
+  if (moved == 0) blade_assembly();
+  else if (moved == 1) translate([0, 0, 50]) blade_assembly();
+  else if (moved == 2) translate([0, 150, 0]) blade_assembly();
+  else park() blade_assembly();
+  if (option == "blade_hole") clipped(printed) grommet();
+  if (step > 0) for (x = clip_x) color(printed) park_clip(x);
 }
 
 // Option C: a slim pod under a framed excluder's grid, over the centre gap,
 // with its cable through a hole in the excluder rim to a jack box outside.
+
 pod = [40, 60, 7];
 
 module pod_parts(z) {
   grid_z = z + framed_excluder_t - grid_t;
   color(printed) bx([gap_x - pod[0] / 2, centre_y - pod[1] / 2, grid_z - pod[2]], pod);
   color(mesh) bx([gap_x - 6, centre_y - 6, grid_z - pod[2] - 0.6], [12, 12, 0.6]);
-  color(cable) bx([gap_x - 2.5, centre_y + pod[1] / 2, grid_z - 6.5], [5, inner[1] + wall - centre_y - pod[1] / 2 + 2, 5]);
-  color(printed) bx([gap_x - 20, inner[1] + wall, z - 30], [40, 18, framed_excluder_t + 30]);
+  color(cable) bx([gap_x - 2.5, centre_y + pod[1] / 2, grid_z - 6.5], [5, back_face - centre_y - pod[1] / 2 + 2, 5]);
+  color(printed) bx([gap_x - 20, back_face, z - 30], [40, 18, framed_excluder_t + 30]);
+}
+
+module pod_excluder(z) {
+  framed_excluder(z);
+  pod_parts(z);
 }
 
 module scene() {
-  pod_z = box_h + exploded;
-  if (view == "inspection") {
-    box(cut_slot = option == "blade");
-    frames_all(skip = 4);
-    translate([0, 0, 160]) frame(4);
-    if (option == "tab") translate([0, 0, 40]) tab_parts();
-    if (option == "blade") translate([0, 0, 40]) blade_parts();
-    if (option == "excluder_pod") translate([0, 0, 120]) { framed_excluder(box_h); pod_parts(box_h); }
-    if (option == "floor") floor_housing();
-  } else {
-    box(cut_slot = option == "blade");
-    frames_all();
-    if (option == "floor") floor_housing();
-    if (option == "tab") tab_parts();
-    if (option == "blade") blade_parts();
-    if (option == "excluder_pod") { framed_excluder(pod_z); pod_parts(pod_z); }
-    else flat_excluder(box_h + (option == "tab" ? ribbon[1] : 0) + exploded);
-    if (show_upper) upper_box(box_h + (option == "excluder_pod" ? framed_excluder_t : flat_excluder[2] + (option == "tab" ? ribbon[1] : 0)));
+  box();
+  frames_all();
+  if (option == "floor") floor_housing();
+  if (option == "tab") tab_parts();
+  if (blade_option) blade_parts();
+  if (option == "excluder_pod") {
+    if (step == 0) pod_excluder(box_h + exploded);
+    else if (step == 1) translate([0, 0, 120]) pod_excluder(box_h);
+    else translate([inner[0] + 2 * wall + 40 + outer[0], 0, framed_excluder_t]) rotate([0, 180, 0]) pod_excluder(0);
+  } else if (!excluder_off) flat_excluder(box_h + (option == "tab" ? ribbon[1] : 0) + exploded);
+  if (show_upper) upper_box(box_h + (option == "excluder_pod" ? framed_excluder_t : flat_excluder[2] + (option == "tab" ? ribbon[1] : 0)));
+}
+
+// Printable mock-ups, in print orientation. The dummy blade is 2 mm PLA in two
+// halves glued at a lap joint, to try fit and handling in a real box.
+
+module lay_flat(flip) {
+  rotate([0, -90, 0]) translate([-gap_x + dummy_t / 2, 0, 0])
+    if (flip) translate([gap_x, 0, 0]) mirror([1, 0, 0]) translate([-gap_x, 0, 0]) children();
+    else children();
+}
+
+module blade_half(tip_end) {
+  half = dummy_t / 2;
+  lay_flat(!tip_end) intersection() {
+    blade_outline(dummy_t);
+    if (tip_end) union() {
+      translate([0, 0, 0]) cube([big, split_y, big]);
+      translate([gap_x - dummy_t / 2 - eps, split_y - eps, 0]) cube([half + eps, lap + eps, big]);
+    }
+    else union() {
+      translate([0, split_y + lap, 0]) cube([big, big, big]);
+      translate([gap_x - eps, split_y, 0]) cube([half + eps, lap + eps, big]);
+    }
   }
 }
 
-scene();
+module print_part() {
+  if (part == "blade_tip") blade_half(true);
+  if (part == "blade_head") blade_half(false);
+  if (part == "tip_guard") translate([0, 0, blade_z + guard[2]]) rotate([180, 0, 0]) tip_guard();
+  if (part == "cover_slot") translate([0, 0, cover_z[1]]) rotate([180, 0, 0]) cover(true);
+  if (part == "cover_hole") translate([0, 0, cover_z[1]]) rotate([180, 0, 0]) cover(false);
+  if (part == "grommet") translate([0, 0, back_face + grommet_flange[1]]) rotate([-90, 0, 0]) grommet();
+  if (part == "park_clip") rotate([0, -90, 0]) translate([-clip_x[0], 0, 0]) park_clip(clip_x[0]);
+  if (part == "tab_dummy") cube([tab[0], tab[1], 2]);
+}
+
+if (part == "none") scene();
+else print_part();
