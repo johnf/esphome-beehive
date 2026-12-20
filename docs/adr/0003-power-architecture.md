@@ -3,14 +3,17 @@
 ## Context
 
 The device sleeps for five minutes between wakes of about 15 s at ~150 mA,
-averaging ~2.3 mA (measured as a 2.7% per day fall on the fuel gauge with the
-panel shaded). It runs from a 2000 mAh LiPo charged by a 6 V 1 W panel.
+averaging ~7.5 mA, or 180 mAh a day. That was measured on the stripboard unit from 21 November to
+20 December 2026, from the fuel gauge's fall of 0.35-0.4% an hour in dull spells.
+An earlier, lower figure came from days when the solar monitor read zero but
+the panel was still charging. The stripboard unit runs from a 2000 mAh LiPo
+charged by a 6 V 1 W panel.
 
 On the stripboard build, a CN3065 linear charger held the panel at 4.77 V in
 direct sun, well below its 6 V maximum power point, and delivered 113-121 mA
 (0.54-0.58 W, 55-58% of nameplate; Sydney spring, panel not aimed). A linear
 charger passes current roughly one-for-one, so charge current, not panel
-watts, fills the cell: half an hour of direct sun covers a day's use. Shaded
+watts, fills the cell: about an hour and a half of direct sun covers a day's use. Shaded
 and badly angled, the same panel gave 5-50 mW. Siting matters far more than
 panel size, and panels added for margin go in parallel; series gains nothing
 because the charger pulls its input down regardless.
@@ -60,10 +63,72 @@ whenever the cell is full.
   cable. Without it, the always-on pull-ups feed the sleeping sensor rail
   through the sensors' I2C clamp diodes, half-powering it all night.
 
+### Sizing
+
+One design for every builder: only the cell's capacity and the panel's area
+change, never the charger, its current setting or the voltages. The design is
+sized for Sydney and similar Australian climates, not for places with weeks
+without sun.
+
+- **Target:** run 7 days with no sun, starting full, on an aged cell. An
+  east-coast low brings about a week of rain. Anything longer happens once or
+  twice a year, and the battery is charged by hand then. On an average winter
+  day, the panel must harvest at least twice the day's use at a partly shaded
+  site.
+- **Battery:** 2000 mAh or more. Only 70% of the rating counts as usable,
+  because an aged cell keeps about 80% and the device stops at about 10%. A
+  2000 mAh cell then runs about 8 days with no sun, so the 7-day target costs
+  nothing. Generally, capacity ≥ days × 180 mAh ÷ 0.7.
+- **Panel:** 6 V 3 W for Sydney. It harvests 2-2.7 times the day's use on an
+  average winter day. In full sun it gives about 345 mA, below the charger's
+  475 mA limit, which a panel of about 4 W reaches. The battery isn't the
+  limit; the panel is.
+
+| Panel | Average winter day | Dull winter day |
+|---|---|---|
+| 1 W | 120-160 mAh, less than the 180 mAh used | about 25 mAh |
+| 2 W | 240-320 mAh, 1.3-1.8× | about 50 mAh |
+| 3 W | 360-480 mAh, 2-2.7× | about 75 mAh |
+
+With 3 W, a dull winter week costs about 105 mAh a day net, 735 mAh over the
+week, and a week with no sun at all costs 1260 mAh, all within the 1400 mAh
+usable.
+
+These are estimates, until there is winter data. They assume:
+
+- **Late-spring harvest:** 600-800 mAh a day gross on the 1 W panel, measured
+  when the cell had room to charge (20 November: 76.7% to 99.7% in one day;
+  18-21 October: about 4% to 99.5% in three days).
+- **Winter sun:** Sydney's mean daily exposure in June is about 0.4 of October
+  and November's ([BOM, Observatory Hill](https://www.bom.gov.au/climate/averages/tables/cw_066062_All.shtml)).
+- **Dull days:** in dull summer weeks the cell lost 2.5-3.5% a day net, so a
+  dull summer day harvests about two thirds of the day's use, about 120 mAh. A
+  dull winter day harvests 0.4 of that.
+- **Siting:** a typical hive site gets half the measured sun, from shade and a
+  panel that isn't aimed. This applies to average and dull days alike.
+- **Scaling:** a 3 W panel gives three times the 1 W panel's current through
+  the BQ24210, as the 1 W panel did through the CN3065.
+- **Use:** the PCB build uses what the stripboard unit does. Its Wake Charge
+  sensor will confirm it. Running the modulation capture less often
+  ([#20](https://github.com/johnf/esphome-beehive/issues/20)) would add margin.
+
+Rejected:
+
+- 5 days with no sun: it saves nothing, because a 2000 mAh cell already covers 7.
+- 1 W panel: at a partly shaded winter site it harvests less than the device
+  uses, and drains the cell over a winter.
+- 2 W panel: 1.3-1.8 times the use misses the twice-the-use target, and costs
+  only a few dollars less than 3 W.
+
 ## Consequences
 
 - The charger burns the panel-to-cell voltage difference as heat inside the
-  case, about 0.2 W while charging and nothing once the cell is full.
+  case: about 0.2 W at the 1 W panel's 120 mA, about 0.45 W from a 3 W panel
+  in full sun, and about 0.6 W at the charger's 475 mA limit. Nothing once the
+  cell is full.
+- The main box must leave room for a cell bigger than 2000 mAh, so builders
+  can scale up without a new case.
+- Below about 1000 mAh, the 475 mA charge current exceeds 0.5C.
 - A full cell leaves the panel at open circuit. On a cold, bright day that can
   exceed the over-voltage threshold; the charger then stays off until the
   panel warms below it, which costs nothing while the cell is full.
@@ -73,7 +138,7 @@ whenever the cell is full.
 - The BQ24210 is a WSON-10 with hidden leads: JLCPCB places it, but it cannot
   be inspected by eye or easily reworked.
 - With EN low and no panel, the charger still draws 50-80 µA from the cell,
-  about 3% of the average budget.
+  about 1% of the average budget.
 - Solar current is only sampled while awake, so panel output during deep sleep
   is invisible.
 - The two protection circuits in series trip at slightly different voltages;

@@ -16,8 +16,11 @@ so you can see how the bees are doing without opening it.
 - **Power**: solar input, battery level and what each reading costs
 
 The device wakes every five minutes, takes its readings, sends them to Home
-Assistant over WiFi and sleeps again. A 1 W solar panel keeps it running
-indefinitely; with no sun at all a full battery lasts about a month.
+Assistant over WiFi and sleeps again, using about 180 mAh a day (measured on
+the stripboard build, 21 November to 20 December 2026). In Sydney a
+3 W solar panel keeps it running through winter; with no sun at all a full
+2000 mAh battery lasts about 8 days. Elsewhere, scale the battery and panel
+([sizing](docs/building.md#battery-and-panel)).
 
 ## Status
 

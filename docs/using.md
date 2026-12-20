@@ -193,9 +193,10 @@ the helper off.
 
 ### Battery slowly discharging
 
-A healthy 1 W panel in direct sun gives around 0.5 W and 110 mA at midday; tens
-of milliwatts means it is shaded or badly angled, which is by far the most
-common cause.
+A healthy panel in direct sun gives about 115 mA at midday for each watt of its
+rating, up to the charger's 475 mA limit, so about 350 mA from a 3 W panel. Tens
+of milliwatts means it is shaded or
+badly angled, which is by far the most common cause.
 
 - Check Solar Bus Voltage. Near the cell voltage means the panel is not driving
   the charger; around 5 V means it is

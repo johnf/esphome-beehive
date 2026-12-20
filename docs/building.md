@@ -22,12 +22,50 @@ into the main board, and parts you buy and fit yourself.
 | Main board, assembled | 1 | `kicad/main/` |
 | Hive board, assembled | 1 | `kicad/hive/` |
 | [FeatherS3D](https://unexpectedmaker.com/feathers3d) | 1 | Plugs into the main board |
-| 3.7 V LiPo, 2000 mAh, JST-PH 2-way lead | 1 | e.g. [Core Electronics 2000mAh](https://core-electronics.com.au/polymer-lithium-ion-battery-2000mah-38459.html) |
-| Solar panel, 6 V nominal, 1 W or larger, bare leads | 1 | |
+| Single-cell (1S) 3.7 V LiPo pouch, 2000 mAh or more, JST-PH 2-way lead | 1 | Sized to fit the main box. e.g. [Core Electronics 2000mAh](https://core-electronics.com.au/polymer-lithium-ion-battery-2000mah-38459.html). See [Battery and panel](#battery-and-panel) |
+| Solar panel, 6 V nominal, 3 W, bare leads | 1 | Or several 6 V panels in parallel adding up to about 3 W, never in series. See [Battery and panel](#battery-and-panel) |
 | 50 kg half-bridge load cell (red, white and black leads) | 4 | |
 | Cat5e or Cat6 cable, 1-2 m, and two RJ45 plugs | 1 | Any straight-through wiring |
 | Adhesive ePTFE acoustic vent | 1 | Over the microphone hole in the hive housing |
 | Case parts and hardware | | See [Case](#case) |
+
+## Battery and panel
+
+The power design is the same for every build: only the battery's capacity and
+the panel's size change. The device uses about 180 mAh a day.
+
+**In Sydney**, or anywhere with a similar Australian climate, use a 6 V 3 W
+panel and a 2000 mAh battery. The battery runs the device for about 8 days with
+no sun. After a longer sunless spell, perhaps once or twice a year, charge it by
+hand. [ADR 0003](adr/0003-power-architecture.md#sizing) has the reasons and the
+numbers.
+
+**Elsewhere**, size both from your winter:
+
+- **Battery:** capacity in mAh ≥ days without sun × 180 ÷ 0.7, because only
+  about 70% of a cell's rating is usable. For 7 days that is 1800 mAh; for 14
+  days, 3600 mAh.
+- **Panel:** on an average winter day at your site, the panel should deliver at
+  least twice the day's use, 360 mAh. A 1 W panel in direct sun gives about
+  115 mA, and each extra watt adds about as much again, up to the charger's
+  475 mA limit.
+
+**Limits:**
+
+- **Panels must be 6 V nominal**, which is what the charger is set up for. For
+  more power, use a bigger 6 V panel or several in parallel, never in series.
+- **The charger supplies at most about 475 mA**, which a panel of about 4 W
+  reaches in full sun. A bigger panel adds nothing in full sun, only on dull
+  days and at shaded sites.
+- **Use a cell of 2000 mAh or more.** The 7-day target needs 1800 mAh, and
+  2000 mAh is the nearest common size. Below about 1000 mAh the charger fills a
+  cell faster than 0.5C.
+- **The battery must fit the main box.** Today's box takes the 2000 mAh cell;
+  the redesigned enclosure will make room for a bigger one.
+- **The charger heats the box.** In full sun it turns about 0.45 W into heat
+  beside the battery with a 3 W panel, and up to 0.6 W at its limit. See
+  [#16](https://github.com/johnf/esphome-beehive/issues/16) on battery
+  temperature.
 
 ## Ordering the boards
 
