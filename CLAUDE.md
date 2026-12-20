@@ -86,7 +86,7 @@ kicad/
 
 ### KiCad
 
-Edit KiCad files only through the Konnect MCP tools, never as text. Both
+Edit KiCad files only through the Copperpour MCP tools, never as text. Both
 projects reference `kicad/lib/` via `${KIPRJMOD}/../lib/`. Every part carries
 an `LCSC` field with its JLCPCB part number. CI runs ERC and DRC and exports the
 schematic PDF and BOM for each board. DRC fails on any finding and honours
