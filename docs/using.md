@@ -15,15 +15,20 @@ automatically.
 
 ### Queen state
 
-Piping from virgin queens, found by its pitch and rhythm. A laying queen is
-silent, so `not_heard` says nothing about whether the colony has a queen.
+Piping from virgin queens, found by its pitch and rhythm, means an afterswarm
+is likely. It is no warning of the first swarm: in undisturbed colonies,
+piping starts 4 to 7 days after the first swarm leaves
+([Ramsey et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7298004)).
+Opening the hive can also set queens piping within a couple of hours, so piping
+just after an inspection means little. A laying queen is silent, so
+`not_heard` says nothing about whether the colony has a queen.
 
 | State | Description |
 |-------|-------------|
 | `not_heard` | No piping in this reading |
-| `tooting` | A virgin queen has emerged |
+| `tooting` | A virgin queen has emerged, so an afterswarm is likely |
 | `quacking` | Queens are still in their cells |
-| `tooting_and_quacking` | Both, so a swarm may follow |
+| `tooting_and_quacking` | Both, so an afterswarm is likely |
 
 Queen Piping Detected turns on whenever either is heard.
 
@@ -138,7 +143,7 @@ automation:
       - service: notify.mobile_app
         data:
           title: 'Beehive Alert'
-          message: 'Queen piping detected - possible swarm preparation'
+          message: 'Queen piping detected - virgin queens present, afterswarm likely'
 ```
 
 ## Troubleshooting
