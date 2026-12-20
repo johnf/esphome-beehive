@@ -110,3 +110,44 @@ each counterbore that you drill out, and it prints fine.
 To change the O-ring cross-section, change `oring_d`, `groove_depth` (0.75 x the
 cross-section, rounded to a multiple of the layer height) and `groove_w`
 (1.3 x).
+
+## Scale
+
+`case/scale.scad` models the single load cell scale proposed in
+[ADR 0007](adr/0007-single-load-cell-scale.md), under the paver with the main
+box beside the cell. It takes the main box from `beehive-case.scad`, so it
+follows changes to the case. Nothing in it is printed. After changing either
+file, re-export the images:
+
+```bash
+cd case
+openscad -D 'part="assembly"' --camera=0,-40,420,72,0,335,3600 --imgsize=1600,1100 \
+  --colorscheme=Tomorrow -o images/scale-assembly.png scale.scad
+openscad -D 'part="exploded"' --camera=0,-60,620,72,0,335,4300 --imgsize=1600,1100 \
+  --colorscheme=Tomorrow -o images/scale-exploded.png scale.scad
+openscad -D 'part="plan"' --camera=0,-40,0,0,0,0,2300 --projection=ortho \
+  --imgsize=1600,1100 --colorscheme=Tomorrow -o images/scale-plan.png scale.scad
+openscad -D 'part="section"' --camera=0,450,0,0,0,0,2000 --projection=ortho \
+  --imgsize=1600,1100 --colorscheme=Tomorrow -o images/scale-section.png scale.scad
+```
+
+Then check that only the load cell joins the weighed side to the rest, that
+the main box clears the top frame by at least the stop gap, and that no lead
+runs through the frames, stops or paver. It should print only "Current top
+level object is empty"; any warning means the check didn't run:
+
+```bash
+cd "$(git rev-parse --show-toplevel)/case"
+cat > /tmp/gap.scad <<EOF
+include <$PWD/scale.scad>
+intersection() {
+  live_side();
+  union() { dead_side(); translate([0, 0, stop_gap]) main_box_placed(); }
+}
+intersection() {
+  cables();
+  union() { base_frame(); stops(); top_frame(); paver_slab(); }
+}
+EOF
+openscad -D 'part="none"' -o /tmp/gap.stl /tmp/gap.scad 2>&1 | grep -E 'WARNING|ERROR|empty'
+```

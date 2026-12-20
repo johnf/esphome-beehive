@@ -101,7 +101,7 @@ beehive-monitor.yaml  # Main ESPHome package configuration
 example.yaml          # Device config used for local builds and CI
 script/clang-tidy.py  # clang-tidy with the ESP32-S3 build's flags
 dashboard.yaml        # Home Assistant dashboard (paste into raw config editor)
-case/                 # OpenSCAD enclosures and exported STLs
+case/                 # OpenSCAD enclosures, the scale model, exported STLs
 docs/                 # building, setup, using, how-it-works, development
   adr/                # Architecture decision records
 kicad/
