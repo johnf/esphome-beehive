@@ -37,8 +37,8 @@ the ICS-43434 chosen then was listed as obsolete.
   analysed at that rate or decimated. Band thresholds are rechecked, because
   the PDM-to-PCM gain is unknown.
 - Under PDM the hive cable's WS conductor carries no signal and becomes the
-  data line's return: grounded on the hive board and driven low by the main
-  board.
+  data line's return: grounded at both ends, with no GPIO, so it is a solid
+  return whatever the firmware does.
 - PDM over the hive cable isn't bench-tested. Desk research found 1.536 MHz
   has comfortable timing over 60-100 cm of Cat5e and 3.072 MHz doesn't. The
   boards carry precautions instead: source termination near 100 Ω on the

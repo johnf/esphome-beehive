@@ -65,6 +65,15 @@ builders.
   - **Buttons:** BOOT on GPIO0 and RESET on EN (TS-1187A, C318884), with a
     10 kΩ pull-up (C25804) and 1 µF (C15849) on EN as Espressif recommends, so a
     board whose firmware won't start can still be flashed over USB.
+  - **Box humidity:** an SHT40-AD1F (0x44) on the board bus. The boxes are
+    PLA (ADR 0003), whose O-ring seals relax in summer heat, so humidity
+    rising inside the sealed box is the first sign water can get in, in time
+    to reprint the box before the board corrodes. It is the same part as the
+    hive board's, so the hive SHT40 being on its own bus avoids the address
+    clash. About US$1.50 and a US$3 Extended part fee per order. Rejected:
+    - An expansion header for later sensors: anything outside the box needs
+      a new gland and cable, which is a redesign anyway, and box humidity was
+      the only sensor worth adding inside it.
   - **Fuel gauge:** a MAX17260 (MAX17260SEWL+T, C3682467), the S version that
     supports LiFePO4, powered from the cell at all times. It counts the charge
     in and out of the cell through a 10 mΩ sense resistor in the cell's
