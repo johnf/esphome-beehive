@@ -18,7 +18,7 @@ so you can see how the bees are doing without opening it.
 The device wakes every five minutes, takes its readings, sends them to Home
 Assistant over WiFi and sleeps again. A small solar panel and a LiFePO4
 battery keep it running through a Sydney winter
-([sizing](docs/adr/0003-power-architecture.md#sizing)).
+([sizing](docs/adr/0013-battery-and-panel-sizing.md)).
 
 ## Status
 
