@@ -77,8 +77,10 @@ pnpm lint:clang-tidy    # clang-tidy with the real build's flags; needs one esph
 pnpm format             # fixes formatting when the first two fail
 ```
 
-CI (`.github/workflows/ci.yml`) runs `esphome config` and `esphome compile` on
-`example.yaml`. There are no releases: device configurations track the default
+CI runs only for what a change touches, and not at all for docs alone.
+`.github/workflows/firmware.yml` runs `esphome config` and `esphome compile` on
+`example.yaml`, with ccache, when `components/`, the YAML or `requirements.txt`
+change. `.github/workflows/kicad.yml` checks the boards when `kicad/` changes. There are no releases: device configurations track the default
 branch and use `refresh: always` so nothing is cached.
 
 ## Development

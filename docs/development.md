@@ -20,6 +20,10 @@ esphome logs example.yaml
 `clangd` can resolve headers when editing the C++ component. It also installs
 ESPHome and the checks below into `.venv`, and Lefthook with pnpm.
 
+Install ccache 4.7 or later (`sudo apt install ccache`) and ESPHome uses it on
+its own, so the first build in a new checkout or worktree reuses objects from
+earlier ones instead of compiling all of ESP-IDF.
+
 ## Checks
 
 The C++ and Python follow ESPHome's own rules, with the clang-format, clang-tidy
@@ -49,7 +53,8 @@ Each board is its own KiCad 10 project, `kicad/main/` and `kicad/hive/`, sharing
 the symbols, footprints and 3D models in `kicad/lib/`. Every part carries an
 `LCSC` field with its JLCPCB part number.
 
-CI runs ERC and DRC and exports each board's schematic PDF and parts list. DRC
+When `kicad/` changes, CI runs ERC and DRC and exports each board's schematic PDF
+and parts list. DRC
 fails on any finding and honours the exclusions saved in each `.kicad_pro`:
 
 ```bash
