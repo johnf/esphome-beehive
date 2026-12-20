@@ -21,8 +21,14 @@ matter, and a swarm must show within a reading or two.
   two 2x4 rails, press on their domes, and the paver lies on the rails. The cups
   and pads are PETG, because they carry the hive all year.
 - **Joining them:** a SparkFun Load Sensor Combinator beside the cells, in a
-  printed box on the blocks that is potted once the scale works. It joins the
-  cells into one full bridge the same way the main board's ring does.
+  printed box on the blocks. It joins the cells into one full bridge the same
+  way the main board's ring does.
+- **Sealing the junction box:** it seals the way the main box does, with an
+  O-ring under a screwed-down lid, cable glands and an ePTFE vent, so it can be
+  opened again. Each side's two cells share a PG7 gland, their six leads
+  gathered into a round bundle by adhesive-lined heatshrink. Potting it was
+  cheaper and smaller, but permanent. A gland per cell needs a bigger box, and
+  all four cells through one gland needs leads longer than many cells have.
 - **To the main box:** one Cat5e or Cat6 cable through the existing load cell
   gland, with excitation on one twisted pair and signal on another. Its four
   wires go to pin 1 of CELL 1 to CELL 4: E+, S−, E− and S+ on the board's nets.
@@ -59,8 +65,11 @@ matter, and a swarm must show within a reading or two.
 - Cheap cells creep, so a reading can wander for a while after an inspection.
 - The pad's 1 mm stop is a backstop against crushing a cell, not a calibrated
   overload limit: the cells' deflection at full load isn't published.
-- Potting makes the junction box unrepairable. The cells' leads are set in it,
-  so a failed cell means a new box, and in practice four new cells.
+- A failed cell or bad joint is fixed by opening the junction box, and the
+  probes and cables can be replaced the same way.
+- The sealed junction box is bigger than a potted one would be, and the cells'
+  leads must be a little longer to reach its side glands, as
+  [Building](../building.md#scale) gives.
 - The main board's four terminals still take four cells wired direct, so a
   builder who can reach the main box with the cells' own leads can skip the
   junction board.

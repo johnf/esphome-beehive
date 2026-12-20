@@ -96,15 +96,18 @@ openscad -D 'part="seal_section"' --camera=0.99,37.98,0,0,0,0,40 --projection=or
 `case/scale.scad` models the [scale](building.md#scale): the cell cups and
 pads, the junction box, and the scale under the paver with the main box, which
 it takes from `beehive-case.scad`. It echoes the height it adds and the cup and
-pad spacing that [Building](building.md#scale) quotes, so update those if they
-change. It asserts that the main box clears the paver, every cell lead
-reaches the junction box, and the temperature probe's slot stays clear of the
-pad's skirt, the cup's base and the flange screws.
+pad spacing that [Building](building.md#scale) quotes, and the junction box's
+size and O-ring cord length, so update those if they change. The junction box
+takes its rim, O-ring groove, lugs and lid from the same modules as the main
+box. The model asserts that both boxes clear the paver, every cell lead reaches
+its gland and the junction board within the parts list's minimum length, and the
+temperature probe's slot stays clear of the pad's skirt, the cup's base and the
+flange screws.
 After changing either file, re-export its parts and images too:
 
 ```bash
 cd "$(git rev-parse --show-toplevel)/case"
-for p in cell_cup cell_pad junction_box; do
+for p in cell_cup cell_pad junction_box junction_lid; do
   openscad -D "part=\"$p\"" -o stl/$p.stl scale.scad
 done
 o() { openscad "$@" --imgsize=1600,1100 --colorscheme=Tomorrow scale.scad; }
@@ -134,7 +137,7 @@ need supports. `a1mini.ini` approximates the A1 mini with the print settings in
 [Building](building.md#printing) and gives print times and filament use:
 
 ```bash
-for p in box lid clamp foot cell_cup cell_pad junction_box; do
+for p in box lid clamp foot cell_cup cell_pad junction_box junction_lid; do
   prusa-slicer --export-gcode --load a1mini.ini --center 90,90 \
     -o /tmp/$p.gcode stl/$p.stl 2>&1 | grep -A3 -i warning
 done
