@@ -22,7 +22,7 @@ to detect bee colony health indicators.
 
 | Parameter | Range | Default |
 |-----------|-------|---------|
-| sample_rate | 4000-48000 Hz | 8000 Hz |
+| sample_rate | 6250-18750 or 23000-48000 Hz (ICS-43434 modes) | 8000 Hz |
 | fft_size | 256, 512, 1024, 2048, 4096 | 2048 |
 | frames | 1-32 | 4 |
 | bands.<name>.low/high | frequency | research defaults in bee_audio.h |
@@ -76,8 +76,30 @@ beehive-monitor.yaml  # Main ESPHome package configuration
 example.yaml          # Device config used for local builds and CI
 dashboard.yaml        # Home Assistant dashboard (paste into raw config editor)
 case/                 # OpenSCAD enclosures and exported STLs
-fritzing/             # Fritzing schematic
+docs/adr/             # Architecture decision records
+fritzing/             # Fritzing schematic (stripboard build, being retired)
+kicad/
+  main/               # Main board project (beehive-main)
+  hive/               # Hive board project (beehive-hive)
+  lib/                # Shared symbols, footprints and 3D models
 ```
+
+### KiCad
+
+Edit KiCad files only through the Copperpour MCP tools, never as text. Both
+projects reference `kicad/lib/` via `${KIPRJMOD}/../lib/`. Every part carries
+an `LCSC` field with its JLCPCB part number. CI runs ERC and DRC and exports the
+schematic PDF and BOM for each board. DRC fails on any finding and honours
+the exclusions saved in each `.kicad_pro` (exclude benign findings in the GUI
+DRC dialog):
+
+```bash
+kicad-cli sch erc --exit-code-violations --severity-all kicad/main/beehive-main.kicad_sch
+kicad-cli pcb drc --exit-code-violations --severity-error --severity-warning --schematic-parity --refill-zones kicad/main/beehive-main.kicad_pcb
+```
+
+Design rationale belongs in an ADR, not the README; the README covers building
+and using the monitor.
 
 ### Enclosure
 

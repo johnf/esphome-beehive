@@ -39,3 +39,47 @@ jobs:
 
       - name: Compile firmware
         run: esphome compile example.yaml
+
+  kicad:
+    runs-on: ubuntu-latest
+    container:
+      image: kicad/kicad:10.0.9
+      options: --user root
+    strategy:
+      matrix:
+        board: [main, hive]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install KiCad's default library tables
+        run: |
+          mkdir -p "$HOME/.config/kicad/10.0"
+          cp /usr/share/kicad/template/sym-lib-table /usr/share/kicad/template/fp-lib-table "$HOME/.config/kicad/10.0/"
+
+      - name: ERC
+        run: >
+          kicad-cli sch erc --exit-code-violations --severity-all
+          -o erc.rpt kicad/${{ matrix.board }}/beehive-${{ matrix.board }}.kicad_sch
+          || { cat erc.rpt; exit 1; }
+
+      - name: DRC
+        run: >
+          kicad-cli pcb drc --exit-code-violations --severity-error --severity-warning
+          --schematic-parity --refill-zones
+          -o drc.rpt kicad/${{ matrix.board }}/beehive-${{ matrix.board }}.kicad_pcb
+          || { cat drc.rpt; exit 1; }
+
+      - name: Export schematic and BOM
+        run: |
+          kicad-cli sch export pdf -o beehive-${{ matrix.board }}.pdf kicad/${{ matrix.board }}/beehive-${{ matrix.board }}.kicad_sch
+          kicad-cli sch export bom --preset "Grouped By Value and Footprint" -o beehive-${{ matrix.board }}-bom.csv kicad/${{ matrix.board }}/beehive-${{ matrix.board }}.kicad_sch
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kicad-${{ matrix.board }}
+          path: |
+            erc.rpt
+            drc.rpt
+            beehive-${{ matrix.board }}.pdf
+            beehive-${{ matrix.board }}-bom.csv
