@@ -8,7 +8,7 @@ The drift can only be removed against a temperature that follows the cells,
 with a slope fitted from each site's data. The sound research also wants an
 outside air reference for brood temperature.
 
-The cells are a few grams of aluminium between PETG cups and pads and timber
+The cells are a few grams of aluminium between PLA cups and pads and timber
 sleepers and rails, under the paver. The junction box stands on the concrete
 blocks, which hold far more heat and follow the day hours later.
 

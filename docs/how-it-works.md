@@ -67,51 +67,6 @@ least six short notes at 275-360 Hz, above the workers' own hum. A note counts w
 surrounding frequencies. The capture only runs when a modulation or queen
 sensor is configured, so omitting them shortens each wake.
 
-## Power
+## Hardware
 
-A BQ24210 charger charges a single-cell LiPo from a 6 V panel, holding the
-panel at 5.0 V. One INA226 measures the panel and a second measures the battery
-current into the FeatherS3D, whose MAX17048 fuel gauge reports the battery's
-state of charge. [ADR 0003](adr/0003-power-architecture.md) has the details, why
-each part was chosen and how the battery and panel were sized.
-
-### Solar
-
-On the stripboard build, a 1 W panel in direct sun delivered 113-121 mA
-(0.54-0.58 W), so about an hour and a half of direct sun covers a day's use.
-Shaded and badly angled, the same panel gave 5-50 mW and the battery lost
-ground. Move the panel before buying a bigger one. For more margin, use a
-bigger 6 V panel or add panels in parallel; series gains nothing.
-
-### Consumption
-
-| State | Current Draw | Duration |
-|-------|--------------|----------|
-| Deep sleep | ~10 µA (ESP32 only, sensor rail off) | Rest of the 5 minute cycle |
-| Active | ~150 mA | ~15 seconds (~1.5 s audio, ~10 s modulation, ~1 s weight, WiFi connect) |
-| **Average** | **~7.5 mA (180 mAh a day)** | - |
-
-The average was measured on the stripboard build from 21 November to
-20 December 2026. With no sun at all a full
-2000 mAh battery lasts about 8 days ([sizing](adr/0003-power-architecture.md#sizing)).
-The Wake Charge sensor measures the cost of each wake directly on the PCB build.
-
-## Wiring summary
-
-| Signal | GPIO |
-|--------|------|
-| I2C SDA, SCL | GPIO8, GPIO9 |
-| I2S WS, SCK, SD | GPIO1, GPIO3, GPIO7 |
-| Charger CHG, PG | GPIO5, GPIO6 |
-| Sensor rail (LDO2) | GPIO39 |
-
-| I2C address | Device |
-|-------------|--------|
-| 0x2A | NAU7802 (load cell ADC) |
-| 0x36 | MAX17048 fuel gauge (on the FeatherS3D) |
-| 0x40 | INA226 (solar) |
-| 0x41 | INA226 (battery) |
-| 0x44 | SHT40 (temperature and humidity) |
-
-The I2C bus runs at 100 kHz because fast mode's rise time fails on the 1-2 m
-hive cable.
+The boards are being redesigned. Until they are, the design is in the [ADRs](adr/).
