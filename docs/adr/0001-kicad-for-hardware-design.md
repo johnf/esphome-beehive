@@ -19,7 +19,7 @@ design of record.
 - Every part carries its LCSC part number for JLCPCB assembly.
 - CI runs `kicad-cli` ERC and DRC and exports the schematic PDF, BOM and
   Gerbers.
-- Agent edits go through Konnect (an MCP server and KiCad plugin). Schematic
+- Agent edits go through Copperpour (an MCP server for KiCad). Schematic
   tools edit the `.kicad_sch` files directly; PCB tools need KiCad running
   with the board open.
 - The case model imports the board outline exported by `kicad-cli`, so the
@@ -32,10 +32,8 @@ service and still takes their firmware fixes.
 
 ## Consequences
 
-- Konnect is beta and least tested on Linux.
 - Stripboard units run firmware from the `stripboard` branch, so their device
   configurations must set the package `ref:` to it before PCB firmware lands
   on `main`.
-- The schematic is redrawn, not converted, and checked by hand against the
-  Fritzing nets and each chip's datasheet reference circuit before the first
-  order.
+- The schematic is drawn afresh from the ADRs and each chip's datasheet
+  reference circuit, and checked against them by hand before the first order.

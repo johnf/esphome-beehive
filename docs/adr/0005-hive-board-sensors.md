@@ -19,8 +19,6 @@ the ICS-43434 chosen then was listed as obsolete.
   because stock and lifecycles will have moved by then. The TDK T5837 and
   T5848 were rejected for their 1.8 V supply. The evidence, dated December 2026, is in
   [Choosing a microphone](../research/microphone.md).
-- **Until the next board revision:** the current board keeps the obsolete
-  ICS-43434, ordered by the stock rule in [Building](../building.md).
 - **Temperature and humidity:** SHT40-AD1F (address 0x44), whose PTFE membrane
   keeps wax, propolis and liquid water off the sensing element at the cost of a
   slower response that a five-minute interval doesn't notice.
@@ -45,8 +43,5 @@ the ICS-43434 chosen then was listed as obsolete.
   boards carry precautions instead: source termination near 100 Ω on the
   clock, a series resistor on data, and unfitted filter and buffer
   footprints.
-- While a board carries the ICS-43434, `bee_audio` accepts only its
-  6.25-18.75 kHz and 23-48 kHz sample rates. 8 kHz gives a 512 kHz bit clock,
-  above its 400 kHz minimum.
 - If bees propolise the mesh, the SHT40 reads stale air. It is checked at each
   inspection, when the board is lifted out, and replaced if it is sealed.

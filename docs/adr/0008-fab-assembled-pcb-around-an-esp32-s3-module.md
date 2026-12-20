@@ -89,7 +89,7 @@ builders.
     cost under about US$20 more, but five 72 x 56 mm boards quoted at US$74
     against US$4.
   - The first revision is the JLCPCB minimum order, with test pads on every
-    power rail and on the I2C and I2S lines.
+    power rail and on the I2C and microphone lines.
   - Firmware is not kept compatible with the stripboard units. Pins, addresses
     and rails can change where the layout benefits.
 
@@ -153,7 +153,7 @@ which are #16's.
 - The firmware changes with the board: 8 MB of flash, not the Feather's 16 MB;
   a sensor supply pin that is active low; the MAX17260 in place of the
   MAX17048; and the ESP32's internal I2C pull-ups turned off, which ESPHome
-  turns on by default. It must leave the I2C and I2S pins undriven while the
+  turns on by default. It must leave the I2C and microphone pins undriven while the
   sensor supply is off, or the module powers the sensors through their clamp
   diodes.
 - The free GPIOs change: GPIO19 and GPIO20 are USB, and GPIO0, GPIO3, GPIO45
