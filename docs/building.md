@@ -260,6 +260,10 @@ each temperature probe; the front wall has an M12 ePTFE vent. Its O-ring is
 
 Print in PLA, except `cell_cup` and `cell_pad`, which carry the hive all year:
 print those in PETG, because PLA creeps under a constant load in summer heat.
+Print the parts that go inside the hive (the cap, keeper, clip and notch blank)
+in food-safe PLA. PLA boxes are cheap to reprint: in summer heat their lid lugs
+slowly relax and the O-ring loses its squeeze, so check the lid still seats
+firmly when you inspect the hive, and reprint the box if it doesn't.
 Start from the Bambu Lab A1 mini 0.20 mm Standard profile with
 4 wall loops, 35% infill and no brim (`box` and `lid` are 175 mm long on a
 180 mm bed). Iron the top surface of `lid` and `junction_lid`, which is their sealing

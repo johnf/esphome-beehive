@@ -307,4 +307,6 @@ Rejected:
   whichever trips first wins, which is harmless.
 - PLA softens around 55-60 °C and creeps under load below that, which a main
   box of any colour in the open reaches. The shaded siting keeps it well
-  below that, and a PETG or ASA box would remove the limit.
+  below that. The boxes stay PLA anyway, because it is what the builder has
+  and a box is cheap to reprint. The O-ring seals relax first, so the lid is
+  checked at each inspection.
