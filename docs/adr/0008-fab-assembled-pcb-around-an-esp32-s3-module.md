@@ -74,8 +74,8 @@ builders.
     - An expansion header for later sensors: anything outside the box needs
       a new gland and cable, which is a redesign anyway, and box humidity was
       the only sensor worth adding inside it.
-  - **Fuel gauge:** a MAX17260 (MAX17260SEWL+T, C3682467), the S version that
-    supports LiFePO4, powered from the cell at all times. It counts the charge
+  - **Fuel gauge:** a MAX17260 in its 3 × 3 mm TDFN-14 (MAX17260SETD+,
+    C350946), which supports LiFePO4, powered from the cell at all times. It counts the charge
     in and out of the cell through a 10 mΩ sense resistor in the cell's
     negative lead (C7467248), including the solar charge that arrives while
     the board sleeps, and corrects the count against the cell's voltage
@@ -152,9 +152,12 @@ which are #16's.
   voltage, rough in the middle of LiFePO4's range. It becomes accurate the
   first time the cell fills or nears empty, which a sunny day does, and its
   capacity estimate improves over the first few cycles.
-- JLCPCB had only 54 of the MAX17260SEWL+T on 20 December 2026. It is in
-  production at Analog Devices, so it is pre-ordered with the first boards, as
-  the SHT40 is. The MAX17262 is the fallback, at the cost of the thermistor
+- The TDFN routes on two layers and can be reworked with hot air. The
+  1.4 × 1.5 mm wafer-level package (MAX17260SEWL+T) was rejected: its centre
+  ball can't escape on two layers without via-in-pad, and it can't be
+  inspected or reworked. Check the TDFN's LCSC stock before the order; it is
+  in production at Analog Devices, so it can be pre-ordered with the first
+  boards, as the SHT40 is. The MAX17262 is the fallback, at the cost of the thermistor
   input.
 - ESPHome has no MAX17260 component, so the firmware needs one of its own,
   beside `bee_audio`.
