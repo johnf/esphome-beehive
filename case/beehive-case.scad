@@ -65,9 +65,12 @@ silica_pos = [40, 2];
 silica = [30, 14, 6];
 
 // Glands on the +x wall: load cells (PG9), Cat6 (PG9), solar (PG7)
-gland_d = [15.5, 15.5, 12.9];
+pg9_d = 15.5;
+pg7_d = 12.9;
+gland_d = [pg9_d, pg9_d, pg7_d];
 gland_y = [28, 58, 106];
-gland_z = floor_t + 13;
+gland_h = 13;               // above the inside of the floor
+gland_z = floor_t + gland_h;
 
 // M12 ePTFE vent on the -y wall
 vent_d = 12.2;
@@ -105,7 +108,8 @@ lip_clr = 1;                // gap beside each lug
 
 groove_offset = groove_land + groove_w / 2;
 groove_r = corner_r - wall + groove_offset;
-groove_len = 2 * (inner[0] + inner[1] + 4 * groove_offset) - 8 * groove_r + 2 * PI * groove_r;
+function groove_length(o) = 2 * (o[0] + o[1] - 4 * wall + 4 * groove_offset) - 8 * groove_r + 2 * PI * groove_r;
+groove_len = groove_length(outer);
 echo(str("O-ring cord length: ", round(groove_len), " mm"));
 
 // Glued-in feet
@@ -141,6 +145,10 @@ module wall_hole(d) {
   }
 }
 
+module wall_port(p, a, d) {
+  translate(p) rotate(a) translate([-wall - 1, 0, 0]) rotate([90, 0, 90]) linear_extrude(wall + 2) wall_hole(d);
+}
+
 // Top of the hole at the origin
 module insert_hole(depth = insert_depth) {
   translate([0, 0, -depth]) cylinder(d = insert_d, h = depth + eps);
@@ -168,11 +176,10 @@ module corner_guides(pos, size, h) {
 
 /* ---------- Main box parts ---------- */
 
-module shell() {
+module shell(o) {
   difference() {
-    linear_extrude(outer[2]) rrect([0, 0], [outer[0], outer[1]], corner_r);
-    translate([0, 0, floor_t])
-      linear_extrude(outer[2]) rrect([wall, wall], [outer[0] - wall, outer[1] - wall], corner_r - wall);
+    linear_extrude(o[2]) rrect([0, 0], [o[0], o[1]], corner_r);
+    translate([0, 0, floor_t]) linear_extrude(o[2]) inner_outline(o);
   }
 }
 
@@ -187,42 +194,77 @@ module lug() {
   }
 }
 
-module lugs() {
-  z = outer[2] - lug_h - lug_depth;
-  for (y = lug_y) {
-    translate([outer[0], y - lug_w / 2, z]) lug();
-    translate([0, y + lug_w / 2, z]) rotate([0, 0, 180]) lug();
-  }
-  translate([lug_end_x - lug_w / 2, 0, z]) rotate([0, 0, -90]) lug();
-  translate([lug_end_x + lug_w / 2, outer[1], z]) rotate([0, 0, 90]) lug();
-}
-
-lid_screws = concat(
-  [for (y = lug_y) for (x = [-screw_offset, outer[0] + screw_offset]) [x, y]],
-  [[lug_end_x, -screw_offset], [lug_end_x, outer[1] + screw_offset]]
+function lug_places(o, side_y, end_x) = concat(
+  [for (y = side_y) [o[0], y, 0]],
+  [for (y = side_y) [0, y, 180]],
+  [for (x = end_x) [x, 0, -90]],
+  [for (x = end_x) [x, o[1], 90]]
 );
 
-module inner_outline() {
-  rrect([wall, wall], [outer[0] - wall, outer[1] - wall], corner_r - wall);
+function lid_screws(lugs) = [for (l = lugs) [l[0] + cos(l[2]) * screw_offset, l[1] + sin(l[2]) * screw_offset]];
+
+module lugs(o, lugs) {
+  for (l = lugs) translate([l[0], l[1], o[2] - lug_h - lug_depth]) rotate(l[2]) translate([0, -lug_w / 2, 0]) lug();
 }
 
-module rim() {
-  z0 = outer[2] - rim_t;
+module inner_outline(o) {
+  rrect([wall, wall], [o[0] - wall, o[1] - wall], corner_r - wall);
+}
+
+module rim(o) {
+  z0 = o[2] - rim_t;
   difference() {
     hull() {
-      translate([0, 0, z0 - rim_ext]) linear_extrude(eps) rrect([0, 0], [outer[0], outer[1]], corner_r);
-      translate([0, 0, z0]) linear_extrude(rim_t) offset(r = rim_ext) rrect([0, 0], [outer[0], outer[1]], corner_r);
+      translate([0, 0, z0 - rim_ext]) linear_extrude(eps) rrect([0, 0], [o[0], o[1]], corner_r);
+      translate([0, 0, z0]) linear_extrude(rim_t) offset(r = rim_ext) rrect([0, 0], [o[0], o[1]], corner_r);
     }
-    translate([0, 0, z0 - rim_ext - 1]) linear_extrude(rim_t + rim_ext + 2) inner_outline();
+    translate([0, 0, z0 - rim_ext - 1]) linear_extrude(rim_t + rim_ext + 2) inner_outline(o);
   }
 }
 
-module oring_groove() {
-  translate([0, 0, outer[2] - groove_depth]) linear_extrude(groove_depth + 1) difference() {
-    offset(r = groove_land + groove_w) inner_outline();
-    offset(r = groove_land) inner_outline();
+module oring_groove(o) {
+  translate([0, 0, o[2] - groove_depth]) linear_extrude(groove_depth + 1) difference() {
+    offset(r = groove_land + groove_w) inner_outline(o);
+    offset(r = groove_land) inner_outline(o);
   }
 }
+
+module sealed_shell(o, lugs) {
+  difference() {
+    union() {
+      shell(o);
+      rim(o);
+      lugs(o, lugs);
+    }
+    oring_groove(o);
+  }
+}
+
+// Modelled as fitted, underside at z = 0; print it flipped (see export).
+module sealed_lid(o, lugs) {
+  outline = [[-lug_depth, -lug_depth], [o[0] + lug_depth, o[1] + lug_depth]];
+  screws = lid_screws(lugs);
+  difference() {
+    union() {
+      hull() {
+        linear_extrude(lid_t - lid_chamfer) rrect(outline[0], outline[1], lid_r);
+        linear_extrude(lid_t) offset(delta = -lid_chamfer) rrect(outline[0], outline[1], lid_r);
+      }
+      translate([0, 0, -skirt_h]) linear_extrude(skirt_h + eps) difference() {
+        offset(r = -skirt_clr) inner_outline(o);
+        offset(r = -skirt_clr - skirt_t) inner_outline(o);
+      }
+      translate([0, 0, -lip_h]) linear_extrude(lip_h + eps) difference() {
+        rrect(outline[0], outline[1], lid_r);
+        offset(r = -lip_t) rrect(outline[0], outline[1], lid_r);
+        for (s = screws) translate(s) square(lug_w + 2 * lip_clr, center = true);
+      }
+    }
+    for (s = screws) translate([s[0], s[1], -1]) cylinder(d = screw_clear_d, h = lid_t + 2);
+  }
+}
+
+main_lugs = lug_places(outer, lug_y, [lug_end_x]);
 
 module clamp_tower() {
   translate([board_right - clamp_ledge, -clamp_w / 2, 0])
@@ -254,44 +296,20 @@ module inner_holes() {
 module box() {
   difference() {
     union() {
-      shell();
-      rim();
-      lugs();
+      sealed_shell(outer, main_lugs);
       to_inner() translate([0, 0, -eps]) inner_features();
       for (p = foot_pos) translate([p[0], p[1], floor_t - eps]) cylinder(d = foot_boss_d, h = foot_boss_h);
     }
     to_inner() inner_holes();
-    oring_groove();
     for (i = [0 : len(gland_y) - 1])
-      translate([outer[0] - wall - 1, gland_y[i], gland_z]) rotate([90, 0, 90]) linear_extrude(wall + 2) wall_hole(gland_d[i]);
-    translate([vent_x, wall + 1, vent_z]) rotate([90, 0, 0]) linear_extrude(wall + 2) wall_hole(vent_d);
+      wall_port([outer[0], gland_y[i], gland_z], 0, gland_d[i]);
+    wall_port([vent_x, 0, vent_z], -90, vent_d);
     for (p = foot_pos)
       translate([p[0], p[1], -eps]) cylinder(d = foot_hole_d, h = floor_t + foot_boss_h - 1);
   }
 }
 
-// Modelled as fitted, underside at z = 0; print it flipped (see export).
-module lid() {
-  outline = [[-lug_depth, -lug_depth], [outer[0] + lug_depth, outer[1] + lug_depth]];
-  difference() {
-    union() {
-      hull() {
-        linear_extrude(lid_t - lid_chamfer) rrect(outline[0], outline[1], lid_r);
-        linear_extrude(lid_t) offset(delta = -lid_chamfer) rrect(outline[0], outline[1], lid_r);
-      }
-      translate([0, 0, -skirt_h]) linear_extrude(skirt_h + eps) difference() {
-        offset(r = -skirt_clr) inner_outline();
-        offset(r = -skirt_clr - skirt_t) inner_outline();
-      }
-      translate([0, 0, -lip_h]) linear_extrude(lip_h + eps) difference() {
-        rrect(outline[0], outline[1], lid_r);
-        offset(r = -lip_t) rrect(outline[0], outline[1], lid_r);
-        for (s = lid_screws) translate(s) square(lug_w + 2 * lip_clr, center = true);
-      }
-    }
-    for (s = lid_screws) translate([s[0], s[1], -1]) cylinder(d = screw_clear_d, h = lid_t + 2);
-  }
-}
+module lid() sealed_lid(outer, main_lugs);
 
 module clamp() {
   difference() {
@@ -325,6 +343,16 @@ function main_box_size() = [outer[0], outer[1], foot_h + outer[2] + lid_t];
 function main_box_bounds() = [[-lug_depth, -lug_depth, 0], [outer[0] + lug_depth, outer[1] + lug_depth, main_box_size()[2]]];
 // Gland centres on the +x wall, in main_box_fitted() coordinates: load cell, hive cable, solar.
 function main_box_glands() = [for (y = gland_y) [outer[0], y, foot_h + gland_z]];
+
+function case_wall() = wall;
+function case_inner_r() = corner_r - wall;
+function case_floor() = floor_t;
+function pg9_hole_d() = pg9_d;
+function pg7_hole_d() = pg7_d;
+function case_gland_h() = gland_h;
+function case_vent_d() = vent_d;
+function lid_thickness() = lid_t;
+function lug_drop() = lug_depth + lug_h;
 
 /* ---------- Output ---------- */
 

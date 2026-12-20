@@ -27,12 +27,11 @@ fit yourself.
 | Hive board, assembled | 1 | Being redesigned |
 | Single-cell (1S) 3.7 V LiPo pouch, 2000 mAh or more, JST-PH 2-way lead | 1 | Sized to fit the main box. e.g. [Core Electronics 2000mAh](https://core-electronics.com.au/polymer-lithium-ion-battery-2000mah-38459.html). See [Battery and panel](#battery-and-panel) |
 | Solar panel, 6 V nominal, 3 W, bare leads | 1 | Or several 6 V panels in parallel adding up to about 3 W, never in series. See [Battery and panel](#battery-and-panel) |
-| 50 kg half-bridge load cell, three leads | 4 | 34 × 34 mm, such as the SC902, with leads of at least 340 mm. See [Scale](#scale) |
+| 50 kg half-bridge load cell, three leads | 4 | 34 × 34 mm, such as the SC902, with leads of at least 360 mm. See [Scale](#scale) |
 | [SparkFun Load Sensor Combinator](https://www.sparkfun.com/products/13878) v1.1 (BOB-13878) | 1 | Joins the four cells. e.g. [Core Electronics](https://core-electronics.com.au/sparkfun-load-sensor-combinator-ver-1-1.html) |
 | Cat5e or Cat6 cable, 1-2 m, and two RJ45 plugs | 1 | Hive cable. Any straight-through wiring |
 | Cat5e or Cat6 cable, about 1 m | 1 | Load cell cable, from the junction box to the main box. An offcut will do, or cable sold by the metre at Jaycar or Altronics |
 | Waterproof DS18B20 temperature probe, 6 mm stainless tube up to 50 mm long, 1 m lead | 2 | See [Temperature probes](#temperature-probes) |
-| Two-part epoxy casting or potting resin | about 35 ml | Seals the junction box. Any clear casting resin, such as those at Bunnings |
 | 2x4 (90 × 35 mm) timber | 2 at 600 mm, 2 at 580 mm | Rails under the paver, and sleepers on the blocks |
 | Countersunk wood screws, 4 × 30 mm, stainless or galvanised | 8 | Pads to rails |
 | Pan-head wood screws, 4 × 20 mm, stainless or galvanised | 8 | Cups to sleepers |
@@ -131,9 +130,10 @@ the load cell temperature probe.
    Besser blocks are usually hollow, and the sleepers bridge the cores. If
    yours are solid, you can leave them out: set `sleepers = false` in
    `case/scale.scad` and re-export `cell_cup`, which grows taller to keep the
-   main box clear of the paver.
+   main box and junction box clear of the paver.
 3. **Cups.** Screw a cup to each sleeper 40 mm in from each end, so the cups
-   are 500 mm apart front to back. Turn each slot towards the middle.
+   are 500 mm apart front to back. Turn each slot towards the side wall of the
+   junction box nearest it.
 4. **Cells.** Seat a cell in each cup, dome up, with its leads out through the
    slot. In one cup, push the load cell probe's tube along the slot beside the
    cell until its tip reaches the end, so it lies against the cell's side, and
@@ -143,12 +143,17 @@ the load cell temperature probe.
    the rails on the cells so each pad's socket sits on a dome. Check a sheet of
    paper slides between every pad and its cup, under the pad and inside its
    skirt.
-6. **Junction box.** Stand the `junction_box` on the blocks in the middle,
-   packing it level if it straddles the joint between the front blocks, and
-   push the junction board onto its pegs. Solder the cells and the load cell
-   cable to it, and join the temperature probes to the cable, as below. Bring
-   both probe cables in over the box's wall beside the cells' leads. Don't pot
-   it yet.
+6. **Junction box.** Stand the `junction_box` on the blocks in the middle, with
+   the wall that has three glands facing the back of the hive, packing it level
+   if it straddles the joint between the front blocks. Push the junction board
+   onto its pegs. Thread every cable through its gland before soldering
+   anything: the two cells on each side through that side's gland, the load
+   cell cable through the PG9 in the back wall, and a temperature probe through
+   each PG7 beside it. Where each side's six cell leads pass through the gland,
+   gather them into one round bundle with a 30-40 mm length of adhesive-lined
+   heatshrink, so the gland seals round it. Solder the cells and the load cell
+   cable to the board, and join the temperature probes to the cable, as below.
+   Leave the lid off for now.
 7. **Main box.** Stand it on the back block between the sleepers, with its
    glands facing the back of the hive.
 8. **Paver.** Lay it on the rails, then the hive on the paver. Leave the hive
@@ -156,8 +161,12 @@ the load cell temperature probe.
    don't carry any of its weight.
 
 Once [calibration](setup.md#calibrate-the-scale) shows the weight responding,
-fill the junction box with resin until the board and every joint are covered by
-a few millimetres.
+lift the hive and paver off, tighten the glands, fit the junction box's O-ring,
+screw its lid down, and lay the paver and hive back. To fix a cell or a joint
+later, lift them off the same way, open the lid and loosen that cable's gland.
+A cell shares its gland and heatshrink with the other cell on its side: to
+replace one, cut the heatshrink off both, and fit a new length over all six
+leads before tightening the gland again.
 
 ### Wiring
 
@@ -212,7 +221,8 @@ main board's redesign; until then, leave them insulated and coiled in the box.
 ## Case
 
 `case/beehive-case.scad` is a parametric OpenSCAD model of the main box, with
-exported STLs in `case/stl/`.
+exported STLs in `case/stl/`. The [scale](#scale)'s junction box, in
+`case/scale.scad`, seals the same way.
 
 > The main box was designed around the stripboards. It will be redesigned
 > around the new main board, and printed before the boards are ordered. The
@@ -237,29 +247,39 @@ about 2% to fit the groove, whose centre line is 488 mm (`groove_len`). A larger
 2.4 mm ring or cord also works: cut it to 488 mm and butt-join the ends with
 cyanoacrylate.
 
+**Junction box** stands on the blocks under the paver and holds the junction
+board. It is about 92 x 65 mm and 58 mm tall with its lid, and has the main
+box's rim, O-ring groove, lugs and lid. The lid screws down at six lugs, set
+high enough to clear the glands. Each side wall has a PG7 gland for that side's
+two cells; the back wall has a PG9 for the load cell cable between a PG7 for
+each temperature probe; the front wall has an M12 ePTFE vent. Its O-ring is
+98 mm OD x 2.4 mm (about 93 mm ID), on a groove whose centre line is 305 mm, or
+2.4 mm cord cut to 305 mm.
+
 ### Printing
 
 Print in PLA, except `cell_cup` and `cell_pad`, which carry the hive all year:
 print those in PETG, because PLA creeps under a constant load in summer heat.
 Start from the Bambu Lab A1 mini 0.20 mm Standard profile with
 4 wall loops, 35% infill and no brim (`box` and `lid` are 175 mm long on a
-180 mm bed). Iron the top surface of `lid`, which is its sealing face. Print
-`lid` and `cell_pad` as exported (outside face down). Press the heat-set inserts
+180 mm bed). Iron the top surface of `lid` and `junction_lid`, which is their sealing
+face. Print `lid`, `junction_lid` and `cell_pad` as exported (outside face down). Press the heat-set inserts
 into the lid lugs, board posts and clamp towers with a soldering iron before
 assembly, flush or just below the surface; the lid must sit flat on the lugs.
 
 | Part | Qty |
 | ---- | --- |
-| `box`, `lid`, `junction_box` | 1 each |
+| `box`, `lid`, `junction_box`, `junction_lid` | 1 each |
 | `clamp` | 2 |
 | `foot` (glue into the floor) | 4 |
 | `cell_cup`, `cell_pad` | 4 each |
-| PG9 cable gland, 4-8 mm (load cell cable, hive cable) | 2 |
-| PG7 cable gland, 3-6.5 mm (solar) | 1 |
-| M12 ePTFE breather vent | 1 |
-| M3 x 10 socket head cap screw, stainless | 12 |
-| M3 x 5.7 mm heat-set insert, 4.0 mm hole (e.g. ruthex) | 12 |
-| O-ring, 155 mm OD x 2.4 mm, nitrile | 1 |
-| Adhesive-lined heatshrink (solar pair) | 1 |
+| PG9 cable gland, 4-8 mm (load cell cable at both ends, hive cable) | 3 |
+| PG7 cable gland, 3-6.5 mm (solar, cell leads, temperature probes) | 5 |
+| M12 ePTFE breather vent | 2 |
+| M3 x 10 socket head cap screw, stainless | 18 |
+| M3 x 5.7 mm heat-set insert, 4.0 mm hole (e.g. ruthex) | 18 |
+| O-ring, 155 mm OD x 2.4 mm, nitrile (main box) | 1 |
+| O-ring, 98 mm OD x 2.4 mm, nitrile (junction box) | 1 |
+| Adhesive-lined heatshrink, about 6 mm before shrinking (solar pair, two cell bundles) | 3 |
 | Silica gel sachet | 1 |
 | Removable double-sided mounting strip (battery to floor, e.g. 3M Command) | 1 |
