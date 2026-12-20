@@ -511,6 +511,7 @@
       "pin_to_pin": "warning",
       "power_pin_not_driven": "error",
       "same_local_global_label": "warning",
+      "same_local_global_power": "warning",
       "similar_label_and_power": "warning",
       "similar_labels": "warning",
       "similar_power": "warning",
@@ -700,13 +701,18 @@
       {
         "filename": "beehive-hive.kicad_sch",
         "name": "beehive-hive",
-        "uuid": "00000000-0000-0000-0000-000000000000"
+        "uuid": "efbbec4e-d5fa-414e-8f3d-f472386e59c3"
       }
     ],
     "used_designators": "",
     "variants": []
   },
-  "sheets": [],
+  "sheets": [
+    [
+      "efbbec4e-d5fa-414e-8f3d-f472386e59c3",
+      "beehive-hive"
+    ]
+  ],
   "text_variables": {},
   "tuning_profiles": {
     "meta": {
