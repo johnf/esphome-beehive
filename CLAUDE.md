@@ -5,7 +5,12 @@ page; building, setup, use, how it works and development are in `docs/`.
 
 ## How we work
 
-- No pull requests: commit and push straight to `main`.
+- Sign-off: Spot check. Other people build from it, but nobody can run `main`'s firmware or order
+  its boards yet, and John approves every board order.
+- Breaking changes: fine for now. `main`'s firmware targets boards that aren't built yet, so nobody
+  depends on it. Revisit once others build the boards, as their devices recompile from `main`.
+- Issues: GitHub.
+- A `maybe-later` issue has a comment saying what it's waiting for.
 
 ## Custom Component: bee_audio
 
