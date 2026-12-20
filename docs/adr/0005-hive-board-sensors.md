@@ -12,8 +12,9 @@ the ICS-43434 chosen then was listed as obsolete.
 
 - **Microphone:** Infineon IM73D122, a bottom-port PDM part rated IP57 at
   the component, running from 3.3 V. It is active and has the lowest noise of
-  any part found (73 dBA), though the ESP32-S3's 16-bit PDM output leaves
-  about 68 dBA at a 24 kHz capture. That still beats today's 64 dBA. There is
+  any part found (71 dBA at the 1.536 MHz clock the cable allows). The
+  ESP32-S3's 16-bit PDM output would leave about 65 dBA, against today's
+  64 dBA, so `bee_audio` may decode raw PDM in software instead. There is
   no fallback part: if it can't be used, the choice is researched again,
   because stock and lifecycles will have moved by then. The TDK T5837 and
   T5848 were rejected for their 1.8 V supply. The evidence, dated December 2026, is in
@@ -33,18 +34,17 @@ the ICS-43434 chosen then was listed as obsolete.
 
 ## Consequences
 
-- `bee_audio` needs a PDM capture. 8 kHz works, in the microphone's
-  low-power mode, but gains nothing over the ICS-43434, so it captures at
-  24 kHz and analyses at that rate or decimates. Band thresholds are
-  rechecked, because the PDM-to-PCM gain is unknown.
+- `bee_audio` needs a PDM capture, at 12 kHz with a 1.536 MHz clock,
+  analysed at that rate or decimated. Band thresholds are rechecked, because
+  the PDM-to-PCM gain is unknown.
 - Under PDM the hive cable's WS conductor carries no signal and becomes the
   data line's return: grounded on the hive board and driven low by the main
   board.
-- PDM over the hive cable is untested. Its clock is 3-6 times faster than
-  today's I2S. A bench test over Cat5e and ribbon, with WiFi transmitting,
-  comes before the board change. The IM73D122 goes ahead if PDM passes at
-  3.072 MHz on the cable the next board uses. Passing only at 1.536 MHz,
-  or failing, reopens the choice with fresh research.
+- PDM over the hive cable isn't bench-tested. Desk research found 1.536 MHz
+  has comfortable timing over 60-100 cm of Cat5e and 3.072 MHz doesn't. The
+  boards carry precautions instead: source termination near 100 Ω on the
+  clock, a series resistor on data, and unfitted filter and buffer
+  footprints.
 - While a board carries the ICS-43434, `bee_audio` accepts only its
   6.25-18.75 kHz and 23-48 kHz sample rates. 8 kHz gives a 512 kHz bit clock,
   above its 400 kHz minimum.
