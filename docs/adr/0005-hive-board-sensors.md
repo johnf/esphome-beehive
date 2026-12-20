@@ -5,17 +5,21 @@
 The hive board sits in the brood box at around 35 °C and 50-80% RH, among wax
 and propolis; bees seal any gap they can reach. The INMP441 microphone the
 stripboard build used is out of production, and in October 2026 no 3.3 V I2S
-MEMS microphone in current production was stocked by LCSC.
+MEMS microphone in current production was stocked by LCSC. By December 2026
+the ICS-43434 chosen then was listed as obsolete.
 
 ## Decision
 
-- **Microphone:** ICS-43434, a bottom-port I2S part with the INMP441's data
-  format (Philips I2S, 24 bits in a 32-bit slot, left channel with LR low), so
-  `bee_audio` needs no driver change. It is end of life, so each order buys enough for that run plus spares,
-  and stock is checked before each order; below about 1,000 at LCSC, buy for
-  every planned board or move to the fallback. The fallback is the
-  TDK T5837, which needs a 1.8 V supply, level shifting and a PDM capture in
-  `bee_audio`; the T5848 was rejected for its 1.8 V supply and thin stock.
+- **Microphone:** Infineon IM73D122, a bottom-port PDM part rated IP57 at
+  the component, running from 3.3 V. It is active and has the lowest noise of
+  any part found (73 dBA), though the ESP32-S3's 16-bit PDM output leaves
+  about 68 dBA at a 24 kHz capture. That still beats today's 64 dBA. There is
+  no fallback part: if it can't be used, the choice is researched again,
+  because stock and lifecycles will have moved by then. The TDK T5837 and
+  T5848 were rejected for their 1.8 V supply. The evidence, dated December 2026, is in
+  [Choosing a microphone](../research/microphone.md).
+- **Until the next board revision:** the current board keeps the obsolete
+  ICS-43434, ordered by the stock rule in [Building](../building.md).
 - **Temperature and humidity:** SHT40-AD1F (address 0x44), whose PTFE membrane
   keeps wax, propolis and liquid water off the sensing element at the cost of a
   slower response that a five-minute interval doesn't notice.
@@ -27,9 +31,21 @@ MEMS microphone in current production was stocked by LCSC.
 
 ## Consequences
 
-- The ICS-43434 only runs at 6.25-18.75 kHz or 23-51.6 kHz sample rates, so
-  `bee_audio` must reject the 4-6.25 kHz and 18.75-23 kHz ranges it currently
-  accepts. 8 kHz gives a 512 kHz bit clock, above its 400 kHz minimum.
+- `bee_audio` needs a PDM capture. 8 kHz works, in the microphone's
+  low-power mode, but gains nothing over the ICS-43434, so it captures at
+  24 kHz and analyses at that rate or decimates. Band thresholds are
+  rechecked, because the PDM-to-PCM gain is unknown.
+- Under PDM the hive cable's WS conductor carries no signal and becomes the
+  data line's return: grounded on the hive board and driven low by the main
+  board.
+- PDM over the hive cable is untested. Its clock is 3-6 times faster than
+  today's I2S. A bench test over Cat5e and ribbon, with WiFi transmitting,
+  comes before the board change. The IM73D122 goes ahead if PDM passes at
+  3.072 MHz on the cable the next board uses. Passing only at 1.536 MHz,
+  or failing, reopens the choice with fresh research.
+- While a board carries the ICS-43434, `bee_audio` accepts only its
+  6.25-18.75 kHz and 23-48 kHz sample rates. 8 kHz gives a 512 kHz bit clock,
+  above its 400 kHz minimum.
 - If bees propolise the open vents, the SHT40 reads the air in the case rather
   than the hive. They are checked at each inspection; a replaceable
   breathable patch over them is the fallback, without a PCB change.
