@@ -21,7 +21,8 @@ The device sleeps for five minutes, wakes, measures and sleeps again:
 ## Audio analysis
 
 The `bee_audio` component reads the ICS-43434 microphone over I2S at 8 kHz and
-analyses it with ESP-DSP's FFT.
+analyses it with ESP-DSP's FFT. What the research says each feature can and
+can't tell you is in [What in-hive sound can tell us](research/sound.md).
 
 ### Band levels
 
