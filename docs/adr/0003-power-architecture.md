@@ -48,7 +48,8 @@ whenever the cell is full.
 - **Protection:** DW01A and FS8205A on the main board between the cell and the
   load, in addition to the cell's own protection board, so a replacement cell
   without one is still covered.
-- **3.3 V supply, USB, sensor supply and I2C pull-ups:** see ADR 0008.
+- **3.3 V supply, USB, sensor supply, I2C pull-ups and fuel gauge:** see
+  ADR 0008.
 
 ### Sizing
 
