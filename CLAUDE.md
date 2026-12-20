@@ -132,6 +132,8 @@ Where things go:
 - `docs/how-it-works.md`: what the device and `bee_audio` do.
 - `docs/development.md`: building firmware, KiCad checks, case exports.
 - `docs/adr/`: why. Design rationale goes here, not in the other docs.
+- `docs/research/`: literature reviews with sources, such as what in-hive sound can tell us.
+  ADRs cite them; they don't decide anything themselves.
 - `docs/potential-future-design.md`: an independent clean-sheet design, not adopted. Issues
   that cite it decide what changes; the design of record stays in the other docs.
 
