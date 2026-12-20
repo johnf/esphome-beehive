@@ -1,0 +1,22 @@
+# Lefthook config
+# https://lefthook.dev/configuration/
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: ruff
+      glob: "*.py"
+      run: pnpm run lint:ruff
+
+    - name: clang-format
+      glob: "components/**/*.{cpp,h}"
+      run: pnpm run lint:clang-format
+
+    - name: clang-tidy
+      glob: "components/**/*.{cpp,h}"
+      run: pnpm run lint:clang-tidy
+
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: pnpm exec commitlint --edit {1}
