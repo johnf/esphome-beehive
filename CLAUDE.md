@@ -3,6 +3,10 @@
 ESPHome-based beehive monitoring system. See [README.md](README.md) for hardware,
 wiring, installation, and usage documentation.
 
+## How we work
+
+- No pull requests: commit and push straight to `main`.
+
 ## Custom Component: bee_audio
 
 Located in `components/bee_audio/`, this component performs FFT-based audio analysis
