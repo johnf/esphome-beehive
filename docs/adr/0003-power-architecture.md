@@ -138,10 +138,24 @@ The options, with their cost in board changes:
 - **Protection:** a LiFePO4 protection IC and an FS8205A on the main board
   between the cell and the charger. Cylindrical LiFePO4 cells are often sold
   bare, so this may be the cell's only protection. The HY2112
-  family (C168764) fits the FS8205A as the DW01A did; #26 picks the variant
-  whose overcharge threshold is about 3.8-3.9 V. Rejected:
+  family (C168764) fits the FS8205A as the DW01A did. The schematic picks the
+  variant: the ADR wants an overcharge threshold of about 3.8-3.9 V, but the
+  published variants trip at 3.65-3.75 V, and the -CB's thresholds weren't
+  found. Rejected:
   - DW01A, as in the first board design: its 4.3 V overcharge threshold never
     trips on a 3.6 V cell.
+- **Cell's negative lead:** cell, then the fuel gauge's 10 mΩ sense resistor,
+  then the FS8205A, then an AO3400 (C20917, a Basic part) for reverse
+  polarity, then board ground. The protection IC and the fuel gauge take
+  their ground from the cell side, so the gauge stays powered and keeps its
+  count when the protection IC cuts the cell off. The AO3400's gate goes to
+  the cell's positive lead through a resistor: with the cell the right way
+  round it conducts both ways, and reversed it stays off, so nothing on the
+  board sees a negative voltage. It adds about 25 mΩ to the discharge path.
+  Rejected:
+  - No reverse protection: the battery terminal isn't keyed against swapped
+    leads (ADR 0004), and a reversed cell would destroy the charger and the
+    gauge.
 - **Siting:** the main box sits in full shade all day: under the load cell
   paver, or in the shade under the hive. Printed in a light colour, it loses
   6 to 15 °C wherever the sun does reach it.
@@ -255,6 +269,11 @@ Rejected:
 - Solar current is only sampled while awake, so panel output during deep sleep
   is invisible to the INA226. The fuel gauge counts only the net charge into
   the cell; what the panel supplies straight to SYS never passes it.
+- Protection ICs of the DW01 family can hold the cell off when it is first
+  connected until a charger appears, and the HY2112 datasheet doesn't say
+  whether it does. USB powers nothing (ADR 0008), so the build guide says to
+  power the solar terminal once after fitting the cell, from the panel or a
+  5 V supply.
 - The two protection circuits in series trip at slightly different voltages;
   whichever trips first wins, which is harmless.
 - PLA softens around 55-60 °C and creeps under load below that, which a main

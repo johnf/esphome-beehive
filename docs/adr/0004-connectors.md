@@ -37,9 +37,18 @@ case.
   white-to-black ring cancels in every arm. A junction board at the platform
   can do the joining instead (ADR 0009).
 - **Solar panel:** a 2-way pluggable screw terminal, so a bare-lead panel needs
-  no crimping and can't be confused with the battery plug.
-- **Battery:** JST-PH 2-way, matching the LiPo's own lead so it is never cut
-  and recrimped.
+  no crimping.
+- **Battery:** a 2-way pluggable screw terminal at a different pitch from the
+  solar one, marked + and −, so neither plug fits the other's header. It takes
+  a cylindrical LiFePO4 cell with tabs and leads, bought that way or soldered by
+  the builder. Rejected:
+  - A cell holder, in the box or on the board: spring contacts corrode in a
+    damp box and bounce when the hive is knocked, resetting the board, and a
+    cell goes in backwards easily. A holder on the board also ties its size to
+    a 70 mm cell. A cell is replaced once in several years, so reliable
+    contact beats easy swapping.
+  - JST-PH, as for the old LiPo pouch: cylindrical cells don't come with it,
+    and it means crimping.
 
 ## Consequences
 
@@ -50,5 +59,6 @@ case.
   repotting.
 - Plugging an Ethernet device into the hive jack would put 3V3 on its pins;
   the silkscreen is the only guard.
-- Screw terminals are not keyed, so the silkscreen carries the colour order and
-  the solar input relies on its series diode.
+- Screw terminals are not keyed, so the silkscreen carries the colour order.
+  The solar input has a reverse-polarity MOSFET (ADR 0003), and so does the
+  battery, so leads swapped in a terminal do no harm.
