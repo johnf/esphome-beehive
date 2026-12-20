@@ -152,8 +152,9 @@ async def to_code(config):
     rate = config[CONF_MODULATION_RATE]
     cg.add(var.set_modulation_rate(rate[CONF_LOW], rate[CONF_HIGH]))
 
+    esp32.include_builtin_idf_component("esp_driver_i2s")
     esp32.add_idf_component(
         name="esp-dsp",
         repo="https://github.com/espressif/esp-dsp.git",
-        ref="v1.4.0",
+        ref="v1.8.2",
     )
