@@ -30,20 +30,19 @@ builders.
   hive proves weak.
 - **What the board provides in place of the Feather:**
   - **3.3 V supply:** a TI TPS63802 buck-boost (C2845237) with a 0.47 µH
-    inductor (WIP252012P-R47ML, C964119), fed from the cell through the load
-    INA226, with 10 µF in (C96446), two 22 µF out (C45783), and 560 kΩ over
-    100 kΩ on FB for 3.3 V from its 0.5 V reference (C23203, C25803). A
-    buck-boost holds 3.3 V from a full lithium-ion cell down to an empty
-    LiFePO4 one, so the rail doesn't depend on the chemistry #16 chooses. Its
-    11 µA quiescent current costs about 0.26 mAh a day, under 0.2% of the
-    180 mAh used.
+    inductor (WIP252012P-R47ML, C964119), fed from the charger's SYS output
+    (ADR 0003) through the load INA226, with 10 µF in (C96446), two 22 µF
+    out (C45783), and 560 kΩ over 100 kΩ on FB for 3.3 V from its 0.5 V
+    reference (C23203, C25803). A buck-boost holds 3.3 V from the charger's
+    4.5 V down to an empty LiFePO4 cell (ADR 0003). Its 11 µA quiescent
+    current costs about 0.26 mAh a day, under 0.2% of the 210 mAh used.
   - **USB:** a USB-C socket (C2765186) wired to the ESP32-S3's native USB
     (GPIO19 and GPIO20) for flashing and logs, with 5.1 kΩ pull-downs on CC1
     and CC2 (C23186). Another SRV05-4 (C558418), the board's existing ESD
     array, clamps D+, D- and VBUS at the socket. USB carries data only: VBUS
     powers nothing and charges nothing, and the board always runs from the
-    cell. A cell too flat to run the board is charged indoors on a bench
-    charger.
+    charger's SYS output. A cell too flat to run the board is charged indoors
+    on a bench charger.
   - **Sensor supply:** an AO3401A P-channel MOSFET (C15127, a Basic part)
     switches 3.3 V to the sensors, with a 10 kΩ pull-up (C25804) from gate to
     3.3 V. A GPIO pulls the gate low to turn the sensors on. In deep sleep the
@@ -69,8 +68,8 @@ builders.
     whenever that is unambiguous: full at the end of charge, or nearly empty.
     It reports state of charge, remaining capacity, battery voltage and
     current, and learns the cell's real capacity as it ages. Its thermistor
-    input takes the cell temperature probe that #16 plans for the firmware, in
-    place of a GPIO. It draws 5.1 µA, about 0.12 mAh a day, and sits at I2C
+    input takes one of the cell's thermistor beads (ADR 0003), in place of a
+    GPIO. It draws 5.1 µA, about 0.12 mAh a day, and sits at I2C
     address 0x36, as the Feather's MAX17048 did.
 - **Boards:**
   - JLCPCB fabricates and assembles everything, through-hole parts included.
@@ -105,10 +104,9 @@ Rejected:
   which LiFePO4's flat curve defeats, and doesn't support LiFePO4.
 - **A MAX17262:** the same algorithm with the sense resistor built in, and
   more stock (349), but no thermistor input.
-- **USB charging through a diode into the charger:** the diode leaves USB at
-  about 4.6 V, and the BQ24210 holds its input at 5.0 V for the panel, so it
-  would stop charging. Making it work needs a charger that accepts it or a
-  power path, for a top-up that a bench charger does as well.
+- **USB charging through a diode into the charger:** the BQ25185 (ADR 0003)
+  would accept it, but it means a second input to protect for a top-up that a
+  bench charger does as well.
 - **A switch between running from the cell and from USB:** it only helps
   flashing a board with no cell, which updates over WiFi make rare.
 - **An LDO in place of the buck-boost:** from a 3.2 V LiFePO4 cell it would be
