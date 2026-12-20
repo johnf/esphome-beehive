@@ -7,8 +7,8 @@ brood. In the only study that compared positions, only sensors over the centre
 of the top bars tracked colony strength, and the modulation method `bee_audio`
 follows was built on recordings made on top of the central frame. But a flat
 excluder leaves about 6.4 mm above the top bars, and ten frames pushed together
-leave an 8-10 mm gap between them, which today's 39 × 36 mm board with its
-13 mm RJ45 jack fits neither. The evidence is in
+leave an 8-10 mm gap between them, which the previous 39 × 36 mm board with
+its 13 mm RJ45 jack fit neither. The evidence is in
 [Hive sensor placement](../research/hive-sensor-placement.md).
 
 ## Decision
@@ -22,9 +22,9 @@ leave an 8-10 mm gap between them, which today's 39 × 36 mm board with its
   through a sound hole in the board inside that strip.
 - **Cover:** a printed cap with a 1 mm top over the board, and mesh across the
   strip underneath. Board, parts and cap are at most 3.5 mm above the top bars.
-- **Cable:** Cat5e soldered to pads at one edge of the board and potted, with
-  no connector at the hive end. It lies in the gap between the two centre top
-  bars, held up halfway by a printed ring clip, and leaves through a U notch
+- **Cable:** Cat5e soldered to pads at one edge of the board and held by a
+  cable tie through the board (ADR 0004), with no connector at the hive end.
+  It lies in the gap between the two centre top bars, held up halfway by a printed ring clip, and leaves through a U notch
   cut down from the rim of the back wall, 7 mm wide and 14 mm deep, under a
   printed keeper. A printed blank fills the notch when there is no cable.
 
@@ -44,9 +44,12 @@ open. A notch beat a drilled hole because the cable lifts in and out.
   pushed together, 25-27 mm top bars and about 6.4 mm of top bee space, which
   leaves about 2.9 mm between the cap and the excluder. A box with less can
   take shallow rebates in the two centre top bars.
+- The board comes out for every varroa treatment: acid and thymol vapours
+  attack the SHT40, the microphone and the joints, and treatments sit on the
+  top bars or between the frames where the board and cable lie.
 - Bees will propolise the cap, the mesh and the cable in the gap, and may build
   comb along the cable.
-- A damaged hive cable means replacing the board's cable and repotting, not
+- A damaged hive cable means resoldering the board's cable at the bench, not
   swapping a patch lead.
 - The floor housing, `hive_base` and `hive_lid`, is replaced by the cap, keeper,
   blank and clip.

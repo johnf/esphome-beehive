@@ -53,15 +53,29 @@ builders.
     rail into a brown-out reset. Layout checks the values against the
     sensor-side capacitance. The gate GPIO must not be one of GPIO33-37
     (below).
-  - **I2C pull-ups:** one 3.3 kΩ pair, strong enough for the 1-2 m hive cable,
-    to the switched sensor supply. The fuel gauge is the only part on the bus
-    powered in deep sleep, and its open-drain pins can't feed the bus, so the
-    bus needs no isolation.
+  - **I2C buses:** two, one per ESP32-S3 controller, both pulled up to the
+    switched sensor supply. The board bus carries the fuel gauge, the NAU7802
+    and both INA226s, with a 10 kΩ pair. The hive bus goes only up the hive
+    cable to the SHT40, with a 3.3 kΩ pair strong enough for 1-2 m of cable.
+    A wet, chewed or propolised cable that holds SDA or SCL low then stops the
+    hive's readings and nothing else, which no firmware bus recovery could
+    fix on a shared bus. The fuel gauge is the only part powered in deep sleep,
+    and its open-drain pins can't feed the bus, so neither bus needs
+    isolation.
   - **Buttons:** BOOT on GPIO0 and RESET on EN (TS-1187A, C318884), with a
     10 kΩ pull-up (C25804) and 1 µF (C15849) on EN as Espressif recommends, so a
     board whose firmware won't start can still be flashed over USB.
-  - **Fuel gauge:** a MAX17260 (MAX17260SEWL+T, C3682467), the S version that
-    supports LiFePO4, powered from the cell at all times. It counts the charge
+  - **Box humidity:** an SHT40-AD1F (0x44) on the board bus. The boxes are
+    PLA (ADR 0003), whose O-ring seals relax in summer heat, so humidity
+    rising inside the sealed box is the first sign water can get in, in time
+    to reprint the box before the board corrodes. It is the same part as the
+    hive board's, so the hive SHT40 being on its own bus avoids the address
+    clash. About US$1.50 and a US$3 Extended part fee per order. Rejected:
+    - An expansion header for later sensors: anything outside the box needs
+      a new gland and cable, which is a redesign anyway, and box humidity was
+      the only sensor worth adding inside it.
+  - **Fuel gauge:** a MAX17260 in its 3 × 3 mm TDFN-14 (MAX17260SETD+,
+    C350946), which supports LiFePO4, powered from the cell at all times. It counts the charge
     in and out of the cell through a 10 mΩ sense resistor in the cell's
     negative lead (C7467248), including the solar charge that arrives while
     the board sleeps, and corrects the count against the cell's voltage
@@ -84,7 +98,7 @@ builders.
     cost under about US$20 more, but five 72 x 56 mm boards quoted at US$74
     against US$4.
   - The first revision is the JLCPCB minimum order, with test pads on every
-    power rail and on the I2C and I2S lines.
+    power rail and on the I2C and microphone lines.
   - Firmware is not kept compatible with the stripboard units. Pins, addresses
     and rails can change where the layout benefits.
 
@@ -138,9 +152,12 @@ which are #16's.
   voltage, rough in the middle of LiFePO4's range. It becomes accurate the
   first time the cell fills or nears empty, which a sunny day does, and its
   capacity estimate improves over the first few cycles.
-- JLCPCB had only 54 of the MAX17260SEWL+T on 20 December 2026. It is in
-  production at Analog Devices, so it is pre-ordered with the first boards, as
-  the SHT40 is. The MAX17262 is the fallback, at the cost of the thermistor
+- The TDFN routes on two layers and can be reworked with hot air. The
+  1.4 × 1.5 mm wafer-level package (MAX17260SEWL+T) was rejected: its centre
+  ball can't escape on two layers without via-in-pad, and it can't be
+  inspected or reworked. Check the TDFN's LCSC stock before the order; it is
+  in production at Analog Devices, so it can be pre-ordered with the first
+  boards, as the SHT40 is. The MAX17262 is the fallback, at the cost of the thermistor
   input.
 - ESPHome has no MAX17260 component, so the firmware needs one of its own,
   beside `bee_audio`.
@@ -148,7 +165,7 @@ which are #16's.
 - The firmware changes with the board: 8 MB of flash, not the Feather's 16 MB;
   a sensor supply pin that is active low; the MAX17260 in place of the
   MAX17048; and the ESP32's internal I2C pull-ups turned off, which ESPHome
-  turns on by default. It must leave the I2C and I2S pins undriven while the
+  turns on by default. It must leave the I2C and microphone pins undriven while the
   sensor supply is off, or the module powers the sensors through their clamp
   diodes.
 - The free GPIOs change: GPIO19 and GPIO20 are USB, and GPIO0, GPIO3, GPIO45

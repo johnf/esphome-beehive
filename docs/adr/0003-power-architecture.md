@@ -24,9 +24,8 @@ whenever the cell is full.
 
 ### Heat
 
-The main box sits sealed through a Sydney summer: under the load cell paver if
-the single load cell scale (#15) is adopted, otherwise in the shade under the
-hive. Lithium-ion cells are usually rated to charge between 0 and 45 °C, and
+The main box sits sealed through a Sydney summer: under the load cell paver or in
+the shade under the hive. Lithium-ion cells are usually rated to charge between 0 and 45 °C, and
 age faster and can swell when stored hot and full. LiFePO4 cells tolerate heat
 far better, and are far less prone to thermal runaway, which is milder if it
 happens.
@@ -102,7 +101,9 @@ The options, with their cost in board changes:
   C13879), taped to the cell, each on its own pair of wires, plug into a 4-way
   pluggable screw terminal (C395831). With separate grounds a loose wire opens
   only its own bead, and four ways can't be mistaken for the 2-way solar or
-  3-way load cell terminals. The beads are bought with the parts you fit
+  3-way load cell terminals. The load cell probes' 4-way terminal (ADR 0010)
+  is at a different pitch, so neither plug fits the other's header and the
+  ambient probe's 3.3 V can't reach TS/MR. The beads are bought with the parts you fit
   yourself. One bead goes straight to the BQ25185's TS/MR pin, with no other
   parts. The charger biases it with 38 µA and stops charging, and its safety
   timers, outside 1.0075 V and 0.115 V: about 5 and 55 °C with a B3950 bead
@@ -125,7 +126,16 @@ The options, with their cost in board changes:
   - A board-mounted temperature sensor: it reads the board, not the cell.
 - **Solar monitor:** INA226 (0x40, 0.1 Ω shunt) high-side between the panel
   and the charger input, behind a P-channel MOSFET (AO3401A, C15127) that
-  guards against reverse polarity. Rejected:
+  guards against reverse polarity. Its gate goes to ground through 100 kΩ
+  with a 10 V zener from gate to source, because the gate takes only ±12 V
+  and sees the whole panel voltage. A bidirectional TVS of about 10 V
+  standoff (SMAJ10CA class) at the terminal clamps static and induced surges
+  on the 1-3 m panel lead to about 17 V, under the charger's 18.5 V
+  overvoltage cut-out and 25 V absolute maximum. Bidirectional, because a
+  unidirectional one would carry a reversed panel's full current all day.
+  The schematic picks the part. Rejected:
+  - A TVS without the gate zener: its clamp is still above what the gate
+    takes, so the first spike would quietly remove the reverse protection.
   - A series rectifier diode, as the first design described: it was there to
     stop the BQ24210's load mode driving the dark panel, which the BQ25185
     doesn't have, and its 0.85 V drop burns about 0.3 W in the box from a
@@ -138,10 +148,42 @@ The options, with their cost in board changes:
 - **Protection:** a LiFePO4 protection IC and an FS8205A on the main board
   between the cell and the charger. Cylindrical LiFePO4 cells are often sold
   bare, so this may be the cell's only protection. The HY2112
-  family (C168764) fits the FS8205A as the DW01A did; #26 picks the variant
-  whose overcharge threshold is about 3.8-3.9 V. Rejected:
+  family (C168764) fits the FS8205A as the DW01A did. The schematic picks the
+  variant: the ADR wants an overcharge threshold of about 3.8-3.9 V, but the
+  published variants trip at 3.65-3.75 V, and the -CB's thresholds weren't
+  found. Rejected:
   - DW01A, as in the first board design: its 4.3 V overcharge threshold never
     trips on a 3.6 V cell.
+- **Cell's negative lead:** cell, then the fuel gauge's 10 mΩ sense resistor,
+  then the FS8205A, then an AO3400 (C20917, a Basic part) for reverse
+  polarity, then board ground. The protection IC and the fuel gauge take
+  their ground from the cell side, so the gauge stays powered and keeps its
+  count when the protection IC cuts the cell off. The AO3400's gate goes to
+  the cell's positive lead through a resistor: with the cell the right way
+  round it conducts both ways, and reversed it stays off, so nothing on the
+  board sees a negative voltage. It adds about 25 mΩ to the discharge path.
+  Rejected:
+  - No reverse protection: the battery terminal isn't keyed against swapped
+    leads (ADR 0004), and a reversed cell would destroy the charger and the
+    gauge.
+- **Low battery:** the BQ25185 cuts the cell off below 3.0 V, a fixed
+  threshold with 150 mV of hysteresis. A WiFi burst of about 0.4 A from a
+  nearly flat cell would dip under it, the board would lose power, the cell
+  would recover and the board would boot and try again until the sun came
+  out. So the firmware reads the fuel gauge before starting WiFi, and below
+  about 10% with no solar input it skips WiFi and sleeps for an hour. The
+  charger's cut-off is the backstop. 10% and an hour are starting values for
+  the first board. Rejected:
+  - A divider on the buck-boost's enable pin: it draws current all the time,
+    and the firmware check is needed anyway to report sensibly.
+- **Charge enable:** the charger's /CE pin goes to a GPIO with a pull-down, so
+  charging stays enabled while the GPIO floats in deep sleep or the firmware
+  hangs. Toggling /CE clears an expired safety timer. The firmware does so at
+  most once a day, only when STAT1 and STAT2 show the latched fault, the cell
+  temperature is in range and the gauge says the cell isn't full. The charger
+  still decides when to charge and when to stop. Rejected:
+  - /CE tied low: after a dull spell the timer stops charging around midday
+    and the afternoon's sun is lost.
 - **Siting:** the main box sits in full shade all day: under the load cell
   paver, or in the shade under the hive. Printed in a light colour, it loses
   6 to 15 °C wherever the sun does reach it.
@@ -227,7 +269,8 @@ Rejected:
   sun, and reset only when the panel goes dark. On a normal day the cell
   fills well inside 6 hours. After a dull spell, refilling a 3000 mAh cell
   takes about 9 hours of good sun, so the timer can stop charging around
-  midday and the refill takes two days instead of one. Termination is
+  midday. The firmware then toggles /CE to start it again, so the refill
+  finishes the same day if the sun holds. Termination is
   disabled while input regulation is active, so a weak panel doesn't end a
   charge early.
 - Below 3.0 V the charger pre-charges at about 120 mA for at most 90 minutes.
@@ -255,8 +298,15 @@ Rejected:
 - Solar current is only sampled while awake, so panel output during deep sleep
   is invisible to the INA226. The fuel gauge counts only the net charge into
   the cell; what the panel supplies straight to SYS never passes it.
+- Protection ICs of the DW01 family can hold the cell off when it is first
+  connected until a charger appears, and the HY2112 datasheet doesn't say
+  whether it does. USB powers nothing (ADR 0008), so the build guide says to
+  power the solar terminal once after fitting the cell, from the panel or a
+  5 V supply.
 - The two protection circuits in series trip at slightly different voltages;
   whichever trips first wins, which is harmless.
 - PLA softens around 55-60 °C and creeps under load below that, which a main
   box of any colour in the open reaches. The shaded siting keeps it well
-  below that, and a PETG or ASA box would remove the limit.
+  below that. The boxes stay PLA anyway, because it is what the builder has
+  and a box is cheap to reprint. The O-ring seals relax first, so the lid is
+  checked at each inspection.
