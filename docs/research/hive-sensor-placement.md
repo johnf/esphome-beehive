@@ -94,7 +94,7 @@ fills the slot above the board, so the rim stays flat.
   the clips. Then every frame is free.
 - Needs nothing behind the hive, but the excluder has to come off first.
 
-#### B2. Through a hole, pulled out the back
+#### B2. Through a hole, pulled out the back (rejected)
 
 A 14 mm hole through the back wall, centred 11.4 mm below the rim on the gap between the two
 centre top bars, with a printed grommet. The grommet's opening passes the tip guard and leaves
@@ -109,6 +109,10 @@ gaps too narrow for bees while the blade is in.
 - To put it back, feed it in through the grommet. With the excluder off you can watch the tip
   into the gap; with it on, the gap between the top bars guides it.
 - Needs about 330 mm clear behind the hive, and leaves only 4.4 mm of wood above the hole.
+- **Rejected** because the pull is blind. The grommet would scrape off and crush any bees on the
+  blade, the queen among them, and the tip can catch on burr comb you can't see. Putting it back
+  with the excluder on pushes the tip through bees you can't see either. The hive is open at an
+  inspection anyway, so not reaching in saves nothing.
 
 Both: the hole or slot is at the centre of the wall. Ten frames pushed together leave a gap there,
 but nine spaced evenly put a top bar there, and the blade has to bend about 20 mm sideways to reach
@@ -134,7 +138,7 @@ excluder's rim to a jack box on the rim.
 
 ## Comparison
 
-| | Today | A. Tab | B1. Blade, slot | B2. Blade, hole | C. Excluder pod |
+| | Today | A. Tab | B1. Blade, slot | B2. Blade, hole (rejected) | C. Excluder pod |
 |---|---|---|---|---|---|
 | Sensors | Floor | Top of the centre gap | In the centre gap | In the centre gap | 1.5 mm above the gap |
 | Change to the box | Half hole | None | 3 mm slot | 14 mm hole | None, but a framed excluder |
@@ -145,21 +149,19 @@ excluder's rim to a jack box on the rim.
 
 ## Mock-ups to print
 
-To try the blades in a real box before designing the board. One dummy blade serves both B1 and
-B2: only the cover and the grommet differ. The dummy is 2 mm PLA rather than 1.6 mm FR4, so it is
-floppier than the real board but the same shape.
+To try B1 in a real box before designing the board. The dummy blade is 2 mm PLA rather than
+1.6 mm FR4, so it is floppier than the real board but the same shape. The model also has B2's
+cover and grommet (`cover_hole`, `grommet`), not exported.
 
 ![Mock-up parts](../../case/explore/images/mockup-parts.png)
 
 | Part | STL | For | Notes |
 |---|---|---|---|
-| Blade, tip half | `blade_tip.stl` | B1, B2 | Glue to the head half at the lap with cyanoacrylate |
-| Blade, head half | `blade_head.stl` | B1, B2 | 174.5 mm long, so check it on the bed |
-| Tip guard | `tip_guard.stl` | B1, B2 | Print with a 4 mm brim. Glue mesh over the windows to see how propolis lands |
+| Blade, tip half | `blade_tip.stl` | B1 | Glue to the head half at the lap with cyanoacrylate |
+| Blade, head half | `blade_head.stl` | B1 | 174.5 mm long, so check it on the bed |
+| Tip guard | `tip_guard.stl` | B1 | Print with a 4 mm brim. Glue mesh over the windows to see how propolis lands |
 | Cover with slot tongue | `cover_slot.stl` | B1 | Drops over the head from above; tape it on |
-| Cover | `cover_hole.stl` | B2 | Drops over the head from above; tape it on |
-| Grommet | `grommet.stl` | B2 | Press into the 14 mm hole from outside |
-| Park clip | `park_clip.stl` | B1, B2 | Two, screwed to the back wall about 160 mm apart, 93 mm below the rim |
+| Park clip | `park_clip.stl` | B1 | Two, screwed to the back wall about 160 mm apart, 93 mm below the rim |
 | Tab | `tab_dummy.stl` | A | 2 mm thick, to check it under your excluder |
 
 They print in PLA with the enclosure's settings in [Building](../building.md#printing). Every part
@@ -167,25 +169,24 @@ slices for the A1 mini without warnings, the tip guard with its brim. To re-expo
 
 ```bash
 cd case/explore
-for p in blade_tip blade_head tip_guard cover_slot cover_hole grommet park_clip tab_dummy; do
+for p in blade_tip blade_head tip_guard cover_slot park_clip tab_dummy; do
   openscad -D "part=\"$p\"" -o stl/$p.stl sensor-placement.scad
 done
 ```
 
 ## Recommendation
 
-**B2, the blade through a hole.** It puts the sensors where the evidence says, in the gap over the
+**B1, the blade through a slot.** It puts the sensors where the evidence says, in the gap over the
 brood, where the UrBAN microphone sat. It fits any excluder and bee space, keeps the cable out of
-the joint the hive tool prises open, and stays one board built by the fab. For inspections it is
-the only option where you never handle it inside the box: pull it out the back before you open
-up, clip it on the wall, and the frames are free. B1 is the fallback if there isn't room behind the
-hive, or if the thin wood above the hole splits.
+the joint the hive tool prises open, and stays one board built by the fab. At an inspection you
+see it before you move it: excluder off, wait for the bees to clear, lift it out by its head and
+drop it in the clips on the back wall. Afterwards it drops straight back into the gap.
 
 Before designing the board:
 
-- Print the mock-ups and try B2 in a live hive for a few weeks, with B1's cover in reserve. Does it
-  pull out cleanly once it is propolised, and does it go back into the gap without looking?
+- Print the mock-ups and try B1 in a live hive for a few weeks. Does it lift out cleanly once it
+  is propolised, and how much propolis lands on the guard's mesh?
 - Measure the top bee space and the gap between top bars in John's boxes, and decide how many
-  frames the brood box runs. That sets where the hole goes.
+  frames the brood box runs. That sets where the slot goes.
 - It changes ADR 0005: the microphone and SHT40 would be protected by a mesh guard on the board,
   not a vented case.
