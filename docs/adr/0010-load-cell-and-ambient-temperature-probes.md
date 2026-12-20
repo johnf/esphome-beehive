@@ -21,9 +21,7 @@ blocks, which hold far more heat and follow the day hours later.
   beside the junction box; the lead lets it move without opening the box.
 - **To the main board on the load cell cable's spare pairs:** green for the
   load cell probe's data and ground, brown for the ambient probe's data and
-  3.3 V, into a 4-way pluggable screw terminal at a different pitch from the
-  battery thermistor terminal (ADR 0003, pitches in ADR 0004), which carries no
-  supply.
+  3.3 V, into a 4-way pluggable screw terminal (pitches in ADR 0004).
 - **Two 1-Wire buses, one probe each,** each on its own GPIO with a 4.7 kΩ
   pull-up to the switched sensor supply and an ESD clamp. The probes are off in
   deep sleep like the other sensors.

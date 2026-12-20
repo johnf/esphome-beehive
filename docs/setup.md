@@ -52,7 +52,7 @@ device in Home Assistant with a calibrated scale.
      sda: GPIO8
      scl: GPIO9
      scan: true
-     # 100 kHz: fast mode's rise time fails on the 1-2 m hive cable
+     # 100 kHz: fast mode's rise time fails on the hive cable
      frequency: 100kHz
 
    # WiFi configuration (required)

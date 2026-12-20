@@ -1,0 +1,28 @@
+# Datasheets
+
+The manufacturer's datasheet for each part the ADRs name, kept here so the schematic can be drawn
+and checked offline. Download a newer revision when one appears, and replace the file.
+
+| File | Part | Used for | Source | Revision |
+|---|---|---|---|---|
+| [esp32-s3-wroom-1.pdf](esp32-s3-wroom-1.pdf) | ESP32-S3-WROOM-1 (C2913204) | module, ADR 0008 | [Espressif](https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf) | v1.8 |
+| [esp32-s3.pdf](esp32-s3.pdf) | ESP32-S3 | the module's chip: pins, strapping, PDM | [Espressif](https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf) | v2.2 |
+| [bq25185.pdf](bq25185.pdf) | TI BQ25185 (C19725033) | charger, ADR 0003 | [TI](https://www.ti.com/lit/ds/symlink/bq25185.pdf) | SLUSF65B, August 2026 |
+| [tps63802.pdf](tps63802.pdf) | TI TPS63802 (C2845237) | 3.3 V buck-boost, ADR 0008 | [TI](https://www.ti.com/lit/ds/symlink/tps63802.pdf) | SLVSEU9D |
+| [ina226.pdf](ina226.pdf) | TI INA226 | solar and load monitors, ADR 0003 | [TI](https://www.ti.com/lit/ds/symlink/ina226.pdf) | SBOS547C, August 2026 |
+| [max17260.pdf](max17260.pdf) | ADI MAX17260 (C350946) | fuel gauge, ADR 0008 | LCSC copy; analog.com refused | Rev 1 |
+| [hy2112.pdf](hy2112.pdf) | HYCON HY2112-CB (C168764) | battery protection, ADR 0003 | [mirror](https://elektrotanya.com/sites/default/files/comment/2020/06/hy2112_hycon.pdf) | DS-HY2112-V08 |
+| [fs8205a.pdf](fs8205a.pdf) | Fortune FS8205A | protection MOSFETs, ADR 0003 | [LCSC](https://atta.szlcsc.com/upload/public/pdf/source/20140228/1457706997167.pdf) | Rev 1.2, August 2009; newer revisions changed RDS(on) |
+| [ao3400a.pdf](ao3400a.pdf) | AOS AO3400A (C20917) | battery reverse polarity, ADR 0003 | [AOS](https://www.aosmd.com/res/datasheets/AO3400A.pdf) | Rev 3.1 |
+| [ao3401a.pdf](ao3401a.pdf) | AOS AO3401A (C15127) | solar reverse polarity, sensor supply switch | [AOS](https://www.aosmd.com/res/datasheets/AO3401A.pdf) | Rev 3.1 |
+| [smaj10ca.pdf](smaj10ca.pdf) | SMAJ10CA | solar TVS, ADR 0003 | [ST](https://www.st.com/resource/en/datasheet/smaj10ca.pdf) | ST's version; LCSC's C315986 is Littelfuse's |
+| [srv05-4.pdf](srv05-4.pdf) | onsemi SRV05-4 (C558418) | ESD arrays | [onsemi](https://www.onsemi.com/download/data-sheet/pdf/srv05-4-d.pdf) | Rev 4 |
+| [nau7802.pdf](nau7802.pdf) | Nuvoton NAU7802 | load cell ADC, ADR 0011 | [SparkFun mirror](https://cdn.sparkfun.com/assets/e/c/8/7/6/NAU7802_Data_Sheet_V1.7.pdf) | Rev 1.7 |
+| [sht4x.pdf](sht4x.pdf) | Sensirion SHT40-AD1F | hive and box humidity, ADRs 0005, 0008 | [Sensirion](https://sensirion.com/resource/datasheet/sht4x) | v7.3, June 2026 |
+| [im73d122.pdf](im73d122.pdf) | Infineon IM73D122 | PDM microphone, ADRs 0005, 0012 | [mirror](https://static.chipdip.ru/lib/911/DOC028911535.pdf) | v1.0 |
+| [ds18b20.pdf](ds18b20.pdf) | DS18B20 | temperature probes, ADR 0010 | [SparkFun mirror](https://cdn.sparkfun.com/datasheets/Sensors/Temp/DS18B20.pdf) | an old preliminary copy; analog.com refused |
+| [mf52a103f3950.pdf](mf52a103f3950.pdf) | MF52A103F3950 (C13879) | battery thermistor beads, ADR 0003 | LCSC | |
+| [db2erc-3.5.pdf](db2erc-3.5.pdf) | DORABO DB2ERC-3.5 (C395831) | 3.5 mm pluggable terminal headers, ADR 0004 | LCSC | |
+
+Not here: the 7.62 mm and 5.08 mm terminals, the RJ45 jack and the USB-C socket, whose parts the
+schematic picks.

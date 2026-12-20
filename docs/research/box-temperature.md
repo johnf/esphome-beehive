@@ -8,7 +8,7 @@ the shade, the high end of a western Sydney heatwave (Penrith reached 48.9 °C
 in January 2020), the PLA main box (0.054 m² of surface), and 10 W/m²K of
 combined convection and radiation, which is still air; a breeze lowers every
 figure. Under the paver, its underside reaches about 55 °C in full sun and
-radiates onto the lid at about 6 W/m²K. The charger's heat (see Consequences)
+radiates onto the lid at about 6 W/m²K. The charger's heat (ADR 0003's Consequences)
 raises the box by under 1 °C.
 
 | Siting | Sun on the box | Dark box | Light box |
