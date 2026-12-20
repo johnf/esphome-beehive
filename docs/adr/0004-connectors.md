@@ -4,7 +4,7 @@
 
 Every cable is made up in the field, often by the beekeeper, and the stripboard
 build's JST-XH sockets meant crimping dozens of tiny contacts. Cables enter the
-main case through glands, so connectors mate on the board inside the sealed
+main box through glands, so connectors mate on the board inside the sealed
 case.
 
 ## Decision
@@ -40,12 +40,12 @@ case.
   | Solar | 2 | 3.5 mm | panel leads are thin |
   | Battery | 2 | 5.08 mm | thicker cell leads, and can't take the solar plug |
   | CELL 1 to CELL 4 | 3 | 3.5 mm | the only 3-way terminals |
-  | Cell thermistors (ADR 0003) | 4 | 3.5 mm | carries no supply |
+  | Battery thermistors (ADR 0003) | 4 | 3.5 mm | carries no supply |
   | Load cell probes (ADR 0010) | 4 | 5.08 mm | carries 3.3 V, and can't take the thermistor plug |
 
 ## Consequences
 
-- The cell thermistor terminal's part, C395831, must be checked to be 3.5 mm
+- The battery thermistor terminal's part, C395831, must be checked to be 3.5 mm
   pitch before the order, or replaced by one that is.
 - Screw terminals are not keyed, so the silkscreen carries the colour order.
   The solar input has a reverse-polarity MOSFET (ADR 0003), and so does the

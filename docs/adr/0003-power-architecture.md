@@ -312,9 +312,9 @@ Rejected:
   the cell; what the panel supplies straight to SYS never passes it.
 - Protection ICs of the DW01 family can hold the cell off when it is first
   connected until a charger appears, and the HY2112 datasheet doesn't say
-  whether it does. USB powers nothing (ADR 0008), so the build guide says to
-  power the solar terminal once after fitting the cell, from the panel or a
-  5 V supply.
+  whether it does. USB powers nothing (ADR 0008), so the build guide, once
+  rewritten for the boards, says to power the solar terminal once after
+  fitting the cell, from the panel or a 5 V supply.
 - The two protection circuits in series trip at slightly different voltages;
   whichever trips first wins, which is harmless.
 - PLA softens around 55-60 °C and creeps under load below that, which a main

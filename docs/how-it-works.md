@@ -7,7 +7,7 @@ describes what the device does.
 
 The device sleeps for five minutes, wakes, measures and sleeps again:
 
-1. On boot it switches on the sensor rail, the FeatherS3D's LDO2, which powers
+1. On boot it switches on the sensor supply, the FeatherS3D's LDO2, which powers
    every sensor and is off during deep sleep.
 2. With WiFi still off, it reads temperature, humidity and the battery, then
    the solar monitor, then captures and analyses audio, then takes seven weight
@@ -15,7 +15,7 @@ The device sleeps for five minutes, wakes, measures and sleeps again:
 3. It turns WiFi on, connects to Home Assistant and publishes the readings,
    along with the charge the wake cost and the time it woke.
 4. If the OTA mode helper is on, it stays awake and repeats the cycle every
-   `ota_mode_interval`. Otherwise it switches the sensor rail off and sleeps
+   `ota_mode_interval`. Otherwise it switches the sensor supply off and sleeps
    until five minutes after it woke, so readings stay on a fixed interval.
 
 ## Audio analysis
