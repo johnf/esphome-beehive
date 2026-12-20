@@ -65,15 +65,15 @@ kicad-cli pcb drc --exit-code-violations --severity-error --severity-warning --s
 ## Case
 
 Every dimension in `case/beehive-case.scad` is a named variable at the top of
-the file. Open it in OpenSCAD with `part = "layout"` to see where the boards
-and battery sit; colours only show in preview (F5), not in a full
+the file. Open it in OpenSCAD with `part = "layout"` to see where the boards,
+battery and charger sit; colours only show in preview (F5), not in a full
 render (F6).
 
 After changing it, re-export the STLs and images:
 
 ```bash
 cd case
-for p in box lid clamp foot battery_spacer hive_base hive_lid; do
+for p in box lid clamp foot hive_base hive_lid; do
   openscad -D "part=\"$p\"" -o stl/$p.stl beehive-case.scad
 done
 openscad -D 'part="layout"' --camera=0,0,0,50,0,25,600 --viewall --autocenter \
@@ -98,7 +98,7 @@ need supports. `a1mini.ini` approximates the A1 mini with the print settings in
 [Building](building.md#printing) and gives print times and filament use:
 
 ```bash
-for p in box lid clamp foot battery_spacer hive_base hive_lid; do
+for p in box lid clamp foot hive_base hive_lid; do
   prusa-slicer --export-gcode --load a1mini.ini --center 90,90 \
     -o /tmp/$p.gcode stl/$p.stl 2>&1 | grep -A3 -i warning
 done

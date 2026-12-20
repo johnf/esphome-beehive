@@ -18,8 +18,8 @@ The device wakes every five minutes, takes its readings, sends them to Home
 Assistant over WiFi and sleeps again, using about 180 mAh a day (measured on
 the stripboard build, 21 November to 20 December 2026). In Sydney a
 3 W solar panel keeps it running through winter; with no sun at all a full
-2000 mAh battery lasts about 8 days. A bigger battery or panel lasts longer, with
-no other change ([sizing](docs/building.md#battery-and-panel)).
+2000 mAh battery lasts about 8 days. Elsewhere, scale the battery and panel
+([sizing](docs/building.md#battery-and-panel)).
 
 ## Status
 

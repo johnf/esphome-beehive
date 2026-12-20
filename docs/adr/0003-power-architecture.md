@@ -126,9 +126,8 @@ Rejected:
   case: about 0.2 W at the 1 W panel's 120 mA, about 0.45 W from a 3 W panel
   in full sun, and about 0.6 W at the charger's 475 mA limit. Nothing once the
   cell is full.
-- The main box's battery pocket takes a bigger pouch cell
-  ([size](../building.md#parts)), so a bigger battery needs no new case. A
-  printed spacer fills the gap beside the 2000 mAh cell.
+- The main box must leave room for a cell bigger than 2000 mAh, so builders
+  can scale up without a new case.
 - Below about 1000 mAh, the 475 mA charge current exceeds 0.5C.
 - A full cell leaves the panel at open circuit. On a cold, bright day that can
   exceed the over-voltage threshold; the charger then stays off until the

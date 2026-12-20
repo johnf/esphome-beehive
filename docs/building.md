@@ -22,7 +22,7 @@ into the main board, and parts you buy and fit yourself.
 | Main board, assembled | 1 | `kicad/main/` |
 | Hive board, assembled | 1 | `kicad/hive/` |
 | [FeatherS3D](https://unexpectedmaker.com/feathers3d) | 1 | Plugs into the main board |
-| Single-cell (1S) 3.7 V LiPo pouch, 2000 mAh or more, JST-PH 2-way lead | 1 | At most 10 × 54 × 70 mm, about 3000-4000 mAh. e.g. [Core Electronics 2000mAh](https://core-electronics.com.au/polymer-lithium-ion-battery-2000mah-38459.html). See [Battery and panel](#battery-and-panel) |
+| Single-cell (1S) 3.7 V LiPo pouch, 2000 mAh or more, JST-PH 2-way lead | 1 | Sized to fit the main box. e.g. [Core Electronics 2000mAh](https://core-electronics.com.au/polymer-lithium-ion-battery-2000mah-38459.html). See [Battery and panel](#battery-and-panel) |
 | Solar panel, 6 V nominal, 3 W, bare leads | 1 | Or several 6 V panels in parallel adding up to about 3 W, never in series. See [Battery and panel](#battery-and-panel) |
 | 50 kg half-bridge load cell (red, white and black leads) | 4 | |
 | Cat5e or Cat6 cable, 1-2 m, and two RJ45 plugs | 1 | Any straight-through wiring |
@@ -60,8 +60,8 @@ numbers.
 - **Use a cell of 2000 mAh or more.** The 7-day target needs 1800 mAh, and
   2000 mAh is the nearest common size. Below about 1000 mAh the charger fills a
   cell faster than 0.5C.
-- **The battery must fit the main box's pocket.** Check its size against the
-  parts list before buying.
+- **The battery must fit the main box.** Today's box takes the 2000 mAh cell;
+  the redesigned enclosure will make room for a bigger one.
 - **The charger heats the box.** In full sun it turns about 0.45 W into heat
   beside the battery with a 3 W panel, and up to 0.6 W at its limit. See
   [#16](https://github.com/johnf/esphome-beehive/issues/16) on battery
@@ -109,8 +109,7 @@ exported STLs in `case/stl/`.
 
 ![Assembly](../case/images/assembly.png)
 
-**Main box** sits under the hive and holds the main board and battery. The
-battery sits in a pocket on the floor under the board, between corner guides. Cables
+**Main box** sits under the hive and holds the main board and battery. Cables
 enter through two PG9 glands and a PG7 on one long wall; an M12 ePTFE vent on
 the end wall lets it breathe without leaving a gap for ants. A 2.4 mm O-ring
 sits in a groove in the rim. The lid closes flush on the rim, which squeezes the
@@ -151,7 +150,6 @@ assembly, flush or just below the surface; the lid must sit flat on the lugs.
 | `box`, `lid`, `hive_base`, `hive_lid` | 1 each |
 | `clamp` | 2 |
 | `foot` (glue into the floor) | 4 |
-| `battery_spacer`, only with the 54 × 59 mm, 2000 mAh cell (stick it to the floor at the far end of the pocket) | 1 |
 | PG9 cable gland, 4-8 mm (load cells, hive cable) | 2 |
 | PG7 cable gland, 3-6.5 mm (solar) | 1 |
 | M12 ePTFE breather vent | 1 |
