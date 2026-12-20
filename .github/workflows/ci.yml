@@ -43,7 +43,7 @@ jobs:
   kicad:
     runs-on: ubuntu-latest
     container:
-      image: kicad/kicad:10.0.6
+      image: kicad/kicad:10.0.9
       options: --user root
     strategy:
       matrix:
@@ -67,7 +67,7 @@ jobs:
       - name: Export schematic and BOM
         run: |
           kicad-cli sch export pdf -o beehive-${{ matrix.board }}.pdf kicad/${{ matrix.board }}/beehive-${{ matrix.board }}.kicad_sch
-          kicad-cli sch export bom -o beehive-${{ matrix.board }}-bom.csv kicad/${{ matrix.board }}/beehive-${{ matrix.board }}.kicad_sch
+          kicad-cli sch export bom --preset "Grouped By Value and Footprint" -o beehive-${{ matrix.board }}-bom.csv kicad/${{ matrix.board }}/beehive-${{ matrix.board }}.kicad_sch
 
       - uses: actions/upload-artifact@v4
         if: always()
