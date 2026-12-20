@@ -7,8 +7,8 @@ describes what the device does.
 
 The device sleeps for five minutes, wakes, measures and sleeps again:
 
-1. On boot it switches on the sensor supply, the FeatherS3D's LDO2, which powers
-   every sensor and is off during deep sleep.
+1. On boot it switches on the sensor supply, which powers every sensor and is
+   off during deep sleep.
 2. With WiFi still off, it reads temperature, humidity and the battery, then
    the solar monitor, then captures and analyses audio, then takes seven weight
    samples and publishes their median.

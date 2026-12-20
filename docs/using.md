@@ -159,8 +159,8 @@ board is out; weight carries on.
 
 ### No audio data or no temperature
 
-- Check the hive cable is plugged in at both boards and is a straight-through
-  patch lead, not a crossover
+- Check the hive cable is plugged into the main board's jack and that no wire
+  has broken at the hive board's pads
 - Check the boot log for I2C devices found at 0x44 (SHT40) and for I2S errors
 
 ### Weight barely changes under load

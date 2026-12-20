@@ -84,10 +84,10 @@ The options, with their cost in board changes:
 - **Charger thermistor:** two 10 kΩ B3950 NTC beads (MF52A103F3950,
   C13879), taped to the cell, each on its own pair of wires, plug into a 4-way
   pluggable screw terminal (C395831). With separate grounds a loose wire opens
-  only its own bead, and four ways can't be mistaken for the 2-way solar or
-  3-way load cell terminals. The load cell probes' 4-way terminal (ADR 0010)
-  is at a different pitch (ADR 0004), so neither plug fits the other's header and the
-  ambient probe's 3.3 V can't reach TS/MR. The beads are bought with the parts you fit
+  only its own bead. The solar and battery plugs have pitches of their own,
+  so neither fits this header (ADR 0004). The load cell probes' plug
+  (ADR 0010) does, and swapping the two is harmless: nothing on either plug
+  drives a voltage, and at worst charging stops. The beads are bought with the parts you fit
   yourself. One bead goes straight to the BQ25185's TS/MR pin, with no other
   parts. The charger biases it with 38 µA and stops charging, and its safety
   timers, outside 1.0075 V and 0.115 V: about 5 and 55 °C with a B3950 bead
@@ -132,30 +132,33 @@ The options, with their cost in board changes:
 - **Protection:** a LiFePO4 protection IC and an FS8205A on the main board
   between the cell and the charger. Cylindrical LiFePO4 cells are often sold
   bare, so this may be the cell's only protection. The HY2112
-  family (C168764) fits the FS8205A as the DW01A did. The schematic picks the
-  variant: the ADR wants an overcharge threshold of about 3.8-3.9 V, but the
-  published variants trip at 3.65-3.75 V, and the -CB's thresholds weren't
-  found. Rejected:
+  family fits the FS8205A as the DW01A did. The HY2112-CB (C168764) trips on
+  overcharge at 3.75 V and releases at 3.60 V, 150 mV above the charger's
+  3.6 V, and on over-discharge at 2.10 V, releasing at 2.30 V. It allows
+  charging a 0 V cell. Rejected:
   - DW01A, as in the first board design: its 4.3 V overcharge threshold never
     trips on a 3.6 V cell.
-- **Cell's negative lead:** the battery terminal, then an AO3400 (C20917, a
+- **Cell's negative lead:** the battery terminal, then an AO3400A (C20917, a
   Basic part) for reverse polarity, then the cell-side ground, then the fuel
   gauge's 10 mΩ sense resistor, then the FS8205A, then board ground. The
   protection IC and the fuel gauge take their ground from the cell side, after
-  the AO3400, so the gauge stays powered and keeps its count when the
-  protection IC cuts the cell off. The AO3400's gate goes to the terminal's
-  positive side through a resistor: with the cell the right way round it
-  conducts both ways, and reversed it stays off. Nothing connects across the
-  terminal ahead of it, so nothing sees a reversed cell. It adds about 25 mΩ,
-  which the gauge sees as about 20 mV of voltage error at 0.4 A and its
-  counting corrects. Rejected:
+  the AO3400A, so the gauge stays powered and keeps its count when the
+  protection IC cuts the cell off. Its drain goes to the battery terminal's
+  negative and its source to the cell-side ground, so its body diode conducts
+  in the discharge direction; drawn the other way round, the body diode would
+  carry a reversed cell and the protection would silently be gone. Its gate
+  goes to the terminal's positive side through a resistor: with the cell the
+  right way round it conducts both ways, fully on at 2.5 V of gate drive, and
+  reversed it stays off. Nothing connects across the terminal ahead of it, so
+  nothing sees a reversed cell. It adds about 25 mΩ, about 10 mV at 0.4 A,
+  which the gauge's counting corrects. Rejected:
   - No reverse protection: the battery terminal isn't keyed against swapped
     leads (ADR 0004), and a reversed cell would destroy the charger and the
     gauge.
-  - The AO3400 after the FS8205A: the gauge and the protection IC would sit
+  - The AO3400A after the FS8205A: the gauge and the protection IC would sit
     across a reversed cell ahead of it.
   - A P-channel MOSFET in the positive lead: the same protection, but its
-    resistance sits where the charger measures the cell.
+    gate drive falls with the cell and it is a second part type for no gain.
 - **Low battery:** the BQ25185 cuts the cell off below 3.0 V, a fixed
   threshold with 150 mV of hysteresis. The discharge path, from the cell
   through the protection FETs, the AO3400 and the charger's BATFET, is about
@@ -166,7 +169,10 @@ The options, with their cost in board changes:
   the cell under 3.2 V it skips WiFi and sleeps for an hour, sun or no sun.
   WiFi starts again only once the cell has charged past both. The charger's
   cut-off is the backstop. 15%, 3.2 V and an hour are starting values for the
-  first board. Rejected:
+  first board. After a brown-out reset the firmware sleeps for an hour before
+  doing anything else. That covers a cell under the cut-off on a weak dawn
+  panel, where booting alone collapses SYS, and an aged or cold cell that
+  passes the guard but still browns out on WiFi. Rejected:
   - Skipping WiFi only with no solar input: a weak dawn panel counts as
     input but can't carry a WiFi burst, so the board would brown out and
     retry all morning.
@@ -232,9 +238,8 @@ The options, with their cost in board changes:
 - Solar current is only sampled while awake, so panel output during deep sleep
   is invisible to the INA226. The fuel gauge counts only the net charge into
   the cell; what the panel supplies straight to SYS never passes it.
-- Protection ICs of the DW01 family can hold the cell off when it is first
-  connected until a charger appears, and the HY2112 datasheet doesn't say
-  whether it does. USB powers nothing (ADR 0008), so the build guide, once
+- The HY2112 may hold a newly connected cell off until a charger appears,
+  as its datasheet says. USB powers nothing (ADR 0008), so the build guide, once
   rewritten for the boards, says to power the solar terminal once after
   fitting the cell, from the panel or a 5 V supply.
 - The two protection circuits in series trip at slightly different voltages;
