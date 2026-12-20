@@ -28,7 +28,8 @@ into the main board, and parts you buy and fit yourself.
 | [SparkFun Load Sensor Combinator](https://www.sparkfun.com/products/13878) v1.1 (BOB-13878) | 1 | Joins the four cells. e.g. [Core Electronics](https://core-electronics.com.au/sparkfun-load-sensor-combinator-ver-1-1.html) |
 | Cat5e or Cat6 cable, 1-2 m, and two RJ45 plugs | 1 | Hive cable. Any straight-through wiring |
 | Cat5e or Cat6 cable, about 1 m | 1 | Load cell cable, from the junction box to the main box. An offcut will do, or cable sold by the metre at Jaycar or Altronics |
-| Two-part epoxy casting or potting resin | about 20 ml | Seals the junction box. Any clear casting resin, such as those at Bunnings |
+| Waterproof DS18B20 temperature probe, 6 mm stainless tube up to 50 mm long, 1 m lead | 2 | See [Temperature probes](#temperature-probes) |
+| Two-part epoxy casting or potting resin | about 35 ml | Seals the junction box. Any clear casting resin, such as those at Bunnings |
 | 2x4 (90 × 35 mm) timber | 2 at 600 mm, 2 at 580 mm | Rails under the paver, and sleepers on the blocks |
 | Countersunk wood screws, 4 × 30 mm, stainless or galvanised | 8 | Pads to rails |
 | Pan-head wood screws, 4 × 20 mm, stainless or galvanised | 8 | Cups to sleepers |
@@ -124,7 +125,8 @@ Each cell sits frame down in a `cell_cup`, over a recess that lets its centre
 bend, with its leads out through a slot. A `cell_pad`, screwed under the rail,
 presses only on the dome in the middle of the cell, and stops 1 mm above the
 cup's rim. A skirt round the pad hangs over the cup with a small gap all round,
-which keeps the pad on the dome.
+which keeps the pad on the dome. Every cup also has a slot beside the cell for
+the load cell temperature probe.
 
 ![Section through a cell, its cup and pad](../case/images/scale-cell-section.png)
 
@@ -138,7 +140,9 @@ which keeps the pad on the dome.
 3. **Cups.** Screw a cup to each sleeper 40 mm in from each end, so the cups
    are 500 mm apart front to back. Turn each slot towards the middle.
 4. **Cells.** Seat a cell in each cup, dome up, with its leads out through the
-   slot. A cup that sits lower than the others takes less of the load and the
+   slot. In one cup, push the load cell probe's tube along the slot beside the
+   cell until its tip reaches the end, so it lies against the cell's side, and
+   lead its cable out with the cell's leads. A cup that sits lower than the others takes less of the load and the
    reading wanders, so pack under a sleeper if one rocks.
 5. **Rails.** Screw two pads under each rail, 50 mm in from each end, and lay
    the rails on the cells so each pad's socket sits on a dome. Check a sheet of
@@ -147,7 +151,9 @@ which keeps the pad on the dome.
 6. **Junction box.** Stand the `junction_box` on the blocks in the middle,
    packing it level if it straddles the joint between the front blocks, and
    push the junction board onto its pegs. Solder the cells and the load cell
-   cable to it as below. Don't pot it yet.
+   cable to it, and join the temperature probes to the cable, as below. Bring
+   both probe cables in over the box's wall beside the cells' leads. Don't pot
+   it yet.
 7. **Main box.** Stand it on the back block between the sleepers, with its
    glands facing the back of the hive.
 8. **Paver.** Lay it on the rails, then the hive on the paver. Leave the hive
@@ -182,8 +188,31 @@ junction board:
 | BLK (E−) | Excitation − | White-blue | CELL 3, red position |
 | GRN (A+) | Signal + | Orange | CELL 4, red position |
 
-Cut back the green and brown pairs, and leave the fifth pad, YLW (marked SLD
-underneath), empty.
+Leave the fifth pad, YLW (marked SLD underneath), empty.
+
+### Temperature probes
+
+Two DS18B20 probes share the load cell cable's spare pairs. The load cell probe
+goes in one cup ([step 4](#scale)). Hang the ambient probe on the shaded side of
+the stand (south, in the southern hemisphere), in air, at least 100 mm clear of
+the paver and the blocks.
+[ADR 0010](adr/0010-load-cell-and-ambient-temperature-probes.md) explains why
+each sits where it does.
+
+Inside the junction box, join each probe's leads to the cable with soldered,
+heatshrunk splices. Probe lead colours vary: check the seller's listing, which
+usually gives red for VDD, black for GND and yellow for data.
+
+| Probe lead | Signal | Cat5e/Cat6 wire (T568B colours) |
+|---|---|---|
+| Load cell probe data | 1-Wire data, load cell | Green |
+| Load cell probe GND, ambient probe GND | Ground | White-green |
+| Ambient probe data | 1-Wire data, ambient | Brown |
+| Load cell probe VDD, ambient probe VDD | 3.3 V | White-brown |
+
+Each probe has its own data line, so there are no probe addresses to set up.
+At the main box, these four wires go to a probe terminal that comes with the
+main board's redesign; until then, leave them insulated and coiled in the box.
 
 ## Case
 
