@@ -29,7 +29,9 @@ OMIT_FLAGS = {
 
 def load_idedata():
     if not (ROOT / "secrets.yaml").exists():
-        sys.exit("clang-tidy needs a secrets.yaml with wifi_ssid and wifi_password (dummy values are fine)")
+        sys.exit(
+            "clang-tidy needs a secrets.yaml with wifi_ssid and wifi_password (dummy values are fine)"
+        )
     result = subprocess.run(
         [BIN / "esphome", "idedata", CONFIG],
         cwd=ROOT,
@@ -45,8 +47,21 @@ def load_idedata():
 
 def compiler_flags(idedata):
     # clang has no ESP32 Xtensa core config, so parse as 32-bit and pretend to be Xtensa.
-    flags = ["-m32", "-U__i386__", "-U__x86_64__", "-D__XTENSA__", "-D__XTENSA_EL__", "-D_LIBC"]
-    flags += ["-nostdinc++", "-nostdinc", "-DCLANG_TIDY", "-D_GLIBCXX_HAVE_TLS", "-Ddeprecated(x)="]
+    flags = [
+        "-m32",
+        "-U__i386__",
+        "-U__x86_64__",
+        "-D__XTENSA__",
+        "-D__XTENSA_EL__",
+        "-D_LIBC",
+    ]
+    flags += [
+        "-nostdinc++",
+        "-nostdinc",
+        "-DCLANG_TIDY",
+        "-D_GLIBCXX_HAVE_TLS",
+        "-Ddeprecated(x)=",
+    ]
 
     cxx_flags = iter(idedata["cxx_flags"])
     for flag in cxx_flags:

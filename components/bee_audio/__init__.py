@@ -8,12 +8,12 @@ Uses ESP-IDF I2S driver and ESP-DSP for FFT processing.
 from pathlib import Path
 import subprocess
 
-import esphome.codegen as cg
-import esphome.config_validation as cv
 from esphome import pins
+import esphome.codegen as cg
+from esphome.components import esp32
+import esphome.config_validation as cv
 from esphome.const import CONF_ID, CONF_PROJECT
 from esphome.core import CORE
-from esphome.components import esp32
 
 CODEOWNERS = ["@johnf"]
 DEPENDENCIES = ["esp32"]
@@ -67,6 +67,7 @@ BAND_SCHEMA = cv.All(
     ),
     _validate_band,
 )
+
 
 def _validate_sample_rate(value):
     """The ICS-43434 only runs in its low-power (6.25-18.75 kHz) or
@@ -154,9 +155,7 @@ async def to_code(config):
     cg.add(var.set_no_colony_after(config[CONF_NO_COLONY_AFTER]))
     cg.add(var.set_queen_piping_threshold(config[CONF_QUEEN_PIPING_THRESHOLD]))
     cg.add(
-        var.set_modulation_duration(
-            config[CONF_MODULATION_DURATION].total_milliseconds
-        )
+        var.set_modulation_duration(config[CONF_MODULATION_DURATION].total_milliseconds)
     )
     band = config[CONF_MODULATION_BAND]
     cg.add(var.set_modulation_band(band[CONF_LOW], band[CONF_HIGH]))
