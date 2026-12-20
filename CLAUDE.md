@@ -1,7 +1,7 @@
 # ESP32 Beehive Monitor
 
-ESPHome-based beehive monitoring system. See [README.md](README.md) for hardware,
-wiring, installation, and usage documentation.
+ESPHome-based beehive monitoring system. [README.md](README.md) is the landing
+page; building, setup, use, how it works and development are in `docs/`.
 
 ## How we work
 
@@ -80,8 +80,8 @@ beehive-monitor.yaml  # Main ESPHome package configuration
 example.yaml          # Device config used for local builds and CI
 dashboard.yaml        # Home Assistant dashboard (paste into raw config editor)
 case/                 # OpenSCAD enclosures and exported STLs
-docs/adr/             # Architecture decision records
-fritzing/             # Fritzing schematic (stripboard build, being retired)
+docs/                 # building, setup, using, how-it-works, development
+  adr/                # Architecture decision records
 kicad/
   main/               # Main board project (beehive-main)
   hive/               # Hive board project (beehive-hive)
@@ -102,21 +102,30 @@ kicad-cli sch erc --exit-code-violations --severity-all kicad/main/beehive-main.
 kicad-cli pcb drc --exit-code-violations --severity-error --severity-warning --schematic-parity --refill-zones kicad/main/beehive-main.kicad_pcb
 ```
 
-Design rationale belongs in an ADR, not the README; the README covers building
-and using the monitor.
+Where things go:
+
+- `README.md`: a short landing page for someone who will order the boards and
+  use the monitor in Home Assistant. It links to everything else.
+- `docs/building.md`, `setup.md`, `using.md`: that person's journey.
+- `docs/how-it-works.md`: what the device and `bee_audio` do.
+- `docs/development.md`: building firmware, KiCad checks, case exports.
+- `docs/adr/`: why. Design rationale goes here, not in the other docs.
+
+The stripboard build is documented only on the `stripboard` branch; main
+mentions it once, in the README.
 
 ### Enclosure
 
 `case/beehive-case.scad` is printed on a Bambu Lab A1 mini (180 mm cube). After
-changing it, re-export every STL and image with the commands in the README's
-Enclosure section. Images come only from `part` values in the model (the hive
+changing it, re-export every STL and image with the commands in
+`docs/development.md`. Images come only from `part` values in the model (the hive
 lid uses the `hive_lid_fitted` view), never from wrapper files.
 
 Validate printability by slicing every STL with PrusaSlicer and
-`case/a1mini.ini` (README has the loop). Treat any new warning as a defect;
+`case/a1mini.ini` (`docs/development.md` has the loop). Treat any new warning as a defect;
 the only expected one is "Floating bridge anchors" on `hive_lid`, from the
 drill-out layer over its counterbores. Keep `a1mini.ini` in step with the print
-settings in the README.
+settings in `docs/building.md`.
 
 To check fits, intersect parts in a scratch file that includes the model, and
 pass `-D 'part="none"'`. A `part` set inside the scratch file is overridden by

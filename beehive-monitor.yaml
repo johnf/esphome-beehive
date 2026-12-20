@@ -9,7 +9,7 @@
 # - Deep sleep for power efficiency (5 minute intervals)
 #
 # Usage: Include this as a package in your device configuration.
-# See README.md for setup instructions.
+# See docs/setup.md for setup instructions.
 
 substitutions:
   # Where to fetch the bee_audio component from. Unpinned, so it tracks the
@@ -42,7 +42,7 @@ substitutions:
   # Solar current (A) above which the panel counts as producing
   charging_current_threshold: "0.02"
   # Audio analysis. Band levels are mean power spectral density in dB re
-  # full-scale^2/Hz, independent of fft_size. See README "Audio Baseline".
+  # full-scale^2/Hz, independent of fft_size. See docs/how-it-works.md.
   audio_frames: "4"
   audio_hum_threshold: "6dB"
   audio_no_colony_after: "2d"
@@ -52,7 +52,7 @@ substitutions:
   audio_modulation_duration: "10s"
   # Weight calibration points (raw_value -> weight_kg). Record the raw value
   # with the platform empty and again with a known weight of at least 20 kg
-  # (see README "Load Cell Calibration"). The defaults below are placeholders
+  # (see docs/setup.md). The defaults below are placeholders
   # from a bench test and will not match your load cells.
   weight_cal_raw_1: "-242624"
   weight_cal_kg_1: "0"

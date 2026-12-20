@@ -25,9 +25,10 @@ design of record.
 - The case model imports the board outline exported by `kicad-cli`, so the
   enclosure follows the PCB.
 
-Fritzing is retired. The stripboard design, its custom parts and the
-`fzz_nets.py` extractor survive on the `stripboard` branch until the PCBs are
-deployed, and permanently under the `stripboard-v1` tag.
+Fritzing is retired. The stripboard design, its custom parts, the
+`fzz_nets.py` extractor and the stripboard documentation live on the
+`stripboard` branch, which is kept for as long as stripboard units are in
+service and still takes their firmware fixes.
 
 ## Consequences
 

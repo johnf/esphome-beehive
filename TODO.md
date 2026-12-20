@@ -30,6 +30,5 @@
 
 ## Clean-up
 
-- [ ] Remove `fritzing/`, replace the `circuit` skill, and drop the README's stripboard sections.
 - [ ] Point the RJHSE5380 footprint's 3D model at `RJ45_Amphenol_RJHSE538X.step`, as KiCad 10
       doesn't ship the 5380 model. Moot if the jack changes.

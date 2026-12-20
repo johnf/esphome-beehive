@@ -1,0 +1,200 @@
+# Using the monitor
+
+Once the device is [set up](setup.md), its sensors appear in Home Assistant
+automatically.
+
+## Sensors
+
+### Hive state
+
+| State | Description |
+|-------|-------------|
+| `humming` | Colony hum heard in two readings in a row. Loudest on hot afternoons |
+| `quiet` | No hum, which is normal at night and in cool weather |
+| `no_colony` | No hum for `audio_no_colony_after`. The timer restarts on power-up or a firmware update |
+
+### Queen state
+
+Piping from virgin queens, found by its pitch and rhythm. A laying queen is
+silent, so `not_heard` says nothing about whether the colony has a queen.
+
+| State | Description |
+|-------|-------------|
+| `not_heard` | No piping in this reading |
+| `tooting` | A virgin queen has emerged |
+| `quacking` | Queens are still in their cells |
+| `tooting_and_quacking` | Both, so a swarm may follow |
+
+Queen Piping Detected turns on whenever either is heard.
+
+### Frequency bands
+
+Levels in dB re FS²/Hz; see [How it works](how-it-works.md#audio-analysis).
+
+| Sensor | Frequency Range | Purpose |
+|--------|-----------------|---------|
+| Low Frequency | 60-100 Hz | Low frequency content |
+| Baseline Hum | 100-200 Hz | Normal colony activity |
+| Worker Activity | 180-260 Hz | Worker bee flight |
+| Queen Quacking | 200-350 Hz | Virgin queen in cell |
+| Queen Tooting | 350-500 Hz | Emerged virgin queen |
+| Queenless Mid | 478-677 Hz | Queenless indicator |
+| Queenless High | 876-1080 Hz | Queenless indicator |
+
+### Derived audio metrics
+
+| Sensor | Unit | Description |
+|--------|------|-------------|
+| Dominant Frequency | Hz | Peak frequency in 60-600 Hz range |
+| Sound Level | dB | RMS sound level above 60 Hz |
+| Spectral Centroid | Hz | Centre of mass of spectrum |
+| Modulation Index | % | Share of 150-250 Hz envelope power modulating at 10-25 Hz |
+| Modulation Frequency | Hz | Strongest modulation rate of the 150-250 Hz envelope (1-40 Hz) |
+
+Modulation Index and Modulation Frequency are new and uncalibrated. Log them for
+a season alongside your inspections before trusting them, and compare
+night-time readings (roughly 8-11 pm, when foragers are home) rather than
+daytime ones.
+
+### Weight and climate
+
+| Sensor | Unit | Description |
+|--------|------|-------------|
+| Hive Weight | kg | Whole hive, once [calibrated](setup.md#calibrate-the-scale) |
+| Hive Temperature | °C | Brood box air |
+| Hive Humidity | % | Brood box air |
+
+### Power
+
+| Sensor | Unit | Description |
+|--------|------|-------------|
+| Solar Bus Voltage | V | Solar panel voltage |
+| Solar Current | A | Current from solar panel |
+| Solar Power | W | Solar power input |
+| Battery Voltage | V | Cell voltage from the fuel gauge |
+| Battery Level | % | State of charge from the fuel gauge |
+| Solar Producing | on/off | Solar current above `charging_current_threshold`. Panel output, not net battery current: the device draws more than the charger supplies while awake, so the battery only gains during deep sleep |
+| Wake Charge | mAh | Charge the device drew from the battery during the last wake |
+| Charging | on/off | The charger is charging. Only asserted for the first charge cycle after the panel comes up |
+| Charger Input Present | on/off | The panel is supplying the charger |
+| Battery Charged | on/off | Panel present but not charging |
+
+## Dashboard
+
+[dashboard.yaml](../dashboard.yaml) is a ready-made dashboard with overview, audio
+and power views. Create a new dashboard from scratch, open **Edit dashboard →
+Raw configuration editor**, and paste the file in. Entity IDs assume the device
+is named `Beehive Monitor`; replace `beehive_monitor_` if yours differs.
+
+### Battery days remaining
+
+The power view's "Days until flat" tile needs two helpers (Settings → Devices &
+services → Helpers → Create helper):
+
+1. **Statistics**, named `Beehive Monitor Battery Drain Rate`, on
+   `sensor.beehive_monitor_battery_level`. Characteristic: *change per second*;
+   sampling size 3000; max age 7 days; keep last sample on; precision 8.
+2. **Template → sensor**, named `Beehive Monitor Battery Days Remaining`. Unit
+   `d`, device class *duration*, state class *measurement*, device *Beehive
+   Monitor*. State:
+
+   ```jinja
+   {% set rate = states('sensor.beehive_monitor_battery_drain_rate') | float %}
+   {{ (states('sensor.beehive_monitor_battery_level') | float / (-rate * 86400)) | round(1) if rate < 0 else none }}
+   ```
+
+   Availability (under advanced options):
+
+   ```jinja
+   {{ has_value('sensor.beehive_monitor_battery_drain_rate') and has_value('sensor.beehive_monitor_battery_level') }}
+   ```
+
+The estimate is a straight line through the last week, which averages out the
+day/night solar cycle. It reads unknown while the battery is holding or gaining
+charge, and lags a week behind changes in the weather.
+
+## Alerts
+
+```yaml
+automation:
+  - alias: 'Alert on Silent Hive'
+    trigger:
+      - platform: state
+        entity_id: sensor.beehive_monitor_hive_state
+        to: 'no_colony'
+    action:
+      - service: notify.mobile_app
+        data:
+          title: 'Beehive Alert'
+          message: 'No hum for days - check the colony!'
+
+  # Queens pipe in short bouts, so alert on a single reading
+  - alias: 'Alert on Queen Piping'
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.beehive_monitor_queen_piping_detected
+        to: 'on'
+    action:
+      - service: notify.mobile_app
+        data:
+          title: 'Beehive Alert'
+          message: 'Queen piping detected - possible swarm preparation'
+```
+
+## Troubleshooting
+
+### No audio data or no temperature
+
+- Check the hive cable is plugged in at both boards and is a straight-through
+  patch lead, not a crossover
+- Check the boot log for I2C devices found at 0x44 (SHT40) and for I2S errors
+
+### Weight barely changes under load
+
+- A raw value near zero that moves by only tens of counts when you lean on the
+  platform means the bridge is cancelling itself. Check each cell's red, white
+  and black leads are in the terminals the silkscreen shows; expect a thousand
+  or more counts per kilogram when wired correctly
+- Each cell must be free to flex: support the outer frame and load the centre
+  boss, or the reverse. A cell sitting flat on a surface cannot bend
+
+### Weight readings unstable
+
+- Ensure load cells are properly mounted and not touching the frame
+- Check the load cell terminals are tight
+- Recalibrate with weights spanning the real hive weight range; extrapolating
+  from a few kilograms magnifies noise
+- Each reading is already the median of seven raw samples; if the log shows
+  "No measurements ready!" on every sample, or "weight not published", check
+  the NAU7802 on the I2C scan in the boot log
+
+### WiFi connection issues
+
+- Enable `fast_connect: true` to skip scanning
+- Position the ESP32 antenna away from metal components
+- Consider adding an external antenna
+
+### Device never sleeps
+
+- Check the OTA mode helper is off in Home Assistant
+- Check the `on_boot` script is executing (visible in logs)
+
+### "ESPHome is not permitted to perform Home Assistant actions"
+
+The device tried to clear the OTA mode helper after `ota_mode_max_awake`.
+Enable **Allow the device to perform Home Assistant actions** on the device's
+ESPHome integration entry (see [OTA updates](setup.md#ota-updates)), then turn
+the helper off.
+
+### Battery slowly discharging
+
+A healthy 1 W panel in direct sun gives around 0.5 W and 110 mA at midday; tens
+of milliwatts means it is shaded or badly angled, which is by far the most
+common cause.
+
+- Check Solar Bus Voltage. Near the cell voltage means the panel is not driving
+  the charger; around 5 V means it is
+- Reposition the panel before replacing it, and watch for shade that only falls
+  across it for part of the day
+- Solar Current is sampled only while awake, so what the panel does during
+  deep sleep is invisible

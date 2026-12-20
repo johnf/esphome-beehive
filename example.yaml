@@ -1,9 +1,9 @@
 # Example device configuration for the beehive monitor package.
 #
 # This file is what CI validates and compiles. To use it on a real device, copy
-# it next to a secrets.yaml containing wifi_ssid and wifi_password, and change
-# bee_audio_source to the pinned GitHub release (or delete the line to use the
-# package default) if you are not building from a checkout of this repository.
+# it next to a secrets.yaml containing wifi_ssid and wifi_password, and delete
+# the bee_audio_source line to use the package default if you are not building
+# from a checkout of this repository.
 
 substitutions:
   bee_audio_source: components

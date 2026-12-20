@@ -6,7 +6,7 @@
 #
 # Entity IDs assume the device is named "Beehive Monitor" as in example.yaml.
 # If yours differs, replace beehive_monitor_ with your device's prefix.
-# The battery days remaining tile needs the helpers described in the README.
+# The battery days remaining tile needs the helpers described in docs/using.md.
 
 views:
 - title: Overview
