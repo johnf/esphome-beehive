@@ -154,26 +154,38 @@ The options, with their cost in board changes:
   found. Rejected:
   - DW01A, as in the first board design: its 4.3 V overcharge threshold never
     trips on a 3.6 V cell.
-- **Cell's negative lead:** cell, then the fuel gauge's 10 mΩ sense resistor,
-  then the FS8205A, then an AO3400 (C20917, a Basic part) for reverse
-  polarity, then board ground. The protection IC and the fuel gauge take
-  their ground from the cell side, so the gauge stays powered and keeps its
-  count when the protection IC cuts the cell off. The AO3400's gate goes to
-  the cell's positive lead through a resistor: with the cell the right way
-  round it conducts both ways, and reversed it stays off, so nothing on the
-  board sees a negative voltage. It adds about 25 mΩ to the discharge path.
-  Rejected:
+- **Cell's negative lead:** the battery terminal, then an AO3400 (C20917, a
+  Basic part) for reverse polarity, then the cell-side ground, then the fuel
+  gauge's 10 mΩ sense resistor, then the FS8205A, then board ground. The
+  protection IC and the fuel gauge take their ground from the cell side, after
+  the AO3400, so the gauge stays powered and keeps its count when the
+  protection IC cuts the cell off. The AO3400's gate goes to the terminal's
+  positive side through a resistor: with the cell the right way round it
+  conducts both ways, and reversed it stays off. Nothing connects across the
+  terminal ahead of it, so nothing sees a reversed cell. It adds about 25 mΩ,
+  which the gauge sees as about 20 mV of voltage error at 0.4 A and its
+  counting corrects. Rejected:
   - No reverse protection: the battery terminal isn't keyed against swapped
     leads (ADR 0004), and a reversed cell would destroy the charger and the
     gauge.
+  - The AO3400 after the FS8205A: the gauge and the protection IC would sit
+    across a reversed cell ahead of it.
+  - A P-channel MOSFET in the positive lead: the same protection, but its
+    resistance sits where the charger measures the cell.
 - **Low battery:** the BQ25185 cuts the cell off below 3.0 V, a fixed
-  threshold with 150 mV of hysteresis. A WiFi burst of about 0.4 A from a
-  nearly flat cell would dip under it, the board would lose power, the cell
-  would recover and the board would boot and try again until the sun came
-  out. So the firmware reads the fuel gauge before starting WiFi, and below
-  about 10% with no solar input it skips WiFi and sleeps for an hour. The
-  charger's cut-off is the backstop. 10% and an hour are starting values for
-  the first board. Rejected:
+  threshold with 150 mV of hysteresis. The discharge path, from the cell
+  through the protection FETs, the AO3400 and the charger's BATFET, is about
+  0.3 Ω, so a WiFi burst of 0.4-0.5 A sags 0.12-0.15 V and trips it at a
+  resting 3.15 V, about 10-15% charge. The board would lose power, the cell
+  would recover and the board would boot and try again. So the firmware reads
+  the fuel gauge before starting WiFi, and while the gauge reads under 15% or
+  the cell under 3.2 V it skips WiFi and sleeps for an hour, sun or no sun.
+  WiFi starts again only once the cell has charged past both. The charger's
+  cut-off is the backstop. 15%, 3.2 V and an hour are starting values for the
+  first board. Rejected:
+  - Skipping WiFi only with no solar input: a weak dawn panel counts as
+    input but can't carry a WiFi burst, so the board would brown out and
+    retry all morning.
   - A divider on the buck-boost's enable pin: it draws current all the time,
     and the firmware check is needed anyway to report sensibly.
 - **Charge enable:** the charger's /CE pin goes to a GPIO with a pull-down, so
