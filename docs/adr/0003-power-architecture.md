@@ -32,7 +32,12 @@ whenever the cell is full.
   - CN3791 MPPT: perhaps 10-20% more current for three times the board area
     and an inductor, MOSFET, diode and sense resistor.
 - **Solar monitor:** INA226 (0x40, 0.1 Ω shunt) high-side between the panel
-  and the charger input, behind a reverse-polarity MOSFET.
+  and the charger input, behind a series rectifier diode. The diode guards
+  against reverse polarity and stops the charger's load mode, which with EN
+  low connects the cell to VBUS once the panel falls below it, from driving
+  the dark panel. A MOSFET conducts both ways; a Schottky leaks too much in a
+  warm case. The diode's 0.85 V drop puts the panel nearer its maximum power
+  point.
 - **Load monitor:** a second INA226 (0x41, 0.1 Ω) between the battery and the
   Feather's VBAT pin. The awake window is over 99.8% of the device's charge,
   and this monitor is powered for all of it, so it measures the cost of each
@@ -49,9 +54,11 @@ whenever the cell is full.
   and sits on the always-on LDO1, so its ModelGauge state survives deep sleep.
 - **Sensor rail:** every sensor runs from LDO2 (GPIO39), which turns off in
   deep sleep. Anything powered elsewhere draws standby current all night.
-- **I2C pull-ups:** 3.3 kΩ to the Feather's always-on 3V3, beside its own
-  10 kΩ ones, so the 1-2 m hive cable has a strong enough pull-up. On LDO2
-  they would feed the sleeping sensor rail from the always-on bus.
+- **I2C isolation:** a BSS138 pair, gated by LDO2, splits the bus. The
+  Feather side keeps its own 10 kΩ pull-ups to the always-on 3V3; the sensor
+  and cable side has 3.3 kΩ pull-ups to LDO2, strong enough for the 1-2 m hive
+  cable. Without it, the always-on pull-ups feed the sleeping sensor rail
+  through the sensors' I2C clamp diodes, half-powering it all night.
 
 ## Consequences
 
@@ -65,6 +72,8 @@ whenever the cell is full.
   A full cell shows as PG low with CHG high.
 - The BQ24210 is a WSON-10 with hidden leads: JLCPCB places it, but it cannot
   be inspected by eye or easily reworked.
+- With EN low and no panel, the charger still draws 50-80 µA from the cell,
+  about 3% of the average budget.
 - Solar current is only sampled while awake, so panel output during deep sleep
   is invisible.
 - The two protection circuits in series trip at slightly different voltages;

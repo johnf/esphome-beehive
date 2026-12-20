@@ -38,4 +38,4 @@ case.
 - Plugging an Ethernet device into the hive jack would put 3V3 on its pins;
   the silkscreen is the only guard.
 - Screw terminals are not keyed, so the silkscreen carries the colour order and
-  the solar input relies on its reverse-polarity MOSFET.
+  the solar input relies on its series diode.

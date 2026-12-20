@@ -11,8 +11,9 @@ MEMS microphone in current production was stocked by LCSC.
 
 - **Microphone:** ICS-43434, a bottom-port I2S part with the INMP441's data
   format (Philips I2S, 24 bits in a 32-bit slot, left channel with LR low), so
-  `bee_audio` needs no driver change. It is end of life, so lifetime stock is
-  bought with the first order and held at JLCPCB. The fallback is the
+  `bee_audio` needs no driver change. It is end of life, so each order buys enough for that run plus spares,
+  and stock is checked before each order; below about 1,000 at LCSC, buy for
+  every planned board or move to the fallback. The fallback is the
   TDK T5837, which needs a 1.8 V supply, level shifting and a PDM capture in
   `bee_audio`; the T5848 was rejected for its 1.8 V supply and thin stock.
 - **Temperature and humidity:** SHT40-AD1F (address 0x44), whose PTFE membrane
