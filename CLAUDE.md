@@ -102,8 +102,10 @@ example.yaml          # Device config used for local builds and CI
 script/clang-tidy.py  # clang-tidy with the ESP32-S3 build's flags
 dashboard.yaml        # Home Assistant dashboard (paste into raw config editor)
 case/                 # OpenSCAD enclosures and exported STLs
+  explore/            # Models and mock-ups for research
 docs/                 # building, setup, using, how-it-works, development
   adr/                # Architecture decision records
+  research/           # Literature reviews and options compared
 kicad/
   main/               # Main board project (beehive-main)
   hive/               # Hive board project (beehive-hive)
@@ -132,8 +134,9 @@ Where things go:
 - `docs/how-it-works.md`: what the device and `bee_audio` do.
 - `docs/development.md`: building firmware, KiCad checks, case exports.
 - `docs/adr/`: why. Design rationale goes here, not in the other docs.
-- `docs/research/`: literature reviews with sources, such as what in-hive sound can tell us.
-  ADRs cite them; they don't decide anything themselves.
+- `docs/research/`: literature reviews with sources, such as what in-hive sound can tell us,
+  and options compared for a decision, with any models in `case/explore/`. ADRs cite them; they
+  don't decide anything themselves.
 - `docs/potential-future-design.md`: an independent clean-sheet design, not adopted. Issues
   that cite it decide what changes; the design of record stays in the other docs.
 
