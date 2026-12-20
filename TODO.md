@@ -6,7 +6,8 @@
       edge, against a JLCPCB photo or the real part. The layout assumes it does.
 - [ ] Add an `LCSC` column to the BOM export, so JLCPCB can match every part.
 - [ ] Get a JLCPCB quote and order both boards: 2 layers, tented vias, and a cheaper shipping
-      option than DHL.
+      option than DHL. Compare two orders with one panelled order first (see
+      `docs/adr/0006-one-kicad-project-per-board.md`).
 
 ## Clean-up and enclosure
 
