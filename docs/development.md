@@ -97,8 +97,9 @@ done
 pads, the junction box, and the scale under the paver with the main box, which
 it takes from `beehive-case.scad`. It echoes the height it adds and the cup and
 pad spacing that [Building](building.md#scale) quotes, so update those if they
-change. It asserts that the main box clears the paver and every cell lead
-reaches the junction box.
+change. It asserts that the main box clears the paver, every cell lead
+reaches the junction box, and the temperature probe's slot stays clear of the
+pad's skirt, the cup's base and the flange screws.
 After changing either file, re-export its parts and images too:
 
 ```bash

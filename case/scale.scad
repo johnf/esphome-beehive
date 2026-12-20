@@ -49,6 +49,9 @@ recess_r = 4;
 bore_d = 43;
 lead_slot_w = 8;
 stop_gap = 1;           // pad to cup: closes only if a cell is overloaded
+probe_d = 6.2;
+probe_y = cell_w / 2;
+probe_tip = 12;
 
 skirt_gap = 1.5;       // less than the socket's radius, so the pad can't leave the dome
 skirt_t = 2.4;
@@ -72,7 +75,7 @@ jb_board = [27.94, 30.48, 1.6];
 jb_holes = [[2.54, 2.54], [25.4, 2.54], [2.54, 27.94], [25.4, 27.94]];
 jb_hole_d = 3.302;
 jb_peg_d = jb_hole_d - 0.2;
-jb_room = 6;
+jb_room = 10;
 jb_wall = 2;
 jb_floor = 2;
 jb_standoff = 4;        // lets potting flow under the board
@@ -98,6 +101,7 @@ pad_stack = boss_h + pad_t;
 paver_min = main_box[2] + clearance;
 seat_z = max(recess_depth + 2, paver_min - sleeper_t - (cell_h - socket_depth + pad_stack + timber[1]));
 pad_z = seat_z + cell_h - socket_depth;
+probe_z = seat_z + cell_frame_t / 2 - probe_d / 2;
 cup_h = pad_z + boss_h - stop_gap;
 rail_z = sleeper_t + pad_z + pad_stack;
 paver_z = rail_z + timber[1];
@@ -107,6 +111,9 @@ assert(-cell_y - flange_d / 2 >= back_block_y && cell_y + flange_d / 2 <= block_
 if (sleepers) assert(cell_x + timber[0] / 4 <= block[1] && flange_d <= timber[0], "a sleeper or cup overhangs");
 else assert(cell_x + flange_d / 2 <= block[1], "a cup overhangs a block's side");
 assert(skirt_gap < socket_d / 2, "the pad could slide off the dome");
+assert(pad_z + boss_h - skirt_h - stop_gap > probe_z + probe_d, "an overloaded pad's skirt would press on the probe");
+assert(probe_z >= 1, "the probe slot breaks through the cup's base");
+assert(probe_y + probe_d < flange_screw_r - flange_screw_d / 2, "the probe slot cuts a flange screw hole");
 echo(str("Added height above the blocks: ", paver_z, " mm; paver underside to main box: ", paver_z - main_box[2], " mm"));
 echo(str("Cups ", 2 * cell_x, " mm apart side to side and ", 2 * cell_y, " mm front to back; pads ", paver[1] / 2 - cell_y, " mm in from the rail ends"));
 if (sleepers) echo(str("Sleepers ", block_front - back_block_y, " mm long, cups ", block_front - cell_y, " mm in from their ends"));
@@ -131,6 +138,7 @@ module cell_cup() {
     translate([0, 0, seat_z]) linear_extrude(pocket_depth + eps) rsquare(cell_w + 2 * cup_clr, cell_r + cup_clr);
     translate([0, 0, seat_z + pocket_depth]) cylinder(d = bore_d, h = cup_h);
     translate([0, -lead_slot_w / 2, seat_z]) cube([cup_d, lead_slot_w, cup_h]);
+    translate([-probe_tip, probe_y, probe_z]) cube([flange_d, probe_d, cup_h]);
   }
 }
 
