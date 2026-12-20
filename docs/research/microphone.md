@@ -97,6 +97,8 @@ So the IM73D122 is about level with today's 64 dBA at 8 kHz, about 1 dB better a
 
 ## The hive cable
 
+This section was written while the cable still carried I2S, which is what "the current design" means below. The cable as decided is [ADR 0012](../adr/0012-hive-cable.md).
+
 The current design carries I2S from the hive board to the main board over 1-2 m of Cat5e, with each clock twisted with a ground and 33 Ω series resistors at each end ([connectors ADR](../adr/0004-connectors.md)). [#14](https://github.com/johnf/esphome-beehive/issues/14) may move the sensors onto a thin tab on the brood box top bars, joined by a short ribbon instead.
 
 | | I2S | PDM |
