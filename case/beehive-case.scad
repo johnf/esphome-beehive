@@ -1,6 +1,6 @@
 // Beehive monitor enclosures. Export one part at a time, e.g.
 //   openscad -D 'part="box"' -o stl/box.stl beehive-case.scad
-// Parts: box, lid, clamp, foot, hive_base, hive_lid
+// Parts: box, lid, clamp, foot, battery_spacer, hive_base, hive_lid
 // Views: assembly, layout, seal_section, hive_lid_fitted
 
 part = "assembly";
@@ -53,13 +53,15 @@ clamp_finger = [3, 3];      // overlap onto the board, width
 clamp_preload = 0.3;
 tower_top = board_z + board_t - clamp_preload;
 
-battery = [54, 59, 6];
-battery_pos = [10.25, 68];
-charger = [45, 20, 8];      // CN3065
-charger_pos = [12, 36];
+// Width is fixed by the board posts, foot bosses and clamp ledges
+battery = [54, 70, 10];
+battery_pos = [10.25, 55];
+cell_2000 = [54, 59, 6];
 guide_t = 1.2;
 guide_len = 10;
 guide_clr = 0.5;
+guide_h = 4;
+spacer = [battery[0], battery[1] - cell_2000[1], guide_h];
 
 silica_pos = [40, 2];
 silica = [30, 14, 6];
@@ -268,8 +270,7 @@ module inner_features() {
     translate([board_pos[0] + left_hole_inset, board_pos[1] + y, 0]) cylinder(d = post_d, h = board_z);
   for (y = clamps_y)
     translate([0, board_pos[1] + y, 0]) clamp_tower();
-  corner_guides(battery_pos, battery, 4);
-  corner_guides(charger_pos, charger, 2);
+  corner_guides(battery_pos, battery, guide_h);
   translate(silica_pos) difference() {
     cube(silica);
     translate([guide_t, guide_t, -eps]) cube([silica[0] - 2 * guide_t, silica[1] - 2 * guide_t, silica[2] + 1]);
@@ -339,6 +340,10 @@ module clamp() {
 module foot() {
   cylinder(d = foot_d, h = foot_h);
   cylinder(d = foot_peg_d, h = foot_h + foot_peg_h);
+}
+
+module battery_spacer() {
+  cube(spacer);
 }
 
 /* ---------- Hive housing parts ---------- */
@@ -445,7 +450,6 @@ module board_dummies() {
     %translate([board_pos[0], board_pos[1], board_z]) cube([board[0], board[1], board_t]);
     %translate([board_pos[0], board_pos[1], board_z + board_t]) cube([board[0], board[1], component_h]);
     %translate(battery_pos) cube(battery);
-    %translate(charger_pos) cube(charger);
   }
 }
 
@@ -457,10 +461,10 @@ module label(t, size = 5) {
 module layout() {
   box();
   to_inner() {
-    color("royalblue") translate(battery_pos) cube(battery);
-    translate([battery_pos[0] + battery[0] / 2, battery_pos[1] + battery[1] / 2, battery[2]]) label("BATTERY");
-    color("firebrick") translate(charger_pos) cube(charger);
-    translate([charger_pos[0] + charger[0] / 2, charger_pos[1] + charger[1] / 2, charger[2]]) label("CN3065", 4);
+    color("royalblue", 0.3) translate(battery_pos) cube(battery);
+    color("royalblue") translate(battery_pos) cube(cell_2000);
+    translate([battery_pos[0] + cell_2000[0] / 2, battery_pos[1] + cell_2000[1] / 2, cell_2000[2]]) label("BATTERY");
+    color("orange") translate([battery_pos[0], battery_pos[1] + cell_2000[1]]) battery_spacer();
     color("seagreen", 0.45) translate([board_pos[0], board_pos[1], board_z]) cube([board[0], board[1], board_t]);
     color("white", 0.12) translate([board_pos[0], board_pos[1], board_z + board_t]) cube([board[0], board[1], component_h]);
     translate([board_pos[0] + board[0] / 2, board_pos[1] + board[1] - 12, board_z + board_t + component_h]) label("FEATHER END");
@@ -493,6 +497,7 @@ if (part == "box") box();
 else if (part == "lid") translate([0, 0, lid_t]) mirror([0, 0, 1]) lid();
 else if (part == "clamp") clamp();
 else if (part == "foot") foot();
+else if (part == "battery_spacer") battery_spacer();
 else if (part == "hive_base") hive_base();
 else if (part == "hive_lid") translate([0, 0, houter[2]]) mirror([0, 0, 1]) hive_lid();
 else if (part == "hive_lid_fitted") hive_lid();

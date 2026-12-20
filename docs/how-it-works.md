@@ -68,19 +68,19 @@ sensor is configured, so omitting them shortens each wake.
 
 ## Power
 
-A BQ24210 charger charges a 2000 mAh LiPo from a 6 V 1 W panel, holding the panel
-at 5.0 V. One INA226 measures the panel and a second measures the battery
+A BQ24210 charger charges a single-cell LiPo from a 6 V panel, holding the
+panel at 5.0 V. One INA226 measures the panel and a second measures the battery
 current into the FeatherS3D, whose MAX17048 fuel gauge reports the battery's
-state of charge. [ADR 0003](adr/0003-power-architecture.md) has the details and
-why each part was chosen.
+state of charge. [ADR 0003](adr/0003-power-architecture.md) has the details, why
+each part was chosen and how the battery and panel were sized.
 
 ### Solar
 
 On the stripboard build, a 1 W panel in direct sun delivered 113-121 mA
-(0.54-0.58 W), so half an hour of direct sun covers a day's use. Shaded and
-badly angled, the same panel gave 5-50 mW and the battery lost ground. Move the
-panel before buying a bigger one. For more margin, add a second panel in
-parallel; series gains nothing.
+(0.54-0.58 W), so about an hour and a half of direct sun covers a day's use.
+Shaded and badly angled, the same panel gave 5-50 mW and the battery lost
+ground. Move the panel before buying a bigger one. For more margin, use a
+bigger 6 V panel or add panels in parallel; series gains nothing.
 
 ### Consumption
 
@@ -88,12 +88,12 @@ parallel; series gains nothing.
 |-------|--------------|----------|
 | Deep sleep | ~10 µA (ESP32 only, sensor rail off) | Rest of the 5 minute cycle |
 | Active | ~150 mA | ~15 seconds (~1.5 s audio, ~10 s modulation, ~1 s weight, WiFi connect) |
-| **Average** | **~2.3 mA** | - |
+| **Average** | **~7.5 mA (180 mAh a day)** | - |
 
-The average was measured on the stripboard build: the fuel gauge fell 2.7% per
-day over three days with the panel shaded, about 54 mAh/day. With no sun at all
-a full battery lasts roughly a month. The Wake Charge sensor measures the cost
-of each wake directly on the PCB build.
+The average was measured on the stripboard build from 21 November to
+20 December 2026. With no sun at all a full
+2000 mAh battery lasts about 8 days ([sizing](adr/0003-power-architecture.md#sizing)).
+The Wake Charge sensor measures the cost of each wake directly on the PCB build.
 
 ## Wiring summary
 
