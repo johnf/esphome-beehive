@@ -8,8 +8,9 @@ so you can see how the bees are doing without opening it.
 
 - **Colony sound**: whether the colony is humming, quiet or silent for days,
   and how strongly its buzz is modulated, a sign of colony strength
-- **Queen piping**: tooting and quacking from virgin queens, a warning that a
-  swarm may follow
+- **Queen piping**: tooting and quacking from virgin queens, so an afterswarm
+  is likely. Piping comes after the first swarm, not before it, unless the hive
+  has just been opened
 - **Weight**: the whole hive on four 50 kg load cells, for nectar flow and stores
 - **Brood box climate**: temperature and humidity inside the hive
 - **Power**: solar input, battery level and what each reading costs
