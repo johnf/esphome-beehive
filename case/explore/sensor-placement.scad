@@ -1,17 +1,12 @@
 // Hive sensor placement options on an Australian 10-frame full-depth Langstroth
-// brood box, and printable mock-ups to try them in a real box.
+// brood box.
 //   openscad -D 'option="carrier"' -D 'view="inspect2"' -o x.png sensor-placement.scad
-//   openscad -D 'part="carrier"' -o stl/carrier.stl sensor-placement.scad
 // Options: floor, tab, blade_slot, blade_hole, excluder_pod, carrier
 // Views: overview, section, wall, inspect1, inspect2, inspect3
-// Parts: carrier, board_dummy, cable_bridge, notch_keeper, notch_blank, and for
-//   options not chosen tab_dummy, blade_tip, blade_head, tip_guard, cover_slot,
-//   cover_hole, grommet, park_clip
 // The hive is built from clipped cubes so section faces keep their colour.
 
 option = "carrier";
 view = "overview";
-part = "none";
 
 $fn = 48;
 big = 2000;
@@ -229,8 +224,6 @@ head_y = back_face + 5;
 head = [40, 34];
 head_z = blade_top - head[1];
 end_y = head_y + head[0];
-split_y = tip_y + 150;
-lap = 20;
 
 slot_w = 3;
 guard = [6, 30, 10];
@@ -255,13 +248,6 @@ clip_z = 150;
 clip_chan = [dummy_t + 1, 6];
 clip_w = 18;
 clip_off = 5;
-
-module blade_outline(t) {
-  translate([gap_x - t / 2, 0, 0]) {
-    translate([0, tip_y, blade_z]) cube([t, end_y - tip_y, blade_h]);
-    translate([0, head_y, head_z]) cube([t, head[0], head[1]]);
-  }
-}
 
 module tip_guard() {
   y0 = tip_y - 2;
@@ -362,39 +348,53 @@ module scene() {
   if (show_upper) upper_box(box_h + (option == "excluder_pod" ? framed_excluder_t : flat_excluder[2] + (option == "tab" ? ribbon[1] : 0)));
 }
 
-// Option D: a printed carrier resting across the two centre top bars, with a
-// small board in a boat that hangs into the gap, sensors looking down. Cat5e
-// runs from it along the gap and out through a U notch cut down from the rim,
-// held up halfway by a bridge clip. A keeper drops in over the cable so the
-// rim stays flat, and a blank fills the notch when there is no cable.
+// Option D: a 40 x 30 x 1 mm board lying flat across the two centre top bars
+// under a 1 mm printed cap, 3.5 mm tall in all. The SHT40 hangs under the
+// middle strip, over the gap, and the microphone listens down through a hole
+// in that strip. Mesh under the strip keeps bees off both. Cat5e is soldered
+// to the back edge, potted, and runs along the gap and out through a U notch
+// cut down from the rim, held up halfway by a clip. A keeper drops in over the
+// cable so the rim stays flat, and a blank fills the notch when there is no cable.
 
 cat_d = 6;
 cable_z = tb_top - 1 - cat_d / 2;
 notch_w = cat_d + 1;
 notch_bottom = cable_z - cat_d / 2 - 0.5;
-flange = [45, 40, 1.2];
-boat = [7.6, 40, 12];
-boat_wall = 1.1;
-sense_board = [5, 30, 1.6];
-board_z = tb_top - boat[2] + boat_wall + 2.5;
-carrier_y = centre_y - boat[1] / 2;
+sense_board = [40, 30, 1];
+board_z = tb_top;
+board_y = centre_y - sense_board[1] / 2;
+strip_w = 6;
+top_parts_h = 1.5;
+cap_t = 1;
+cap_wall = 1.6;
+cap_clr = 0.3;
+cap_h = sense_board[2] + top_parts_h + cap_t;
+pot = [7, 10];
 bridge_y = 360;
 bridge = [30, 8, 1.2];
 keeper_flange = [16, 2];
 
-module carrier() {
-  difference() {
-    union() {
-      translate([gap_x - flange[0] / 2, carrier_y, tb_top]) cube(flange);
-      translate([gap_x - boat[0] / 2, carrier_y, tb_top - boat[2]]) cube([boat[0], boat[1], boat[2] + eps]);
-    }
-    translate([gap_x - boat[0] / 2 + boat_wall, carrier_y + boat_wall, tb_top - boat[2] + boat_wall]) cube([boat[0] - 2 * boat_wall, boat[1], boat[2] - boat_wall]);
-    translate([gap_x - boat[0] / 2 + boat_wall, carrier_y + boat_wall, tb_top - boat[2] - 1]) cube([boat[0] - 2 * boat_wall, boat[1], boat_wall + 2]);
+module sensor_board() {
+  color(pcb) translate([gap_x - sense_board[0] / 2, board_y, board_z]) cube(sense_board);
+  color([0.15, 0.15, 0.15]) {
+    translate([gap_x - 2, centre_y - 1.5, board_z + sense_board[2]]) cube([4, 3, 1.2]);
+    for (y = [-9, 6]) translate([gap_x - 8, centre_y + y, board_z + sense_board[2]]) cube([2.9, 2.8, 1.1]);
+    translate([gap_x - 0.75, centre_y + 5, board_z - 0.5]) cube([1.5, 1.5, 0.5]);
   }
-  for (s = [-1, 1]) translate([gap_x + s * (boat[0] / 2 - boat_wall) - (s > 0 ? 0.7 : 0), carrier_y + boat_wall, board_z - 1]) cube([0.7, boat[1] - boat_wall, 1]);
+  color(metal) for (x = [4, 7, 10]) translate([gap_x + x, centre_y - 8, board_z + sense_board[2]]) cube([1, 0.5, 0.5]);
 }
 
-module board_dummy() translate([gap_x - sense_board[0] / 2, carrier_y + boat_wall + 2, board_z]) cube(sense_board);
+module cap() {
+  o = [sense_board[0] + 2 * (cap_clr + cap_wall), sense_board[1] + 2 * (cap_clr + cap_wall)];
+  difference() {
+    translate([gap_x - o[0] / 2, centre_y - o[1] / 2, tb_top]) cube([o[0], o[1], cap_h]);
+    translate([gap_x - o[0] / 2 + cap_wall, centre_y - o[1] / 2 + cap_wall, tb_top - eps]) cube([o[0] - 2 * cap_wall, o[1] - 2 * cap_wall, cap_h - cap_t + eps]);
+  }
+}
+
+module under_mesh() translate([gap_x - (strip_w + 2) / 2, board_y + 1, board_z - 0.9]) cube([strip_w + 2, sense_board[1] - 2 - pot[1] / 2, 0.3]);
+
+module potting() translate([gap_x - pot[0] / 2, board_y + sense_board[1] - pot[1] / 2, cable_z - cat_d / 2]) cube([pot[0], pot[1], board_z - cable_z + cat_d / 2]);
 
 module cable_bridge() {
   ring = cat_d + 0.4;
@@ -417,33 +417,36 @@ module notch_fill(cable) {
   }
 }
 
-module cable_run() {
-  rotate([-90, 0, 0]) cylinder(d = cat_d, h = 1);
+module sensor_unit(cut) {
+  if (cut) {
+    clipped(printed) cap();
+    clipped(pcb) sensor_board();
+    clipped(mesh) under_mesh();
+    clipped([0.2, 0.2, 0.2]) potting();
+  } else {
+    color(printed) cap();
+    sensor_board();
+    color(mesh) under_mesh();
+    color([0.2, 0.2, 0.2]) potting();
+  }
 }
 
 module carrier_in_place() {
-  clipped(printed) carrier();
-  clipped(pcb) board_dummy();
-  clipped(metal) for (y = [carrier_y + 8, carrier_y + 22]) translate([gap_x - 1.5, y, board_z - 1]) cube([3, 3, 1]);
-  clipped(mesh) translate([gap_x - 2.5, carrier_y + 5, tb_top - boat[2] - 0.3]) cube([5, 27, 0.3]);
+  sensor_unit(true);
   clipped(printed) cable_bridge();
-  clipped([0.2, 0.2, 0.2]) translate([gap_x - 3, carrier_y + boat[1] - 4, cable_z - 3]) cube([6, 6, 6]);
   clipped(cable) {
-    translate([gap_x, carrier_y + boat[1], cable_z]) rotate([-90, 0, 0]) cylinder(d = cat_d, h = back_face + 6 - carrier_y - boat[1]);
+    translate([gap_x, board_y + sense_board[1], cable_z]) rotate([-90, 0, 0]) cylinder(d = cat_d, h = back_face + 6 - board_y - sense_board[1]);
     translate([gap_x, back_face + 6, cable_z - 120]) cylinder(d = cat_d, h = 120 + cat_d / 2);
   }
 }
 
 module carrier_parked() {
-  z = box_h - 70;
-  translate([gap_x - flange[0] / 2, back_face + 12, z]) rotate([90, 0, 0]) translate([-(gap_x - flange[0] / 2), -carrier_y, -tb_top]) {
-    color(printed) carrier();
-    color(pcb) board_dummy();
-  }
+  z = box_h - 60;
+  translate([gap_x, back_face + 8, z]) rotate([90, 0, 0]) translate([-gap_x, -centre_y, -tb_top]) sensor_unit(false);
   color(cable) {
     translate([gap_x, inner[1] + 2, box_h + cat_d / 2]) rotate([-90, 0, 0]) cylinder(d = cat_d, h = wall + 6);
-    translate([gap_x, back_face + 6, z]) cylinder(d = cat_d, h = box_h - z + cat_d / 2);
-    translate([gap_x, back_face + 6, z - 120]) cylinder(d = cat_d, h = 120);
+    translate([gap_x, back_face + 6, z + 20]) cylinder(d = cat_d, h = box_h - z - 20 + cat_d / 2);
+    translate([gap_x, back_face + 6, z - 140]) cylinder(d = cat_d, h = 120);
   }
 }
 
@@ -453,45 +456,4 @@ module carrier_parts() {
   if (step < 2) clipped(printed) notch_fill(true);
 }
 
-// Printable mock-ups, in print orientation. The dummy blade is 2 mm PLA in two
-// halves glued at a lap joint, to try fit and handling in a real box.
-
-module lay_flat(flip) {
-  rotate([0, -90, 0]) translate([-gap_x + dummy_t / 2, 0, 0])
-    if (flip) translate([gap_x, 0, 0]) mirror([1, 0, 0]) translate([-gap_x, 0, 0]) children();
-    else children();
-}
-
-module blade_half(tip_end) {
-  half = dummy_t / 2;
-  lay_flat(!tip_end) intersection() {
-    blade_outline(dummy_t);
-    if (tip_end) union() {
-      translate([0, 0, 0]) cube([big, split_y, big]);
-      translate([gap_x - dummy_t / 2 - eps, split_y - eps, 0]) cube([half + eps, lap + eps, big]);
-    }
-    else union() {
-      translate([0, split_y + lap, 0]) cube([big, big, big]);
-      translate([gap_x - eps, split_y, 0]) cube([half + eps, lap + eps, big]);
-    }
-  }
-}
-
-module print_part() {
-  if (part == "blade_tip") blade_half(true);
-  if (part == "blade_head") blade_half(false);
-  if (part == "tip_guard") translate([0, 0, blade_z + guard[2]]) rotate([180, 0, 0]) tip_guard();
-  if (part == "cover_slot") translate([0, 0, cover_z[1]]) rotate([180, 0, 0]) cover(true);
-  if (part == "cover_hole") translate([0, 0, cover_z[1]]) rotate([180, 0, 0]) cover(false);
-  if (part == "grommet") translate([0, 0, back_face + grommet_flange[1]]) rotate([-90, 0, 0]) grommet();
-  if (part == "park_clip") rotate([0, -90, 0]) translate([-clip_x[0], 0, 0]) park_clip(clip_x[0]);
-  if (part == "tab_dummy") cube([tab[0], tab[1], 2]);
-  if (part == "carrier") translate([0, 0, tb_top + flange[2]]) rotate([180, 0, 0]) carrier();
-  if (part == "board_dummy") cube(sense_board);
-  if (part == "cable_bridge") translate([0, 0, tb_top + bridge[2]]) rotate([180, 0, 0]) cable_bridge();
-  if (part == "notch_keeper") translate([0, 0, box_h]) rotate([180, 0, 0]) notch_fill(true);
-  if (part == "notch_blank") translate([0, 0, box_h]) rotate([180, 0, 0]) notch_fill(false);
-}
-
-if (part == "none") scene();
-else print_part();
+scene();

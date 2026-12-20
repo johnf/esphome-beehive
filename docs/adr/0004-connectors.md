@@ -9,10 +9,13 @@ case.
 
 ## Decision
 
-- **Hive cable:** an unshielded RJ45 jack without magnetics on each board,
-  silkscreened "NOT ETHERNET", carrying 3V3, SDA, SCL, WS, SCK, SD and two
-  grounds over Cat5e or Cat6. Any length of patch lead works, the latch holds
-  it, and the jack sits just behind the gland. The jack pinout puts SCK with
+- **Hive cable:** Cat5e or Cat6 carrying 3V3, SDA, SCL, WS, SCK, SD and two
+  grounds. At the main board it plugs into an unshielded RJ45 jack without
+  magnetics, silkscreened "NOT ETHERNET", just behind the gland, and the latch
+  holds it. At the hive board it is soldered to pads at one edge and potted,
+  because the board lies under the excluder with no room for a jack
+  ([ADR 0007](0007-hive-sensors-on-the-centre-top-bars.md)). The pads follow
+  the jack's T568B wire colours, so the pairs below hold. The jack pinout puts SCK with
   GND, SCL with GND, SDA with 3V3, and WS with SD on the T568 pairs (pins 1-2,
   3-6, 4-5, 7-8), so any straight patch lead twists each clock with a ground
   and the cable can run a metre or two. WS and SD can share a pair because
@@ -35,6 +38,9 @@ case.
 
 - An RJ45 plug won't pass through a PG9 gland, so the cable is threaded
   through first and crimped after.
+- The hive board comes with its cable attached, so the cable's length is set
+  when the board is made up, and a damaged cable means resoldering and
+  repotting.
 - Plugging an Ethernet device into the hive jack would put 3V3 on its pins;
   the silkscreen is the only guard.
 - Screw terminals are not keyed, so the silkscreen carries the colour order and

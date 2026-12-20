@@ -4,8 +4,8 @@ Where the hive board's SHT40 and microphone should sit, how the board gets there
 out of the way at an inspection. Research for
 [#14](https://github.com/johnf/esphome-beehive/issues/14), December 2026. Nothing here is adopted
 until an ADR says so. The evidence, with sources, is in
-[hive-sensor-placement-evidence.md](hive-sensor-placement-evidence.md). The models and printable
-mock-ups are in [`case/explore/`](../../case/explore/sensor-placement.scad).
+[hive-sensor-placement-evidence.md](hive-sensor-placement-evidence.md). The model is in
+[`case/explore/`](../../case/explore/sensor-placement.scad).
 
 ## Where the sensors should be
 
@@ -47,7 +47,7 @@ half hole at the bottom of the box. Nothing to move at an inspection.
 
 ![Floor housing, section](../../case/explore/images/floor-section.png)
 
-### A. Brood tab on the top bars
+### A. Brood tab on the top bars (rejected)
 
 From the [potential future design](../potential-future-design.md#brood-tab): a 45 × 28 × 1 mm
 tab across the two centre top bars, sensors under a mesh cap over the gap. A flat cable runs
@@ -65,6 +65,7 @@ junction box with the RJ45 jack.
 - The cable crosses the joint between the brood box and the excluder, which the hive tool prises
   open at every inspection, and holds a rigid excluder 0.8 mm off the rim.
 - Two boards joined by a hand-soldered ribbon under epoxy.
+- **Rejected** because its ribbon crosses the joint the hive tool prises open.
 
 ### B. Seam blade (rejected)
 
@@ -120,7 +121,7 @@ Both: the hole or slot is at the centre of the wall. Ten frames pushed together 
 but nine spaced evenly put a top bar there, and the blade has to bend about 20 mm sideways to reach
 a gap.
 
-### C. Pod under a framed excluder
+### C. Pod under a framed excluder (rejected)
 
 A 40 × 60 × 7 mm pod hangs under the grid of a wood-framed excluder, bee-space side down, about
 1.5 mm above the centre gap. Its cable runs under the grid and out through a hole in the
@@ -137,91 +138,71 @@ excluder's rim to a jack box on the rim.
   metal-bound wire, and its extra space over the top bars invites burr comb.
 - It reads above the top bars rather than in the gap, and bees will propolise the 1.5 mm under it,
   so lifting the excluder pulls on the pod.
+- **Rejected** because it needs a framed excluder on every hive.
 
-### D. Printed carrier with a cable
+### D. Flat board under a cap, with a cable
 
-A printed carrier rests across the two centre top bars at the centre of the box. A 45 × 40 × 1.2 mm
-flange sits on the bars, and a boat 7.6 mm wide and 12 mm deep hangs from it into the gap. A small
-board, 5 × 30 mm, slides into the boat on two rails, with the SHT40 and microphone looking down
-through the open bottom under glued mesh.
+A 40 × 30 mm board of 1.0 mm FR4 lies flat across the two centre top bars at the centre of the
+box, under a printed cap with a 1 mm top. Only the sensors need to be over the gap, so the board
+rests on the bars and nothing hangs into the gap but the SHT40 and the cable.
 
-Cat5e is soldered to the board and potted in the back of the boat. It lies in the gap between the
-two top bars, just below their tops, to the back wall, held up halfway by a ring clip on a strip
-across the bars. It leaves through a U notch cut down from the rim, 7 mm wide and 14 mm deep, under
-a printed keeper that drops in on top of it so the rim stays flat. A printed blank fills the notch
-when there is no cable. Outside, the cable runs to the main box with an RJ45 plug crimped on, as
-the hive cable does today.
+- **Top side:** parts at most 1.5 mm tall and no connectors: the microphone, two SRV05-4 ESD
+  arrays and passives. The IM73D122 is 1.2 mm tall and the ICS-43434 1.0 mm, so either fits.
+- **Underside:** only the SHT40, inside a 6 mm strip down the middle that sits over the gap. Mesh
+  across the strip keeps bees off it.
+- **Microphone:** on top, listening through a sound hole in the board inside that strip.
+- **Height:** 1.0 mm board, 1.5 mm of parts and the 1 mm cap make 3.5 mm above the top bars,
+  which leaves about 2.9 mm under a flat excluder in a 6.4 mm top bee space.
 
-![Carrier, overview](../../case/explore/images/carrier-overview.png)
-![Carrier, section](../../case/explore/images/carrier-section.png)
-![Carrier, at the back wall](../../case/explore/images/carrier-wall.png)
-![Carrier, inspection](../../case/explore/images/carrier-inspection.png)
+Cat5e is soldered to pads at the board's back edge and potted, with no RJ45 jack at the hive end.
+It drops into the gap between the two top bars and lies there, just below their tops, to the back
+wall, held up halfway by a ring clip on a strip across the bars. It leaves through a U notch cut
+down from the rim, 7 mm wide and 14 mm deep, under a printed keeper that drops in on top of it so
+the rim stays flat. A printed blank fills the notch when there is no cable. Outside, the cable runs
+to the main box with an RJ45 plug crimped on, as the hive cable does today.
 
-- At inspection, take the excluder off and lift out the keeper. Then lift the carrier and cable out
+![Flat board, overview](../../case/explore/images/carrier-overview.png)
+![Flat board, section](../../case/explore/images/carrier-section.png)
+![Flat board, at the back wall](../../case/explore/images/carrier-wall.png)
+![Flat board, inspection](../../case/explore/images/carrier-inspection.png)
+
+- At inspection, take the excluder off and lift out the keeper. Then lift the board and cable out
   of the gap and the notch together and hang them over the back wall. You see everything you move.
-- Only the 1.2 mm flange and the clip's strip sit above the top bars, well within the top bee
-  space. If a box has less, the flange can sit in shallow rebates cut into the two top bars, at the
-  cost of tying the carrier to those frames.
-- A small, cheap board, and a broken carrier is a reprint.
+- Nothing sits in the gap but the SHT40, the potted joint and the cable, so the gap only has to
+  take the 6 mm cable. Ten frames pushed together leave 8 to 10 mm.
+- A small, cheap board with every part placed by the fab, and a broken cap is a reprint.
 - One joint inside the hive: the cable soldered to the board, which needs potting against moisture
   and propolis.
-- The boat is 7.6 mm wide, so it needs a gap of at least 8 mm. Cat5e is about 6 mm; a slim patch
-  lead would leave more room.
+- The cap leaves little room under the excluder, so bees will propolise it to the excluder and the
+  top bars, as they would anything there. If a box has less top bee space, the board can sit in
+  shallow rebates cut into the two top bars, at the cost of tying it to those frames.
 - The cable lies in the open gap, so bees will propolise it to the top bars and may build comb
   along it.
-- A 5 mm board is tight for the microphone, the SHT40 and two ESD arrays.
 
 ## Comparison
 
-| | Today | A. Tab | B1. Blade, slot | B2. Blade, hole | C. Excluder pod | D. Carrier and cable |
+| | Today | A. Tab | B1. Blade, slot | B2. Blade, hole | C. Excluder pod | D. Flat board and cable |
 |---|---|---|---|---|---|---|
-| Status | Current | Not chosen | Rejected | Rejected | Not chosen | Recommended |
-| Sensors | Floor | Top of the centre gap | In the centre gap | In the centre gap | 1.5 mm above the gap | In the centre gap |
+| Status | Current | Rejected | Rejected | Rejected | Rejected | Recommended |
+| Sensors | Floor | Top of the centre gap | In the centre gap | In the centre gap | 1.5 mm above the gap | Top of the centre gap |
 | Change to the box | Half hole | None | 3 mm slot | 14 mm hole | None, but a framed excluder | 7 mm U notch |
 | Cable crosses a box joint | No | Yes, at the hive tool's seam | No | No | No | No |
 | At inspection | Nothing | Peel off, hang on the back | Lift out, clip on the back | Pull out the back, clip on | Comes off with the excluder | Lift out, hang on the back |
-| Board | Today's | 2, hand-assembled | One, 325 mm long | One, 325 mm long | 1, plus a cable | Small, plus a cable |
+| Board | Today's | 2, hand-assembled | One, 325 mm long | One, 325 mm long | 1, plus a cable | 40 × 30 mm, plus a cable |
 
-## Mock-ups to print
-
-To try D in a real box before designing the board. Cut the notch 7 mm wide and 14 mm deep from the
-rim of the back wall, centred on the gap between the two middle top bars.
-
-![Mock-up parts](../../case/explore/images/mockup-parts.png)
-
-| Part | STL | Notes |
-|---|---|---|
-| Carrier | `carrier.stl` | Glue mesh across the open bottom of the boat |
-| Board | `board_dummy.stl` | Stands in for the 5 × 30 mm board; slides in from the back of the boat |
-| Cable clip | `cable_bridge.stl` | Thread onto the cable before crimping the plug; sits across the top bars halfway to the wall |
-| Notch keeper | `notch_keeper.stl` | Drops into the notch over the cable |
-| Notch blank | `notch_blank.stl` | Fills the notch when there is no cable |
-
-They print in PLA with the enclosure's settings in [Building](../building.md#printing), and every
-part slices for the A1 mini without warnings. The rejected options' parts are still in the model
-(`tab_dummy`, `blade_tip`, `blade_head`, `tip_guard`, `cover_slot`, `cover_hole`, `grommet`,
-`park_clip`) but not exported. To re-export:
-
-```bash
-cd case/explore
-for p in carrier board_dummy cable_bridge notch_keeper notch_blank; do
-  openscad -D "part=\"$p\"" -o stl/$p.stl sensor-placement.scad
-done
-```
+The rejected options are still in the model so their renders can be remade. The model is for
+comparing options, not printing: the cap, keeper, blank and cable clip are designed in the
+enclosure model.
 
 ## Recommendation
 
-**D, the printed carrier with a cable.** It puts the sensors in the centre gap over the brood,
-where the evidence says and where the UrBAN microphone sat. At an inspection you lift it out, with
-its cable, where you can see it, and hang it on the back. The board is small and cheap, a broken
-carrier is a reprint, and the cable drops into a notch rather than being threaded through a hole,
-so it never crosses the joint the hive tool prises open.
+**D, the flat board under a cap, with a cable.** It puts the sensors at the top of the centre gap
+over the brood, where the evidence says and where the UrBAN microphone sat. At an inspection you
+lift it out, with its cable, where you can see it, and hang it on the back. The board is small and
+cheap, a broken cap is a reprint, and the cable drops into a notch rather than being threaded
+through a hole, so it never crosses the joint the hive tool prises open.
 
-Before designing the board:
-
-- Print the mock-ups and try them in a live hive for a few weeks. Does the cable stay up in the
-  gap, do bees build comb along it, and how much propolis lands on the mesh?
-- Check that the microphone, the SHT40 and the ESD protection fit on a 5 mm board, or widen the
-  boat if the gaps in John's boxes allow.
-- It changes ADR 0005: mesh on the carrier would protect the sensors instead of a vented case, and
-  the RJ45 jack moves off the hive board to a plug on the end of the cable.
+It goes ahead without a trial in a hive. The fit rests on standard Australian dimensions (ten
+frames pushed together, 35 mm Hoffman spacing, 25 to 27 mm top bars), which John's brood boxes
+match. It changes ADR 0005, with mesh on the cap instead of a vented case, and ADR 0004, with the
+hive board's RJ45 jack replaced by a cable soldered to the board.

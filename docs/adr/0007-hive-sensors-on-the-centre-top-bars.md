@@ -1,0 +1,52 @@
+# Hive sensors on the centre top bars
+
+## Context
+
+The hive board sat in a vented housing on the mesh floor, about 200 mm below the
+brood. In the only study that compared positions, only sensors over the centre
+of the top bars tracked colony strength, and the modulation method `bee_audio`
+follows was built on recordings made on top of the central frame. But a flat
+excluder leaves about 6.4 mm above the top bars, and ten frames pushed together
+leave an 8-10 mm gap between them, which today's 39 × 36 mm board with its
+13 mm RJ45 jack fits neither. The options and evidence are in
+[Hive sensor placement](../research/hive-sensor-placement.md).
+
+## Decision
+
+- **Position:** the SHT40 and microphone sit over the gap between the two
+  centre top bars, at the centre of the brood box, under the queen excluder.
+- **Board:** at most 40 × 30 mm of 1.0 mm FR4, lying flat across the two
+  centre top bars. The top side carries parts at most 1.5 mm tall and no
+  connectors. The underside carries only the SHT40, inside a 6 mm strip down
+  the middle that sits over the gap. The microphone is on top, listening
+  through a sound hole in the board inside that strip.
+- **Cover:** a printed cap with a 1 mm top over the board, and mesh across the
+  strip underneath. Board, parts and cap are at most 3.5 mm above the top bars.
+- **Cable:** Cat5e soldered to pads at one edge of the board and potted, with
+  no connector at the hive end. It lies in the gap between the two centre top
+  bars, held up halfway by a printed ring clip, and leaves through a U notch
+  cut down from the rim of the back wall, 7 mm wide and 14 mm deep, under a
+  printed keeper. A printed blank fills the notch when there is no cable.
+
+A long board standing in the gap was rejected as costly, brittle and awkward
+to park, and pulling it out through a hole in the wall would crush bees
+unseen. A pod under the excluder needs a framed excluder on every hive. A tab
+with a ribbon over the rim puts the ribbon in the joint the hive tool prises
+open. A notch beat a drilled hole because the cable lifts in and out.
+
+## Consequences
+
+- At each inspection the beekeeper takes the excluder off, lifts out the
+  keeper, and lifts the board and cable out together to hang over the back
+  wall.
+- Every hive box with a sensor needs the notch cut in its back wall.
+- The design relies on standard dimensions, untested in a hive: ten frames
+  pushed together, 25-27 mm top bars and about 6.4 mm of top bee space, which
+  leaves about 2.9 mm between the cap and the excluder. A box with less can
+  take shallow rebates in the two centre top bars.
+- Bees will propolise the cap, the mesh and the cable in the gap, and may build
+  comb along the cable.
+- A damaged hive cable means replacing the board's cable and repotting, not
+  swapping a patch lead.
+- The floor housing, `hive_base` and `hive_lid`, is replaced by the cap, keeper,
+  blank and clip.

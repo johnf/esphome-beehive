@@ -23,11 +23,13 @@ the ICS-43434 chosen then was listed as obsolete.
 - **Temperature and humidity:** SHT40-AD1F (address 0x44), whose PTFE membrane
   keeps wax, propolis and liquid water off the sensing element at the cost of a
   slower response that a five-minute interval doesn't notice.
-- **Protection:** the microphone hears through a hole in the PCB aligned with a
-  hole in the case, sealed by an adhesive ePTFE acoustic vent (1-2 dB loss over
-  100 Hz-10 kHz). The SHT40 reads hive air through open 2 mm vent holes, too
-  small for bees. The board is conformally coated except over the microphone
-  port and the SHT40.
+- **Protection:** the board lies on the top bars under a printed cap
+  ([ADR 0007](0007-hive-sensors-on-the-centre-top-bars.md)). The microphone
+  hears through a hole in the PCB, sealed underneath by an adhesive ePTFE
+  acoustic vent (1-2 dB loss over 100 Hz-10 kHz). The SHT40 is on the
+  underside, reading the air in the gap between the top bars. Mesh across the
+  underside keeps bees off both. The board is conformally coated except over
+  the microphone port and the SHT40.
 
 ## Consequences
 
@@ -46,6 +48,5 @@ the ICS-43434 chosen then was listed as obsolete.
 - While a board carries the ICS-43434, `bee_audio` accepts only its
   6.25-18.75 kHz and 23-48 kHz sample rates. 8 kHz gives a 512 kHz bit clock,
   above its 400 kHz minimum.
-- If bees propolise the open vents, the SHT40 reads the air in the case rather
-  than the hive. They are checked at each inspection; a replaceable
-  breathable patch over them is the fallback, without a PCB change.
+- If bees propolise the mesh, the SHT40 reads stale air. It is checked at each
+  inspection, when the board is lifted out, and replaced if it is sealed.
