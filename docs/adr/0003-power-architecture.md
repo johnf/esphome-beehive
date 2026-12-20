@@ -126,7 +126,16 @@ The options, with their cost in board changes:
   - A board-mounted temperature sensor: it reads the board, not the cell.
 - **Solar monitor:** INA226 (0x40, 0.1 Ω shunt) high-side between the panel
   and the charger input, behind a P-channel MOSFET (AO3401A, C15127) that
-  guards against reverse polarity. Rejected:
+  guards against reverse polarity. Its gate goes to ground through 100 kΩ
+  with a 10 V zener from gate to source, because the gate takes only ±12 V
+  and sees the whole panel voltage. A bidirectional TVS of about 10 V
+  standoff (SMAJ10CA class) at the terminal clamps static and induced surges
+  on the 1-3 m panel lead to about 17 V, under the charger's 18.5 V
+  overvoltage cut-out and 25 V absolute maximum. Bidirectional, because a
+  unidirectional one would carry a reversed panel's full current all day.
+  The schematic picks the part. Rejected:
+  - A TVS without the gate zener: its clamp is still above what the gate
+    takes, so the first spike would quietly remove the reverse protection.
   - A series rectifier diode, as the first design described: it was there to
     stop the BQ24210's load mode driving the dark panel, which the BQ25185
     doesn't have, and its 0.85 V drop burns about 0.3 W in the box from a
