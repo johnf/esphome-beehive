@@ -17,7 +17,27 @@ esphome logs example.yaml
 ```
 
 `setup-dev.sh` clones ESPHome, ESP-IDF and ESP-DSP into `cdeps/` so that
-`clangd` can resolve headers when editing the C++ component.
+`clangd` can resolve headers when editing the C++ component. It also installs
+ESPHome and the checks below into `.venv`, and Lefthook with pnpm.
+
+## Checks
+
+The C++ and Python follow ESPHome's own rules, with the clang-format, clang-tidy
+and Ruff versions ESPHome pins:
+
+```bash
+pnpm lint:ruff          # Ruff lint and format check on the Python
+pnpm lint:clang-format  # clang-format check on components/
+pnpm lint:clang-tidy    # clang-tidy on components/, with the real build's flags
+pnpm format             # fix the formatting and Ruff's safe fixes
+```
+
+clang-tidy reads the flags of the ESP32-S3 build from `esphome idedata`, so it
+needs a `secrets.yaml` and one `esphome compile example.yaml` first.
+
+Lefthook runs the checks on staged files before each commit and fails rather
+than fixing, and commitlint checks each message against Conventional Commits.
+CI doesn't run them.
 
 There are no releases. Device configurations track the default branch and
 re-fetch it on every run, so a push to `main` reaches devices on their next

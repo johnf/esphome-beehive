@@ -6,16 +6,17 @@ centroid, and modulation spectrum metrics.
 """
 
 import esphome.codegen as cg
-import esphome.config_validation as cv
 from esphome.components import sensor
+import esphome.config_validation as cv
 from esphome.const import (
-    DEVICE_CLASS_SIGNAL_STRENGTH,
     DEVICE_CLASS_FREQUENCY,
+    DEVICE_CLASS_SIGNAL_STRENGTH,
     STATE_CLASS_MEASUREMENT,
     UNIT_DECIBEL,
     UNIT_HERTZ,
     UNIT_PERCENT,
 )
+
 from . import BANDS, BeeAudioComponent
 
 DEPENDENCIES = ["bee_audio"]

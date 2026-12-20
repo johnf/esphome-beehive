@@ -11,8 +11,7 @@
 #include "dsps_wind_hann.h"
 #include "esp_heap_caps.h"
 
-namespace esphome {
-namespace bee_audio {
+namespace esphome::bee_audio {
 
 enum Band : uint8_t {
   BAND_LOW_FREQ = 0,
@@ -32,19 +31,19 @@ struct FrequencyBand {
 
 // Research-based frequency bands for bee monitoring, indexed by Band
 inline constexpr FrequencyBand DEFAULT_BANDS[BAND_COUNT] = {
-    {60.0f, 100.0f},   // BAND_LOW_FREQ
-    {100.0f, 200.0f},  // BAND_BASELINE
-    {180.0f, 260.0f},  // BAND_WORKER
-    {200.0f, 350.0f},  // BAND_QUACKING
-    {350.0f, 500.0f},  // BAND_TOOTING
-    {478.0f, 677.0f},  // BAND_QUEENLESS_MID
-    {876.0f, 1080.0f}, // BAND_QUEENLESS_HIGH
+    {60.0f, 100.0f},    // BAND_LOW_FREQ
+    {100.0f, 200.0f},   // BAND_BASELINE
+    {180.0f, 260.0f},   // BAND_WORKER
+    {200.0f, 350.0f},   // BAND_QUACKING
+    {350.0f, 500.0f},   // BAND_TOOTING
+    {478.0f, 677.0f},   // BAND_QUEENLESS_MID
+    {876.0f, 1080.0f},  // BAND_QUEENLESS_HIGH
 };
 
 enum class HiveState { QUIET, HUMMING, NO_COLONY };
 
 class BeeAudioComponent : public PollingComponent {
-public:
+ public:
   void setup() override;
   void update() override;
   void dump_config() override;
@@ -60,56 +59,28 @@ public:
   void set_frames(uint8_t frames) { this->frames_ = frames; }
 
   // Analysis configuration
-  void set_band(Band band, float low_hz, float high_hz) {
-    this->bands_[band] = {low_hz, high_hz};
-  }
+  void set_band(Band band, float low_hz, float high_hz) { this->bands_[band] = {low_hz, high_hz}; }
   void set_hum_threshold(float db) { this->hum_threshold_db_ = db; }
   void set_no_colony_after(uint32_t ms) { this->no_colony_after_ms_ = ms; }
-  void set_queen_piping_threshold(float db) {
-    this->queen_piping_threshold_db_ = db;
-  }
+  void set_queen_piping_threshold(float db) { this->queen_piping_threshold_db_ = db; }
 
   // Modulation spectrum configuration
-  void set_modulation_duration(uint32_t ms) {
-    this->modulation_duration_ms_ = ms;
-  }
-  void set_modulation_band(float low_hz, float high_hz) {
-    this->modulation_band_ = {low_hz, high_hz};
-  }
-  void set_modulation_rate(float low_hz, float high_hz) {
-    this->modulation_rate_ = {low_hz, high_hz};
-  }
+  void set_modulation_duration(uint32_t ms) { this->modulation_duration_ms_ = ms; }
+  void set_modulation_band(float low_hz, float high_hz) { this->modulation_band_ = {low_hz, high_hz}; }
+  void set_modulation_rate(float low_hz, float high_hz) { this->modulation_rate_ = {low_hz, high_hz}; }
 
   // Sensors
-  void set_band_sensor(Band band, sensor::Sensor *sensor) {
-    this->band_sensors_[band] = sensor;
-  }
-  void set_dominant_frequency_sensor(sensor::Sensor *sensor) {
-    this->dominant_frequency_sensor_ = sensor;
-  }
-  void set_sound_level_rms_sensor(sensor::Sensor *sensor) {
-    this->sound_level_rms_sensor_ = sensor;
-  }
-  void set_spectral_centroid_sensor(sensor::Sensor *sensor) {
-    this->spectral_centroid_sensor_ = sensor;
-  }
-  void set_modulation_index_sensor(sensor::Sensor *sensor) {
-    this->modulation_index_sensor_ = sensor;
-  }
-  void set_modulation_frequency_sensor(sensor::Sensor *sensor) {
-    this->modulation_frequency_sensor_ = sensor;
-  }
-  void set_queen_piping_sensor(binary_sensor::BinarySensor *sensor) {
-    this->queen_piping_sensor_ = sensor;
-  }
-  void set_hive_state_sensor(text_sensor::TextSensor *sensor) {
-    this->hive_state_sensor_ = sensor;
-  }
-  void set_queen_state_sensor(text_sensor::TextSensor *sensor) {
-    this->queen_state_sensor_ = sensor;
-  }
+  void set_band_sensor(Band band, sensor::Sensor *sensor) { this->band_sensors_[band] = sensor; }
+  void set_dominant_frequency_sensor(sensor::Sensor *sensor) { this->dominant_frequency_sensor_ = sensor; }
+  void set_sound_level_rms_sensor(sensor::Sensor *sensor) { this->sound_level_rms_sensor_ = sensor; }
+  void set_spectral_centroid_sensor(sensor::Sensor *sensor) { this->spectral_centroid_sensor_ = sensor; }
+  void set_modulation_index_sensor(sensor::Sensor *sensor) { this->modulation_index_sensor_ = sensor; }
+  void set_modulation_frequency_sensor(sensor::Sensor *sensor) { this->modulation_frequency_sensor_ = sensor; }
+  void set_queen_piping_sensor(binary_sensor::BinarySensor *sensor) { this->queen_piping_sensor_ = sensor; }
+  void set_hive_state_sensor(text_sensor::TextSensor *sensor) { this->hive_state_sensor_ = sensor; }
+  void set_queen_state_sensor(text_sensor::TextSensor *sensor) { this->queen_state_sensor_ = sensor; }
 
-protected:
+ protected:
   int i2s_lrclk_pin_{0};
   int i2s_bclk_pin_{0};
   int i2s_din_pin_{0};
@@ -117,9 +88,8 @@ protected:
   size_t fft_size_{2048};
   uint8_t frames_{4};
 
-  FrequencyBand bands_[BAND_COUNT] = {
-      DEFAULT_BANDS[0], DEFAULT_BANDS[1], DEFAULT_BANDS[2], DEFAULT_BANDS[3],
-      DEFAULT_BANDS[4], DEFAULT_BANDS[5], DEFAULT_BANDS[6]};
+  FrequencyBand bands_[BAND_COUNT] = {DEFAULT_BANDS[0], DEFAULT_BANDS[1], DEFAULT_BANDS[2], DEFAULT_BANDS[3],
+                                      DEFAULT_BANDS[4], DEFAULT_BANDS[5], DEFAULT_BANDS[6]};
   float hum_threshold_db_{6.0f};
   uint32_t no_colony_after_ms_{172800000};
   float queen_piping_threshold_db_{15.0f};
@@ -131,13 +101,13 @@ protected:
   i2s_chan_handle_t rx_chan_{nullptr};
   bool fft_initialised_{false};
 
-  int32_t *raw_samples_{nullptr}; // fft_size_ samples, DMA capable
-  float *fft_data_{nullptr};      // 2 * fft_size_ interleaved re/im
-  float *window_{nullptr};        // fft_size_
-  float *psd_{nullptr};           // fft_size_ / 2, one-sided PSD (FS^2/Hz)
+  int32_t *raw_samples_{nullptr};  // fft_size_ samples, DMA capable
+  float *fft_data_{nullptr};       // 2 * fft_size_ interleaved re/im
+  float *window_{nullptr};         // fft_size_
+  float *psd_{nullptr};            // fft_size_ / 2, one-sided PSD (FS^2/Hz)
 
   float freq_resolution_{0.0f};
-  float window_power_sum_{0.0f}; // sum of window^2, for PSD normalisation
+  float window_power_sum_{0.0f};  // sum of window^2, for PSD normalisation
   float rms_db_{-200.0f};
 
   // Modulation spectrum: a 100 ms / 12.5 ms hop STFT gives the band envelope
@@ -146,13 +116,13 @@ protected:
   size_t stft_hop_{0};
   size_t stft_fft_size_{0};
   size_t envelope_len_{0};
-  int32_t *hop_samples_{nullptr};  // stft_hop_ samples, DMA capable
-  float *stft_input_{nullptr};     // stft_window_ samples, sliding
-  float *stft_window_fn_{nullptr}; // stft_window_
-  float *stft_data_{nullptr};      // 2 * stft_fft_size_ interleaved re/im
-  float *envelope_{nullptr};       // envelope_len_
-  float *mod_window_fn_{nullptr};  // MOD_SEGMENT
-  float *mod_psd_{nullptr};        // MOD_SEGMENT / 2
+  int32_t *hop_samples_{nullptr};   // stft_hop_ samples, DMA capable
+  float *stft_input_{nullptr};      // stft_window_ samples, sliding
+  float *stft_window_fn_{nullptr};  // stft_window_
+  float *stft_data_{nullptr};       // 2 * stft_fft_size_ interleaved re/im
+  float *envelope_{nullptr};        // envelope_len_
+  float *mod_window_fn_{nullptr};   // MOD_SEGMENT
+  float *mod_psd_{nullptr};         // MOD_SEGMENT / 2
   float modulation_index_{0.0f};
   float modulation_frequency_{0.0f};
 
@@ -178,24 +148,20 @@ protected:
   bool discard_startup_samples_();
   bool capture_and_analyse_();
   bool long_capture_enabled_() const {
-    return this->modulation_index_sensor_ != nullptr ||
-           this->modulation_frequency_sensor_ != nullptr ||
-           this->queen_piping_sensor_ != nullptr ||
-           this->queen_state_sensor_ != nullptr;
+    return this->modulation_index_sensor_ != nullptr || this->modulation_frequency_sensor_ != nullptr ||
+           this->queen_piping_sensor_ != nullptr || this->queen_state_sensor_ != nullptr;
   }
   bool allocate_modulation_buffers_();
   bool capture_modulation_();
   void analyse_envelope_();
-  float peak_frequency_(const float *psd, int start_bin, int end_bin,
-                        float resolution) const;
+  float peak_frequency_(const float *psd, int start_bin, int end_bin, float resolution) const;
   float calculate_band_power_(const FrequencyBand &band) const;
   float calculate_dominant_frequency_() const;
   float calculate_spectral_centroid_() const;
   void publish_piping_();
   HiveState classify_hive_state_();
-  static const char *hive_state_to_string_(HiveState state);
+  static const char *hive_state_to_string(HiveState state);
   int hz_to_bin_(float hz) const;
 };
 
-} // namespace bee_audio
-} // namespace esphome
+}  // namespace esphome::bee_audio

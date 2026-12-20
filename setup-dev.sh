@@ -15,3 +15,8 @@ fi
 if [ ! -d "cdeps/ArduinoJson" ]; then
   git clone https://github.com/bblanchon/ArduinoJson.git cdeps/ArduinoJson
 fi
+
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+
+pnpm install

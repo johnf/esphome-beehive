@@ -8,20 +8,18 @@
 #include <cmath>
 #include <cstring>
 
-namespace esphome {
-namespace bee_audio {
+namespace esphome::bee_audio {
 
 static const char *const TAG = "bee_audio";
 
-static const char *const BAND_NAMES[BAND_COUNT] = {
-    "low_freq", "baseline",      "worker",        "quacking",
-    "tooting",  "queenless_mid", "queenless_high"};
+static const char *const BAND_NAMES[BAND_COUNT] = {"low_freq", "baseline",      "worker",        "quacking",
+                                                   "tooting",  "queenless_mid", "queenless_high"};
 
 // Floor for log10 of power values, keeps silence finite (-200 dB)
 static const float POWER_FLOOR = 1e-20f;
 
 // The ICS-43434 outputs 24-bit data left-justified in a 32-bit word
-static const float SAMPLE_SCALE = 1.0f / 8388608.0f; // 2^23
+static const float SAMPLE_SCALE = 1.0f / 8388608.0f;  // 2^23
 
 // Modulation spectrum STFT: 100 ms window, 12.5 ms hop (Abdollahi et al.)
 static const uint32_t STFT_WINDOWS_PER_SECOND = 10;
@@ -36,8 +34,8 @@ static const float MOD_MIN_HZ = 1.0f;
 static const uint8_t HUM_MIN_READINGS = 2;
 
 // Retained through deep sleep, cleared by any other reset
-RTC_DATA_ATTR static uint64_t last_hum_us = 0;
-RTC_DATA_ATTR static uint8_t hum_streak = 0;
+RTC_DATA_ATTR static uint64_t last_hum_us = 0;  // NOLINT(cppcoreguidelines-avoid-non-const-global-variables)
+RTC_DATA_ATTR static uint8_t hum_streak = 0;    // NOLINT(cppcoreguidelines-avoid-non-const-global-variables)
 
 static size_t next_power_of_two(size_t n) {
   size_t p = 1;
@@ -63,8 +61,7 @@ void BeeAudioComponent::setup() {
     return;
   }
 
-  this->freq_resolution_ = static_cast<float>(this->sample_rate_) /
-                           static_cast<float>(this->fft_size_);
+  this->freq_resolution_ = static_cast<float>(this->sample_rate_) / static_cast<float>(this->fft_size_);
   ESP_LOGD(TAG, "Frequency resolution: %.2f Hz/bin", this->freq_resolution_);
 
   if (!this->allocate_buffers_()) {
@@ -84,8 +81,7 @@ void BeeAudioComponent::setup() {
     this->stft_window_ = this->sample_rate_ / STFT_WINDOWS_PER_SECOND;
     this->stft_hop_ = this->sample_rate_ / STFT_HOPS_PER_SECOND;
     this->stft_fft_size_ = next_power_of_two(this->stft_window_);
-    this->envelope_len_ =
-        (this->modulation_duration_ms_ * STFT_HOPS_PER_SECOND) / 1000;
+    this->envelope_len_ = (this->modulation_duration_ms_ * STFT_HOPS_PER_SECOND) / 1000;
     if (this->envelope_len_ < MOD_SEGMENT) {
       ESP_LOGE(TAG, "Modulation duration too short: need at least %u ms",
                static_cast<unsigned>(MOD_SEGMENT * 1000 / STFT_HOPS_PER_SECOND));
@@ -148,8 +144,7 @@ void BeeAudioComponent::update() {
   float centroid = this->calculate_spectral_centroid_();
 
   if (this->dominant_frequency_sensor_ != nullptr) {
-    this->dominant_frequency_sensor_->publish_state(
-        this->calculate_dominant_frequency_());
+    this->dominant_frequency_sensor_->publish_state(this->calculate_dominant_frequency_());
   }
 
   if (this->sound_level_rms_sensor_ != nullptr) {
@@ -162,21 +157,20 @@ void BeeAudioComponent::update() {
 
   if (this->hive_state_sensor_ != nullptr) {
     HiveState state = this->classify_hive_state_();
-    this->hive_state_sensor_->publish_state(hive_state_to_string_(state));
+    this->hive_state_sensor_->publish_state(hive_state_to_string(state));
   }
 
   if (this->long_capture_enabled_()) {
     if (this->capture_modulation_()) {
       this->analyse_envelope_();
       this->publish_piping_();
-      ESP_LOGD(TAG, "Modulation index: %.1f%%, peak modulation: %.1f Hz",
-               this->modulation_index_, this->modulation_frequency_);
+      ESP_LOGD(TAG, "Modulation index: %.1f%%, peak modulation: %.1f Hz", this->modulation_index_,
+               this->modulation_frequency_);
       if (this->modulation_index_sensor_ != nullptr) {
         this->modulation_index_sensor_->publish_state(this->modulation_index_);
       }
       if (this->modulation_frequency_sensor_ != nullptr) {
-        this->modulation_frequency_sensor_->publish_state(
-            this->modulation_frequency_);
+        this->modulation_frequency_sensor_->publish_state(this->modulation_frequency_);
       }
     } else {
       ESP_LOGW(TAG, "Modulation capture failed");
@@ -195,32 +189,27 @@ void BeeAudioComponent::dump_config() {
   ESP_LOGCONFIG(TAG, "  Sample Rate: %" PRIu32 " Hz", this->sample_rate_);
   ESP_LOGCONFIG(TAG, "  FFT Size: %zu", this->fft_size_);
   ESP_LOGCONFIG(TAG, "  Frames Averaged: %u", this->frames_);
-  ESP_LOGCONFIG(TAG, "  Frequency Resolution: %.2f Hz/bin",
-                this->freq_resolution_);
+  ESP_LOGCONFIG(TAG, "  Frequency Resolution: %.2f Hz/bin", this->freq_resolution_);
   for (uint8_t b = 0; b < BAND_COUNT; b++) {
-    ESP_LOGCONFIG(TAG, "  Band %s: %.0f-%.0f Hz", BAND_NAMES[b],
-                  this->bands_[b].low_hz, this->bands_[b].high_hz);
+    ESP_LOGCONFIG(TAG, "  Band %s: %.0f-%.0f Hz", BAND_NAMES[b], this->bands_[b].low_hz, this->bands_[b].high_hz);
   }
   ESP_LOGCONFIG(TAG, "  Hum Threshold: %.1f dB", this->hum_threshold_db_);
-  ESP_LOGCONFIG(TAG, "  No Colony After: %" PRIu32 " h",
-                this->no_colony_after_ms_ / 3600000);
-  ESP_LOGCONFIG(TAG, "  Queen Piping Threshold: %.1f dB",
-                this->queen_piping_threshold_db_);
+  ESP_LOGCONFIG(TAG, "  No Colony After: %" PRIu32 " h", this->no_colony_after_ms_ / 3600000);
+  ESP_LOGCONFIG(TAG, "  Queen Piping Threshold: %.1f dB", this->queen_piping_threshold_db_);
   if (this->long_capture_enabled_()) {
-    ESP_LOGCONFIG(TAG, "  Modulation Duration: %" PRIu32 " ms (%zu hops)",
-                  this->modulation_duration_ms_, this->envelope_len_);
-    ESP_LOGCONFIG(TAG, "  Modulation Band: %.0f-%.0f Hz",
-                  this->modulation_band_.low_hz, this->modulation_band_.high_hz);
-    ESP_LOGCONFIG(TAG, "  Modulation Rate: %.1f-%.1f Hz",
-                  this->modulation_rate_.low_hz, this->modulation_rate_.high_hz);
+    ESP_LOGCONFIG(TAG, "  Modulation Duration: %" PRIu32 " ms (%zu hops)", this->modulation_duration_ms_,
+                  this->envelope_len_);
+    ESP_LOGCONFIG(TAG, "  Modulation Band: %.0f-%.0f Hz", this->modulation_band_.low_hz,
+                  this->modulation_band_.high_hz);
+    ESP_LOGCONFIG(TAG, "  Modulation Rate: %.1f-%.1f Hz", this->modulation_rate_.low_hz,
+                  this->modulation_rate_.high_hz);
   }
 }
 
 bool BeeAudioComponent::init_i2s_() {
   ESP_LOGD(TAG, "Initialising I2S...");
 
-  i2s_chan_config_t chan_cfg =
-      I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
+  i2s_chan_config_t chan_cfg = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
   chan_cfg.dma_desc_num = 8;
   chan_cfg.dma_frame_num = 512;
 
@@ -236,8 +225,7 @@ bool BeeAudioComponent::init_i2s_() {
   // bit 30 and every negative sample reads as near positive full scale.
   i2s_std_config_t std_cfg = {
       .clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(this->sample_rate_),
-      .slot_cfg = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_32BIT,
-                                                      I2S_SLOT_MODE_MONO),
+      .slot_cfg = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_32BIT, I2S_SLOT_MODE_MONO),
       .gpio_cfg =
           {
               .mclk = I2S_GPIO_UNUSED,
@@ -293,26 +281,21 @@ bool BeeAudioComponent::allocate_buffers_() {
   const size_t window_bytes = this->fft_size_ * sizeof(float);
   const size_t psd_bytes = (this->fft_size_ / 2) * sizeof(float);
 
-  this->raw_samples_ = static_cast<int32_t *>(heap_caps_aligned_alloc(
-      alignment, raw_bytes, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL));
-  this->fft_data_ = static_cast<float *>(
-      heap_caps_aligned_alloc(alignment, fft_bytes, float_caps));
-  this->window_ = static_cast<float *>(
-      heap_caps_aligned_alloc(alignment, window_bytes, float_caps));
-  this->psd_ = static_cast<float *>(
-      heap_caps_aligned_alloc(alignment, psd_bytes, float_caps));
+  this->raw_samples_ =
+      static_cast<int32_t *>(heap_caps_aligned_alloc(alignment, raw_bytes, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL));
+  this->fft_data_ = static_cast<float *>(heap_caps_aligned_alloc(alignment, fft_bytes, float_caps));
+  this->window_ = static_cast<float *>(heap_caps_aligned_alloc(alignment, window_bytes, float_caps));
+  this->psd_ = static_cast<float *>(heap_caps_aligned_alloc(alignment, psd_bytes, float_caps));
 
-  if (this->raw_samples_ == nullptr || this->fft_data_ == nullptr ||
-      this->window_ == nullptr || this->psd_ == nullptr) {
-    ESP_LOGE(TAG, "Failed to allocate audio buffers (%zu bytes)",
-             raw_bytes + fft_bytes + window_bytes + psd_bytes);
+  if (this->raw_samples_ == nullptr || this->fft_data_ == nullptr || this->window_ == nullptr ||
+      this->psd_ == nullptr) {
+    ESP_LOGE(TAG, "Failed to allocate audio buffers (%zu bytes)", raw_bytes + fft_bytes + window_bytes + psd_bytes);
     this->free_buffers_();
 
     return false;
   }
 
-  ESP_LOGD(TAG, "Allocated %.1f KB for audio buffers",
-           (raw_bytes + fft_bytes + window_bytes + psd_bytes) / 1024.0f);
+  ESP_LOGD(TAG, "Allocated %.1f KB for audio buffers", (raw_bytes + fft_bytes + window_bytes + psd_bytes) / 1024.0f);
 
   return true;
 }
@@ -327,27 +310,19 @@ bool BeeAudioComponent::allocate_modulation_buffers_() {
   const size_t envelope_bytes = this->envelope_len_ * sizeof(float);
   const size_t mod_window_bytes = MOD_SEGMENT * sizeof(float);
   const size_t mod_psd_bytes = (MOD_SEGMENT / 2) * sizeof(float);
-  const size_t total = hop_bytes + 2 * input_bytes + stft_bytes +
-                       envelope_bytes + mod_window_bytes + mod_psd_bytes;
+  const size_t total = hop_bytes + 2 * input_bytes + stft_bytes + envelope_bytes + mod_window_bytes + mod_psd_bytes;
 
-  this->hop_samples_ = static_cast<int32_t *>(heap_caps_aligned_alloc(
-      alignment, hop_bytes, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL));
-  this->stft_input_ = static_cast<float *>(
-      heap_caps_aligned_alloc(alignment, input_bytes, float_caps));
-  this->stft_window_fn_ = static_cast<float *>(
-      heap_caps_aligned_alloc(alignment, input_bytes, float_caps));
-  this->stft_data_ = static_cast<float *>(
-      heap_caps_aligned_alloc(alignment, stft_bytes, float_caps));
-  this->envelope_ = static_cast<float *>(
-      heap_caps_aligned_alloc(alignment, envelope_bytes, float_caps));
-  this->mod_window_fn_ = static_cast<float *>(
-      heap_caps_aligned_alloc(alignment, mod_window_bytes, float_caps));
-  this->mod_psd_ = static_cast<float *>(
-      heap_caps_aligned_alloc(alignment, mod_psd_bytes, float_caps));
+  this->hop_samples_ =
+      static_cast<int32_t *>(heap_caps_aligned_alloc(alignment, hop_bytes, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL));
+  this->stft_input_ = static_cast<float *>(heap_caps_aligned_alloc(alignment, input_bytes, float_caps));
+  this->stft_window_fn_ = static_cast<float *>(heap_caps_aligned_alloc(alignment, input_bytes, float_caps));
+  this->stft_data_ = static_cast<float *>(heap_caps_aligned_alloc(alignment, stft_bytes, float_caps));
+  this->envelope_ = static_cast<float *>(heap_caps_aligned_alloc(alignment, envelope_bytes, float_caps));
+  this->mod_window_fn_ = static_cast<float *>(heap_caps_aligned_alloc(alignment, mod_window_bytes, float_caps));
+  this->mod_psd_ = static_cast<float *>(heap_caps_aligned_alloc(alignment, mod_psd_bytes, float_caps));
 
-  if (this->hop_samples_ == nullptr || this->stft_input_ == nullptr ||
-      this->stft_window_fn_ == nullptr || this->stft_data_ == nullptr ||
-      this->envelope_ == nullptr || this->mod_window_fn_ == nullptr ||
+  if (this->hop_samples_ == nullptr || this->stft_input_ == nullptr || this->stft_window_fn_ == nullptr ||
+      this->stft_data_ == nullptr || this->envelope_ == nullptr || this->mod_window_fn_ == nullptr ||
       this->mod_psd_ == nullptr) {
     ESP_LOGE(TAG, "Failed to allocate modulation buffers (%zu bytes)", total);
 
@@ -406,8 +381,7 @@ bool BeeAudioComponent::discard_startup_samples_() {
   size_t bytes_read = 0;
   const uint32_t chunks = std::max<uint32_t>(3, this->sample_rate_ / 20 / 256 + 2);
   for (uint32_t i = 0; i < chunks; i++) {
-    i2s_channel_read(this->rx_chan_, dummy_buffer, sizeof(dummy_buffer),
-                     &bytes_read, 100);
+    i2s_channel_read(this->rx_chan_, dummy_buffer, sizeof(dummy_buffer), &bytes_read, 100);
   }
 
   return true;
@@ -418,14 +392,12 @@ bool BeeAudioComponent::discard_startup_samples_() {
 // above 60 Hz in rms_db_ (dBFS).
 bool BeeAudioComponent::capture_and_analyse_() {
   if (!this->discard_startup_samples_()) {
-
     return false;
   }
 
   const size_t num_bins = this->fft_size_ / 2;
   const size_t bytes_to_read = this->fft_size_ * sizeof(int32_t);
-  const uint32_t frame_ms =
-      (static_cast<uint32_t>(this->fft_size_) * 1000) / this->sample_rate_;
+  const uint32_t frame_ms = (static_cast<uint32_t>(this->fft_size_) * 1000) / this->sample_rate_;
   const uint32_t read_timeout_ms = 2 * frame_ms + 100;
   size_t bytes_read = 0;
   esp_err_t ret;
@@ -433,8 +405,7 @@ bool BeeAudioComponent::capture_and_analyse_() {
   std::memset(this->psd_, 0, num_bins * sizeof(float));
 
   for (uint8_t frame = 0; frame < this->frames_; frame++) {
-    ret = i2s_channel_read(this->rx_chan_, this->raw_samples_, bytes_to_read,
-                           &bytes_read, read_timeout_ms);
+    ret = i2s_channel_read(this->rx_chan_, this->raw_samples_, bytes_to_read, &bytes_read, read_timeout_ms);
     if (ret != ESP_OK) {
       ESP_LOGE(TAG, "I2S read failed: %s", esp_err_to_name(ret));
       i2s_channel_disable(this->rx_chan_);
@@ -442,8 +413,7 @@ bool BeeAudioComponent::capture_and_analyse_() {
       return false;
     }
     if (bytes_read != bytes_to_read) {
-      ESP_LOGW(TAG, "I2S read incomplete: %zu/%zu bytes", bytes_read,
-               bytes_to_read);
+      ESP_LOGW(TAG, "I2S read incomplete: %zu/%zu bytes", bytes_read, bytes_to_read);
       i2s_channel_disable(this->rx_chan_);
 
       return false;
@@ -451,8 +421,7 @@ bool BeeAudioComponent::capture_and_analyse_() {
 
     // Normalise to [-1, 1], apply Hann window, interleave as complex input
     for (size_t i = 0; i < this->fft_size_; i++) {
-      float sample =
-          static_cast<float>(this->raw_samples_[i] >> 8) * SAMPLE_SCALE;
+      float sample = static_cast<float>(this->raw_samples_[i] >> 8) * SAMPLE_SCALE;
       this->fft_data_[i * 2] = sample * this->window_[i];
       this->fft_data_[i * 2 + 1] = 0.0f;
     }
@@ -471,9 +440,8 @@ bool BeeAudioComponent::capture_and_analyse_() {
 
   // One-sided PSD: 2|X|^2 / (fs * sum(w^2)), averaged over frames. This is
   // independent of fft_size, so thresholds survive resolution changes.
-  const float norm = 2.0f / (static_cast<float>(this->sample_rate_) *
-                             this->window_power_sum_ *
-                             static_cast<float>(this->frames_));
+  const float norm =
+      2.0f / (static_cast<float>(this->sample_rate_) * this->window_power_sum_ * static_cast<float>(this->frames_));
   for (size_t k = 0; k < num_bins; k++) {
     this->psd_[k] *= norm;
   }
@@ -484,8 +452,7 @@ bool BeeAudioComponent::capture_and_analyse_() {
   for (size_t k = this->hz_to_bin_(60.0f); k < num_bins; k++) {
     power += this->psd_[k];
   }
-  this->rms_db_ = 10.0f * log10f(static_cast<float>(power * this->freq_resolution_) +
-                                 POWER_FLOOR);
+  this->rms_db_ = 10.0f * log10f(static_cast<float>(power * this->freq_resolution_) + POWER_FLOOR);
 
   return true;
 }
@@ -495,30 +462,21 @@ bool BeeAudioComponent::capture_and_analyse_() {
 // so every envelope point comes from a fully populated window.
 bool BeeAudioComponent::capture_modulation_() {
   if (!this->discard_startup_samples_()) {
-
     return false;
   }
 
   const size_t hop_bytes = this->stft_hop_ * sizeof(int32_t);
   const size_t keep = this->stft_window_ - this->stft_hop_;
-  const uint32_t read_timeout_ms =
-      2 * (1000 * this->stft_hop_ / this->sample_rate_) + 100;
-  const float stft_resolution = static_cast<float>(this->sample_rate_) /
-                                static_cast<float>(this->stft_fft_size_);
+  const uint32_t read_timeout_ms = 2 * (1000 * this->stft_hop_ / this->sample_rate_) + 100;
+  const float stft_resolution = static_cast<float>(this->sample_rate_) / static_cast<float>(this->stft_fft_size_);
   const int max_bin = static_cast<int>(this->stft_fft_size_ / 2 - 1);
-  const int start_bin = std::min(
-      static_cast<int>(this->modulation_band_.low_hz / stft_resolution),
-      max_bin);
-  const int end_bin = std::min(
-      static_cast<int>(this->modulation_band_.high_hz / stft_resolution),
-      max_bin);
+  const int start_bin = std::min(static_cast<int>(this->modulation_band_.low_hz / stft_resolution), max_bin);
+  const int end_bin = std::min(static_cast<int>(this->modulation_band_.high_hz / stft_resolution), max_bin);
   const size_t prime_hops = this->stft_window_ / this->stft_hop_;
   size_t bytes_read = 0;
 
-  const float hop_s = static_cast<float>(this->stft_hop_) /
-                      static_cast<float>(this->sample_rate_);
-  const float piping_threshold =
-      powf(10.0f, this->queen_piping_threshold_db_ / 10.0f);
+  const float hop_s = static_cast<float>(this->stft_hop_) / static_cast<float>(this->sample_rate_);
+  const float piping_threshold = powf(10.0f, this->queen_piping_threshold_db_ / 10.0f);
   const int piping_bins = static_cast<int>(TOOTING.high_hz / stft_resolution) + 1;
   float power[128];
 
@@ -527,21 +485,17 @@ bool BeeAudioComponent::capture_modulation_() {
   std::memset(this->stft_input_, 0, this->stft_window_ * sizeof(float));
 
   for (size_t hop = 0; hop < prime_hops + this->envelope_len_; hop++) {
-    esp_err_t ret = i2s_channel_read(this->rx_chan_, this->hop_samples_,
-                                     hop_bytes, &bytes_read, read_timeout_ms);
+    esp_err_t ret = i2s_channel_read(this->rx_chan_, this->hop_samples_, hop_bytes, &bytes_read, read_timeout_ms);
     if (ret != ESP_OK || bytes_read != hop_bytes) {
-      ESP_LOGE(TAG, "I2S hop read failed: %s (%zu/%zu bytes)",
-               esp_err_to_name(ret), bytes_read, hop_bytes);
+      ESP_LOGE(TAG, "I2S hop read failed: %s (%zu/%zu bytes)", esp_err_to_name(ret), bytes_read, hop_bytes);
       i2s_channel_disable(this->rx_chan_);
 
       return false;
     }
 
-    std::memmove(this->stft_input_, this->stft_input_ + this->stft_hop_,
-                 keep * sizeof(float));
+    std::memmove(this->stft_input_, this->stft_input_ + this->stft_hop_, keep * sizeof(float));
     for (size_t i = 0; i < this->stft_hop_; i++) {
-      this->stft_input_[keep + i] =
-          static_cast<float>(this->hop_samples_[i] >> 8) * SAMPLE_SCALE;
+      this->stft_input_[keep + i] = static_cast<float>(this->hop_samples_[i] >> 8) * SAMPLE_SCALE;
     }
 
     // Blocking here for the whole capture; keep the task watchdog happy
@@ -592,14 +546,12 @@ bool BeeAudioComponent::capture_modulation_() {
 // microphone gain and colony loudness.
 void BeeAudioComponent::analyse_envelope_() {
   const size_t num_bins = MOD_SEGMENT / 2;
-  const float envelope_rate = static_cast<float>(this->sample_rate_) /
-                              static_cast<float>(this->stft_hop_);
+  const float envelope_rate = static_cast<float>(this->sample_rate_) / static_cast<float>(this->stft_hop_);
   const float resolution = envelope_rate / static_cast<float>(MOD_SEGMENT);
 
   std::memset(this->mod_psd_, 0, num_bins * sizeof(float));
 
-  for (size_t start = 0; start + MOD_SEGMENT <= this->envelope_len_;
-       start += MOD_HOP) {
+  for (size_t start = 0; start + MOD_SEGMENT <= this->envelope_len_; start += MOD_HOP) {
     float mean = 0.0f;
     for (size_t i = 0; i < MOD_SEGMENT; i++) {
       mean += this->envelope_[start + i];
@@ -607,8 +559,7 @@ void BeeAudioComponent::analyse_envelope_() {
     mean /= static_cast<float>(MOD_SEGMENT);
 
     for (size_t i = 0; i < MOD_SEGMENT; i++) {
-      this->stft_data_[i * 2] =
-          (this->envelope_[start + i] - mean) * this->mod_window_fn_[i];
+      this->stft_data_[i * 2] = (this->envelope_[start + i] - mean) * this->mod_window_fn_[i];
       this->stft_data_[i * 2 + 1] = 0.0f;
     }
 
@@ -623,14 +574,10 @@ void BeeAudioComponent::analyse_envelope_() {
   }
 
   const int max_bin = static_cast<int>(num_bins - 1);
-  const int total_start =
-      std::min(static_cast<int>(ceilf(MOD_MIN_HZ / resolution)), max_bin);
-  const int band_start = std::max(
-      std::min(static_cast<int>(this->modulation_rate_.low_hz / resolution),
-               max_bin),
-      total_start);
-  const int band_end = std::min(
-      static_cast<int>(this->modulation_rate_.high_hz / resolution), max_bin);
+  const int total_start = std::min(static_cast<int>(ceilf(MOD_MIN_HZ / resolution)), max_bin);
+  const int band_start =
+      std::max(std::min(static_cast<int>(this->modulation_rate_.low_hz / resolution), max_bin), total_start);
+  const int band_end = std::min(static_cast<int>(this->modulation_rate_.high_hz / resolution), max_bin);
 
   float total = 0.0f;
   for (int k = total_start; k <= max_bin; k++) {
@@ -642,8 +589,7 @@ void BeeAudioComponent::analyse_envelope_() {
   }
 
   this->modulation_index_ = total > 0.0f ? 100.0f * band / total : 0.0f;
-  this->modulation_frequency_ =
-      this->peak_frequency_(this->mod_psd_, total_start, max_bin, resolution);
+  this->modulation_frequency_ = this->peak_frequency_(this->mod_psd_, total_start, max_bin, resolution);
 }
 
 int BeeAudioComponent::hz_to_bin_(float hz) const {
@@ -676,8 +622,7 @@ float BeeAudioComponent::calculate_band_power_(const FrequencyBand &band) const 
 
 // Frequency of the strongest bin in [start_bin, end_bin], refined with
 // parabolic interpolation for sub-bin resolution
-float BeeAudioComponent::peak_frequency_(const float *psd, int start_bin,
-                                         int end_bin, float resolution) const {
+float BeeAudioComponent::peak_frequency_(const float *psd, int start_bin, int end_bin, float resolution) const {
   float max_power = 0.0f;
   int max_bin = start_bin;
 
@@ -702,8 +647,7 @@ float BeeAudioComponent::peak_frequency_(const float *psd, int start_bin,
 }
 
 float BeeAudioComponent::calculate_dominant_frequency_() const {
-  return this->peak_frequency_(this->psd_, this->hz_to_bin_(60.0f),
-                               this->hz_to_bin_(600.0f), this->freq_resolution_);
+  return this->peak_frequency_(this->psd_, this->hz_to_bin_(60.0f), this->hz_to_bin_(600.0f), this->freq_resolution_);
 }
 
 // Magnitude-weighted mean frequency over the bee-relevant 60-1200 Hz range
@@ -721,7 +665,6 @@ float BeeAudioComponent::calculate_spectral_centroid_() const {
   }
 
   if (magnitude_sum < 1e-10f) {
-
     return 0.0f;
   }
 
@@ -750,8 +693,7 @@ void BeeAudioComponent::publish_piping_() {
 
 // Updates the retained hum history, so call once per reading
 HiveState BeeAudioComponent::classify_hive_state_() {
-  const float prominence =
-      this->band_power_[BAND_BASELINE] - this->band_power_[BAND_WORKER];
+  const float prominence = this->band_power_[BAND_BASELINE] - this->band_power_[BAND_WORKER];
   const uint64_t now_us = esp_rtc_get_time_us();
 
   ESP_LOGD(TAG, "Hum prominence: %.1f dB", prominence);
@@ -773,29 +715,27 @@ HiveState BeeAudioComponent::classify_hive_state_() {
   }
 
   if (now_us - last_hum_us >= this->no_colony_after_ms_ * 1000ULL) {
-
     return HiveState::NO_COLONY;
   }
 
   return HiveState::QUIET;
 }
 
-const char *BeeAudioComponent::hive_state_to_string_(HiveState state) {
+const char *BeeAudioComponent::hive_state_to_string(HiveState state) {
   switch (state) {
-  case HiveState::QUIET:
+    case HiveState::QUIET:
 
-    return "quiet";
-  case HiveState::HUMMING:
+      return "quiet";
+    case HiveState::HUMMING:
 
-    return "humming";
-  case HiveState::NO_COLONY:
+      return "humming";
+    case HiveState::NO_COLONY:
 
-    return "no_colony";
-  default:
+      return "no_colony";
+    default:
 
-    return "unknown";
+      return "unknown";
   }
 }
 
-} // namespace bee_audio
-} // namespace esphome
+}  // namespace esphome::bee_audio

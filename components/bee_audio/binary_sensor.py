@@ -5,8 +5,9 @@ Exposes queen piping detection as a binary sensor.
 """
 
 import esphome.codegen as cg
-import esphome.config_validation as cv
 from esphome.components import binary_sensor
+import esphome.config_validation as cv
+
 from . import BeeAudioComponent
 
 DEPENDENCIES = ["bee_audio"]

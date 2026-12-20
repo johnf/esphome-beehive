@@ -63,6 +63,20 @@ esphome upload example.yaml
 esphome logs example.yaml
 ```
 
+## Checks
+
+Run all of these before finishing any change, and fix what they find. Lefthook
+runs the first three on commit and fails rather than fixing; CI runs none of
+them. `setup-dev.sh` installs the tools; `docs/development.md` explains them.
+
+```bash
+pnpm lint:ruff          # Ruff, with ESPHome's rules
+pnpm lint:clang-format  # clang-format, with ESPHome's .clang-format
+pnpm lint:clang-tidy    # clang-tidy with the real build's flags; needs one esphome compile first
+.venv/bin/esphome compile example.yaml
+pnpm format             # fixes formatting when the first two fail
+```
+
 CI (`.github/workflows/ci.yml`) runs `esphome config` and `esphome compile` on
 `example.yaml`. There are no releases: device configurations track the default
 branch and use `refresh: always` so nothing is cached.
@@ -83,6 +97,7 @@ components/
     bee_audio.cpp     # ESP-IDF I2S + ESP-DSP FFT implementation
 beehive-monitor.yaml  # Main ESPHome package configuration
 example.yaml          # Device config used for local builds and CI
+script/clang-tidy.py  # clang-tidy with the ESP32-S3 build's flags
 dashboard.yaml        # Home Assistant dashboard (paste into raw config editor)
 case/                 # OpenSCAD enclosures and exported STLs
 docs/                 # building, setup, using, how-it-works, development
