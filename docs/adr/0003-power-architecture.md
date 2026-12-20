@@ -156,6 +156,24 @@ The options, with their cost in board changes:
   - No reverse protection: the battery terminal isn't keyed against swapped
     leads (ADR 0004), and a reversed cell would destroy the charger and the
     gauge.
+- **Low battery:** the BQ25185 cuts the cell off below 3.0 V, a fixed
+  threshold with 150 mV of hysteresis. A WiFi burst of about 0.4 A from a
+  nearly flat cell would dip under it, the board would lose power, the cell
+  would recover and the board would boot and try again until the sun came
+  out. So the firmware reads the fuel gauge before starting WiFi, and below
+  about 10% with no solar input it skips WiFi and sleeps for an hour. The
+  charger's cut-off is the backstop. 10% and an hour are starting values for
+  the first board. Rejected:
+  - A divider on the buck-boost's enable pin: it draws current all the time,
+    and the firmware check is needed anyway to report sensibly.
+- **Charge enable:** the charger's /CE pin goes to a GPIO with a pull-down, so
+  charging stays enabled while the GPIO floats in deep sleep or the firmware
+  hangs. Toggling /CE clears an expired safety timer. The firmware does so at
+  most once a day, only when STAT1 and STAT2 show the latched fault, the cell
+  temperature is in range and the gauge says the cell isn't full. The charger
+  still decides when to charge and when to stop. Rejected:
+  - /CE tied low: after a dull spell the timer stops charging around midday
+    and the afternoon's sun is lost.
 - **Siting:** the main box sits in full shade all day: under the load cell
   paver, or in the shade under the hive. Printed in a light colour, it loses
   6 to 15 °C wherever the sun does reach it.
@@ -241,7 +259,8 @@ Rejected:
   sun, and reset only when the panel goes dark. On a normal day the cell
   fills well inside 6 hours. After a dull spell, refilling a 3000 mAh cell
   takes about 9 hours of good sun, so the timer can stop charging around
-  midday and the refill takes two days instead of one. Termination is
+  midday. The firmware then toggles /CE to start it again, so the refill
+  finishes the same day if the sun holds. Termination is
   disabled while input regulation is active, so a weak panel doesn't end a
   charge early.
 - Below 3.0 V the charger pre-charges at about 120 mA for at most 90 minutes.
