@@ -5,8 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace esphome {
-namespace bee_audio {
+namespace esphome::bee_audio {
 
 // Rhythm of one kind of queen piping, in seconds and Hz
 struct PipingPattern {
@@ -168,5 +167,4 @@ inline float piping_floor(const float *power, float bin_hz) {
   return sorted[n / 2];
 }
 
-}  // namespace bee_audio
-}  // namespace esphome
+}  // namespace esphome::bee_audio

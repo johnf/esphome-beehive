@@ -8,8 +8,7 @@
 #include <cmath>
 #include <cstring>
 
-namespace esphome {
-namespace bee_audio {
+namespace esphome::bee_audio {
 
 static const char *const TAG = "bee_audio";
 
@@ -35,8 +34,8 @@ static const float MOD_MIN_HZ = 1.0f;
 static const uint8_t HUM_MIN_READINGS = 2;
 
 // Retained through deep sleep, cleared by any other reset
-RTC_DATA_ATTR static uint64_t last_hum_us = 0;
-RTC_DATA_ATTR static uint8_t hum_streak = 0;
+RTC_DATA_ATTR static uint64_t last_hum_us = 0;  // NOLINT(cppcoreguidelines-avoid-non-const-global-variables)
+RTC_DATA_ATTR static uint8_t hum_streak = 0;    // NOLINT(cppcoreguidelines-avoid-non-const-global-variables)
 
 static size_t next_power_of_two(size_t n) {
   size_t p = 1;
@@ -158,7 +157,7 @@ void BeeAudioComponent::update() {
 
   if (this->hive_state_sensor_ != nullptr) {
     HiveState state = this->classify_hive_state_();
-    this->hive_state_sensor_->publish_state(hive_state_to_string_(state));
+    this->hive_state_sensor_->publish_state(hive_state_to_string(state));
   }
 
   if (this->long_capture_enabled_()) {
@@ -722,7 +721,7 @@ HiveState BeeAudioComponent::classify_hive_state_() {
   return HiveState::QUIET;
 }
 
-const char *BeeAudioComponent::hive_state_to_string_(HiveState state) {
+const char *BeeAudioComponent::hive_state_to_string(HiveState state) {
   switch (state) {
     case HiveState::QUIET:
 
@@ -739,5 +738,4 @@ const char *BeeAudioComponent::hive_state_to_string_(HiveState state) {
   }
 }
 
-}  // namespace bee_audio
-}  // namespace esphome
+}  // namespace esphome::bee_audio

@@ -11,8 +11,7 @@
 #include "dsps_wind_hann.h"
 #include "esp_heap_caps.h"
 
-namespace esphome {
-namespace bee_audio {
+namespace esphome::bee_audio {
 
 enum Band : uint8_t {
   BAND_LOW_FREQ = 0,
@@ -161,9 +160,8 @@ class BeeAudioComponent : public PollingComponent {
   float calculate_spectral_centroid_() const;
   void publish_piping_();
   HiveState classify_hive_state_();
-  static const char *hive_state_to_string_(HiveState state);
+  static const char *hive_state_to_string(HiveState state);
   int hz_to_bin_(float hz) const;
 };
 
-}  // namespace bee_audio
-}  // namespace esphome
+}  // namespace esphome::bee_audio
