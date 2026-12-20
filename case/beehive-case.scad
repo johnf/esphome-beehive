@@ -438,6 +438,23 @@ module hive_lid() {
   }
 }
 
+/* ---------- For other models ---------- */
+
+// Box with lid and feet fitted, standing on z = 0.
+module main_box_fitted() {
+  translate([0, 0, foot_h]) {
+    box();
+    translate([0, 0, outer[2]]) lid();
+    for (p = foot_pos) translate([p[0], p[1], -foot_h]) foot();
+  }
+}
+
+function main_box_size() = [outer[0], outer[1], foot_h + outer[2] + lid_t];
+// Corners of the box with the lid's lip and lugs, in main_box_fitted() coordinates.
+function main_box_bounds() = [[-lug_depth, -lug_depth, 0], [outer[0] + lug_depth, outer[1] + lug_depth, main_box_size()[2]]];
+// Gland centres on the +x wall, in main_box_fitted() coordinates: load cell, hive cable, solar.
+function main_box_glands() = [for (y = gland_y) [outer[0], y, foot_h + gland_z]];
+
 /* ---------- Output ---------- */
 
 module board_dummies() {

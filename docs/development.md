@@ -93,12 +93,47 @@ for p in hive_base hive_lid; do
 done
 ```
 
+`case/scale.scad` models the [scale](building.md#scale): the cell cups and
+pads, the junction box, and the scale under the paver with the main box, which
+it takes from `beehive-case.scad`. It echoes the height it adds and the cup and
+pad spacing that [Building](building.md#scale) quotes, so update those if they
+change. It asserts that the main box clears the paver and every cell lead
+reaches the junction box.
+After changing either file, re-export its parts and images too:
+
+```bash
+cd "$(git rev-parse --show-toplevel)/case"
+for p in cell_cup cell_pad junction_box; do
+  openscad -D "part=\"$p\"" -o stl/$p.stl scale.scad
+done
+o() { openscad "$@" --imgsize=1600,1100 --colorscheme=Tomorrow scale.scad; }
+o -D 'part="assembly"' --camera=0,0,300,90,0,0,1500 --projection=ortho -o images/scale-back.png
+o -D 'part="assembly"' --camera=0,0,250,80,0,35,2200 -o images/scale-assembly.png
+o -D 'part="plan"' --camera=0,0,0,0,0,0,1800 --projection=ortho -o images/scale-plan.png
+o -D 'part="cell_section"' --camera=0,22,0,0,0,0,140 --projection=ortho \
+  -o images/scale-cell-section.png
+```
+
+Then check that only the cells join the weighed side (pads, rails, paver) to
+the rest, and that the main box clears the weighed side by `clearance`. It
+should print only "Current top level object is empty"; any warning means the
+check didn't run:
+
+```bash
+cat > /tmp/gap.scad <<EOF
+include <$PWD/scale.scad>
+intersection() { weighed(); unweighed(main_box = false); }
+intersection() { weighed(); main_box_clearance(); }
+EOF
+openscad -D 'part="none"' -o /tmp/gap.stl /tmp/gap.scad 2>&1 | grep -E 'WARNING|ERROR|empty'
+```
+
 Then slice every STL with PrusaSlicer to catch parts that don't fit the bed or
 need supports. `a1mini.ini` approximates the A1 mini with the print settings in
 [Building](building.md#printing) and gives print times and filament use:
 
 ```bash
-for p in box lid clamp foot hive_base hive_lid; do
+for p in box lid clamp foot hive_base hive_lid cell_cup cell_pad junction_box; do
   prusa-slicer --export-gcode --load a1mini.ini --center 90,90 \
     -o /tmp/$p.gcode stl/$p.stl 2>&1 | grep -A3 -i warning
 done

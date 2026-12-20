@@ -176,6 +176,10 @@ logger:
 The package ships with placeholder calibration values that will not match your
 load cells. Calibrate before trusting any weight reading.
 
+Leave the [junction box](building.md#scale) unpotted until step 3 shows the raw
+value moving by a thousand or more counts per kilogram, so a wiring mistake can
+still be fixed. Pot it once it does.
+
 1. Turn on [OTA mode](#ota-updates) so the device stays awake, and view the
    device logs in the ESPHome dashboard (click **Logs**). Each measurement
    cycle logs seven raw NAU7802 values; use the middle of the range. Cycles

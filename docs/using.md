@@ -157,16 +157,26 @@ automation:
 ### Weight barely changes under load
 
 - A raw value near zero that moves by only tens of counts when you lean on the
-  platform means the bridge is cancelling itself. Check each cell's red, white
-  and black leads are in the terminals the silkscreen shows; expect a thousand
-  or more counts per kilogram when wired correctly
-- Each cell must be free to flex: support the outer frame and load the centre
-  boss, or the reverse. A cell sitting flat on a surface cannot bend
+  platform means the bridge is cancelling itself. Check every cell has its
+  centre lead on its C pad and the same colour on the same pad at the junction
+  board,
+  and that the load cell cable goes to the red positions of CELL 1-4 as the
+  [wiring table](building.md#wiring) shows; expect a thousand or more counts
+  per kilogram when wired correctly
+- Each cell must be free to flex: it sits frame down in its cup, with the pad on
+  its dome. A cell sitting flat on a surface cannot bend
 
 ### Weight readings unstable
 
-- Ensure load cells are properly mounted and not touching the frame
-- Check the load cell terminals are tight
+- Check nothing weighed touches anything that isn't: a sheet of paper should
+  slide between every pad and its cup, and the paver must clear the main box,
+  the junction box and the blocks
+- Check the hive cable and solar lead have a slack loop, not a taut run, up to
+  the hive
+- Check the load cell terminals are tight, and the load cell cable isn't
+  pulling on the junction box
+- A slow daily swing of a kilogram or so is the cells' temperature drift.
+  Compare days at the same time of day, such as before dawn
 - Recalibrate with weights spanning the real hive weight range; extrapolating
   from a few kilograms magnifies noise
 - Each reading is already the median of seven raw samples; if the log shows

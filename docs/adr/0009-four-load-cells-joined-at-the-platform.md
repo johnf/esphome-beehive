@@ -1,0 +1,66 @@
+# Four load cells joined at the platform
+
+## Context
+
+The scale is four 50 kg half-bridge load cells, and the main board joins them
+into one bridge at its four CELL terminals (ADR 0004). Each cell has three thin,
+unsheathed leads about 380 mm long. They are too short to reach a main box that
+can be got at, too thin to splice neatly, and twelve of them won't fit the main
+box's one load cell gland. In practice the cells ended up under lengths of 2x4
+beneath the paver, which was wonky.
+
+The other ways of weighing the hive are compared in
+[Ways to weigh the hive](../research/scale-options.md). Only changes in weight
+matter, and a swarm must show within a reading or two.
+
+## Decision
+
+- **Cells:** keep four 50 kg half-bridge cells. They sit frame down in printed
+  cups on two 2x4 sleepers laid flat on the besser blocks, which are usually
+  hollow: a cup on a corner would hang over a core. Printed pads, screwed under
+  two 2x4 rails, press on their domes, and the paver lies on the rails. The cups
+  and pads are PETG, because they carry the hive all year.
+- **Joining them:** a SparkFun Load Sensor Combinator beside the cells, in a
+  printed box on the blocks that is potted once the scale works. It joins the
+  cells into one full bridge the same way the main board's ring does.
+- **To the main box:** one Cat5e or Cat6 cable through the existing load cell
+  gland, with excitation on one twisted pair and signal on another. Its four
+  wires go to pin 1 of CELL 1 to CELL 4: E+, S−, E− and S+ on the board's nets.
+  The board's ring joins are left unused, so the board doesn't change.
+- **Height:** the main box stands on the blocks under the paver, at least 5 mm
+  clear of it; on solid blocks without sleepers the cups are raised to keep that
+  gap. With sleepers the scale adds 92 mm.
+- **Weighed and unweighed sides:** only the cells join them. The junction box,
+  main box and cell leads all sit on the unweighed side. The pads stop 1 mm above the
+  cups, which also stops the rails sliding off.
+
+## Alternatives considered
+
+- **A single-point cell rated for the paver**, such as a Bosche H30A or Zemic
+  L6G: steadier and better documented, and what other beehive projects use. It
+  costs A$100-130 for an unbranded or hard-to-buy cell, or A$707 for a genuine
+  L6G here, and it adds about 180 mm under the paver.
+- **Two single-point cells, one per side:** the widest base side to side, for
+  A$95-125 and 102 mm, with two cells to line up and a junction box anyway.
+- **A platform scale with its display removed:** A$68-160, but made for indoors,
+  with no IP rating and a cell nobody could identify.
+- **Extending each cell's leads to the main box:** twelve joints in four places,
+  and four cables that won't fit one gland.
+- **A junction board of our own from JLCPCB:** a few dollars cheaper, but a third
+  KiCad project to maintain, and it would wait for the main board's order.
+
+## Consequences
+
+- New parts cost about A$10, as the cells are already owned.
+- The cells drift with temperature: 0.3-1% of full scale per 10 °C on zero, by
+  their datasheets, or up to about 2 kg across four cells over a 10 °C swing if
+  they all drift the same way. A swarm leaves in minutes and still shows as a
+  step. Day-to-day changes are best compared at the same time of day.
+- Cheap cells creep, so a reading can wander for a while after an inspection.
+- The pad's 1 mm stop is a backstop against crushing a cell, not a calibrated
+  overload limit: the cells' deflection at full load isn't published.
+- Potting makes the junction box unrepairable. The cells' leads are set in it,
+  so a failed cell means a new box, and in practice four new cells.
+- The main board's four terminals still take four cells wired direct, so a
+  builder who can reach the main box with the cells' own leads can skip the
+  junction board.
