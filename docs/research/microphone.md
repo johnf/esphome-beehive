@@ -4,7 +4,7 @@ Checked on 2026-12-20. Stock and prices change weekly, so recheck them before an
 
 ## Summary
 
-**Recommended: Infineon IM73D122.** The IM73D122 is an active, IP57, 3.3 V PDM part with the lowest noise of any part found, though the ESP32-S3's 16-bit PDM output gives some of that back ([noise floor](#the-noise-floor-the-board-will-reach)). It needs PDM capture in `bee_audio`, a new footprint, and a [bench test of PDM over the hive cable](#the-hive-cable) first. There is no fallback: if PDM fails on the cable, the choice needs fresh research, because the market will have moved by then.
+**Recommended: Infineon IM73D122.** The IM73D122 is an active, IP57, 3.3 V PDM part with the lowest noise of any part found, though the ESP32-S3's 16-bit PDM output gives some of that back ([noise floor](#the-noise-floor-the-board-will-reach)). It needs PDM capture in `bee_audio`, a new footprint, and [cheap precautions on the hive cable](#the-hive-cable), with a 1.536 MHz clock. There is no fallback: if PDM fails on the cable, the choice needs fresh research, because the market will have moved by then.
 
 [The ICS-43434](#the-ics-43434) is obsolete, but stock remains, so the current board can still be ordered with it while the change is built.
 
@@ -93,7 +93,7 @@ The ESP32-S3 hands PDM audio over as 16-bit PCM, and 16-bit quantisation noise (
 | 12 kHz | 1.536 MHz | −140 | −136 | about 65 dBA |
 | 24 kHz | 3.072 MHz | −142 | −139 | about 68 dBA |
 
-So the IM73D122 is about level with today's 64 dBA at 8 kHz, about 1 dB better at 12 kHz, and about 4 dB better at 24 kHz, within the preferred 67-70 dBA. Capturing raw PDM, which every I2S port supports, and decimating in software would recover the microphone's full figure, at a CPU cost. The IM73D122 still ranks first for IP57, its lifecycle and its margin at 24 kHz, but its noise lead is smaller than its datasheet suggests.
+So the IM73D122 is about level with today's 64 dBA at 8 kHz, about 1 dB better at 12 kHz, and about 4 dB better at 24 kHz, within the preferred 67-70 dBA. Capturing raw PDM, which every I2S port supports, and decimating in software would recover the microphone's full figure, at a CPU cost. The cable favours the 1.536 MHz clock (see below), where the 16-bit path leaves about 65 dBA and software decoding of raw PDM gives 71 dBA. The IM73D122 still ranks first for IP57 and its lifecycle, but its noise lead depends on that decoding.
 
 ## The hive cable
 
@@ -104,14 +104,22 @@ The current design carries I2S from the hive board to the main board over 1-2 m 
 | Over Cat5e, 1-2 m | The current design, at 512 kHz. The PCB hasn't been built, so it is untested at full cable length. | Two signals. The clock rides the SCK pair with its ground as today. The [connectors ADR](../adr/0004-connectors.md) pairs SD with WS, which only worked because both change on the same clock edge. Under PDM, WS has no signal, so it should become the data line's return: grounded on the hive board and driven low by the main board, through its 33 Ω resistor, unless the main board ties it to ground directly. The clock runs at 1.536-3.072 MHz, 3-6 times faster than today. The ESP32-S3 samples data that has made a round trip through the cable (about 5 ns/m each way) plus the microphone's own data delay. At 1.536 MHz that must fit in a 325 ns half-period; at 3.072 MHz, 163 ns. |
 | Over a short ribbon, about 0.8 m | Three signals plus I²C. Untwisted, but at 512 kHz the risk is low. | The [potential future design](../potential-future-design.md#7-risks) rates this its second-biggest risk: a 1-2 MHz clock on unshielded cable beside WiFi bursts. Shorter than the Cat5e run, but with no twist. |
 
-PDM works on either cable on paper, but nothing has measured it. **Bench-test PDM over 2 m of Cat5e and 0.8 m of ribbon, with WiFi transmitting, at 1.536 MHz and 3.072 MHz, before changing the board.** The result matters most at 3.072 MHz, where the IM73D122 earns its place. At 1.536 MHz it gives about 65 dBA, barely better than today. [ADR 0005](../adr/0005-hive-board-sensors.md) sets what each result decides.
+There won't be a bench test, so [desk research on #28](https://github.com/johnf/esphome-beehive/issues/28) worked it out for the real run of 60-100 cm, across the top, down the side and under the stand. The IM73D122 has data valid at most 100 ns after the clock edge at a 100 pF load ([datasheet](https://static.chipdip.ru/lib/911/DOC028911535.pdf)). At 1 m the data line carries about 70 pF (Cat5e at most 56 pF/m, plus the ESD array). The cable round trip, data delay, RC and the ESP32-S3's input matrix add up to about 135 ns (estimate). That leaves about 125 ns of margin at 1.536 MHz, but only about 20 ns at 3.072 MHz, where the microphone also needs a 48-52% duty cycle. **So the clock runs at 1.536 MHz, and 3.072 MHz is an option, never the only path.**
+
+The main signal-integrity risk is clock ringing, not length. An ESP32 pin driving through 33 Ω into a 100 Ω pair overshoots by about 25% at the microphone, which could double-clock it. Vendors are cautious past 15-20 cm ([InvenSense AN-1003](https://invensense.tdk.com/?p=6984), [ST](https://community.st.com/t5/mems-sensors/guidelines-on-maximum-length-allowable-on-pdm-microphone-lines/m-p/185673)), but their concern is load and termination, which these precautions cover:
+
+- about 68 Ω of source termination on the clock at the main board, and the pin at its lowest drive strength
+- about 100 Ω in series with data at the microphone, as Infineon suggests
+- an unfitted 10-22 pF footprint at the microphone's clock pin, against WiFi pickup and ringing
+- an unfitted buffer footprint on data at the microphone, in case the line needs driving
+- a low-capacitance ESD array, and test points at both ends
 
 ## What wasn't verified
 
 - Lifecycle on TDK's and Infineon's own pages. Both sites refused automated access, so status comes from DigiKey and Infineon's selection guide.
 - Mouser stock for every part.
 - Whether the IM73D122 and IM72D128 share a pinout as well as a package.
-- The Infineon parts' data-valid delay, which sets the PDM timing margin over the cable.
+- Which clock edge the ESP32-S3 samples PDM data on, and its setup and hold times. Espressif doesn't document them.
 - The ICS-43434's last-time-buy date.
 - The ESP32-S3 PDM-to-PCM filter's gain and noise, which the noise-floor estimate assumes away.
 
