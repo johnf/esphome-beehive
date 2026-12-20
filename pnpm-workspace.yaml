@@ -1,0 +1,15 @@
+update:
+  githubActions: true
+
+autoDedupe: true
+saveTypes: true
+
+lockfile:
+  includeResolutionSettings: true
+
+# Lefthook's postinstall installs the git hooks. With the cache, pnpm skips it in every clone after the first.
+sideEffectsCache: false
+
+allowBuilds:
+  # Installs the git hooks.
+  lefthook: true

@@ -1,0 +1,27 @@
+{
+  "name": "esphome-beehive",
+  "private": true,
+  "description": "Solar-powered ESPHome beehive monitor that reports colony sound, weight and climate to Home Assistant",
+  "license": "ISC",
+  "scripts": {
+    "format": ".venv/bin/ruff check --fix . && .venv/bin/ruff format . && .venv/bin/clang-format -i components/bee_audio/*.cpp components/bee_audio/*.h",
+    "lint:clang-format": ".venv/bin/clang-format --dry-run --Werror components/bee_audio/*.cpp components/bee_audio/*.h",
+    "lint:clang-tidy": ".venv/bin/python script/clang-tidy.py",
+    "lint:ruff": ".venv/bin/ruff check . && .venv/bin/ruff format --check ."
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.30.1",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.30.1",
+  "type": "module",
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@commitlint/types": "^21.3.0",
+    "lefthook": "^2.3.3"
+  }
+}
