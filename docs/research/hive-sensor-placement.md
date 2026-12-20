@@ -34,10 +34,10 @@ option has an exploded overview, a section across the frames at the centre of th
 along the cable at the back wall, and the steps of an inspection.
 
 ```bash
-openscad -D 'option="blade_hole"' -D 'view="inspect1"' -o x.png case/explore/sensor-placement.scad
+openscad -D 'option="carrier"' -D 'view="inspect2"' -o x.png case/explore/sensor-placement.scad
 ```
 
-Options are `floor`, `tab`, `blade_slot`, `blade_hole` and `excluder_pod`. Views are `overview`,
+Options are `floor`, `tab`, `blade_slot`, `blade_hole`, `excluder_pod` and `carrier`. Views are `overview`,
 `section`, `wall` and `inspect1` to `inspect3`.
 
 ### Today: housing on the floor
@@ -66,7 +66,7 @@ junction box with the RJ45 jack.
   open at every inspection, and holds a rigid excluder 0.8 mm off the rim.
 - Two boards joined by a hand-soldered ribbon under epoxy.
 
-### B. Seam blade
+### B. Seam blade (rejected)
 
 One long, narrow PCB, 1.6 mm thick and 9 mm tall, stands on edge in the gap between the two centre
 top bars, its top edge just under the top of the bars. Its outer end rests on the rebate floor and
@@ -93,6 +93,8 @@ fills the slot above the board, so the rim stays flat.
 - At inspection, take the excluder off, lift the blade straight up by its head and drop it into
   the clips. Then every frame is free.
 - Needs nothing behind the hive, but the excluder has to come off first.
+- **Rejected** for D. A 325 mm board costs several times a small one, a 9 mm strip can crack if
+  it is twisted or stepped on, and it is an awkward thing to lift out and park.
 
 #### B2. Through a hole, pulled out the back (rejected)
 
@@ -136,57 +138,90 @@ excluder's rim to a jack box on the rim.
 - It reads above the top bars rather than in the gap, and bees will propolise the 1.5 mm under it,
   so lifting the excluder pulls on the pod.
 
+### D. Printed carrier with a cable
+
+A printed carrier rests across the two centre top bars at the centre of the box. A 45 × 40 × 1.2 mm
+flange sits on the bars, and a boat 7.6 mm wide and 12 mm deep hangs from it into the gap. A small
+board, 5 × 30 mm, slides into the boat on two rails, with the SHT40 and microphone looking down
+through the open bottom under glued mesh.
+
+Cat5e is soldered to the board and potted in the back of the boat. It lies in the gap between the
+two top bars, just below their tops, to the back wall, held up halfway by a ring clip on a strip
+across the bars. It leaves through a U notch cut down from the rim, 7 mm wide and 14 mm deep, under
+a printed keeper that drops in on top of it so the rim stays flat. A printed blank fills the notch
+when there is no cable. Outside, the cable runs to the main box with an RJ45 plug crimped on, as
+the hive cable does today.
+
+![Carrier, overview](../../case/explore/images/carrier-overview.png)
+![Carrier, section](../../case/explore/images/carrier-section.png)
+![Carrier, at the back wall](../../case/explore/images/carrier-wall.png)
+![Carrier, inspection](../../case/explore/images/carrier-inspection.png)
+
+- At inspection, take the excluder off and lift out the keeper. Then lift the carrier and cable out
+  of the gap and the notch together and hang them over the back wall. You see everything you move.
+- Only the 1.2 mm flange and the clip's strip sit above the top bars, well within the top bee
+  space. If a box has less, the flange can sit in shallow rebates cut into the two top bars, at the
+  cost of tying the carrier to those frames.
+- A small, cheap board, and a broken carrier is a reprint.
+- One joint inside the hive: the cable soldered to the board, which needs potting against moisture
+  and propolis.
+- The boat is 7.6 mm wide, so it needs a gap of at least 8 mm. Cat5e is about 6 mm; a slim patch
+  lead would leave more room.
+- The cable lies in the open gap, so bees will propolise it to the top bars and may build comb
+  along it.
+- A 5 mm board is tight for the microphone, the SHT40 and two ESD arrays.
+
 ## Comparison
 
-| | Today | A. Tab | B1. Blade, slot | B2. Blade, hole (rejected) | C. Excluder pod |
-|---|---|---|---|---|---|
-| Sensors | Floor | Top of the centre gap | In the centre gap | In the centre gap | 1.5 mm above the gap |
-| Change to the box | Half hole | None | 3 mm slot | 14 mm hole | None, but a framed excluder |
-| Cable crosses a box joint | No | Yes, at the hive tool's seam | No | No | No |
-| At inspection | Nothing | Peel off, hang on the back | Lift out, clip on the back | Pull out the back, clip on | Comes off with the excluder |
-| Hands inside the box | No | Yes | Yes | No | No |
-| Boards | 1 | 2, hand-assembled | 1 | 1 | 1, plus a cable |
+| | Today | A. Tab | B1. Blade, slot | B2. Blade, hole | C. Excluder pod | D. Carrier and cable |
+|---|---|---|---|---|---|---|
+| Status | Current | Not chosen | Rejected | Rejected | Not chosen | Recommended |
+| Sensors | Floor | Top of the centre gap | In the centre gap | In the centre gap | 1.5 mm above the gap | In the centre gap |
+| Change to the box | Half hole | None | 3 mm slot | 14 mm hole | None, but a framed excluder | 7 mm U notch |
+| Cable crosses a box joint | No | Yes, at the hive tool's seam | No | No | No | No |
+| At inspection | Nothing | Peel off, hang on the back | Lift out, clip on the back | Pull out the back, clip on | Comes off with the excluder | Lift out, hang on the back |
+| Board | Today's | 2, hand-assembled | One, 325 mm long | One, 325 mm long | 1, plus a cable | Small, plus a cable |
 
 ## Mock-ups to print
 
-To try B1 in a real box before designing the board. The dummy blade is 2 mm PLA rather than
-1.6 mm FR4, so it is floppier than the real board but the same shape. The model also has B2's
-cover and grommet (`cover_hole`, `grommet`), not exported.
+To try D in a real box before designing the board. Cut the notch 7 mm wide and 14 mm deep from the
+rim of the back wall, centred on the gap between the two middle top bars.
 
 ![Mock-up parts](../../case/explore/images/mockup-parts.png)
 
-| Part | STL | For | Notes |
-|---|---|---|---|
-| Blade, tip half | `blade_tip.stl` | B1 | Glue to the head half at the lap with cyanoacrylate |
-| Blade, head half | `blade_head.stl` | B1 | 174.5 mm long, so check it on the bed |
-| Tip guard | `tip_guard.stl` | B1 | Print with a 4 mm brim. Glue mesh over the windows to see how propolis lands |
-| Cover with slot tongue | `cover_slot.stl` | B1 | Drops over the head from above; tape it on |
-| Park clip | `park_clip.stl` | B1 | Two, screwed to the back wall about 160 mm apart, 93 mm below the rim |
-| Tab | `tab_dummy.stl` | A | 2 mm thick, to check it under your excluder |
+| Part | STL | Notes |
+|---|---|---|
+| Carrier | `carrier.stl` | Glue mesh across the open bottom of the boat |
+| Board | `board_dummy.stl` | Stands in for the 5 × 30 mm board; slides in from the back of the boat |
+| Cable clip | `cable_bridge.stl` | Thread onto the cable before crimping the plug; sits across the top bars halfway to the wall |
+| Notch keeper | `notch_keeper.stl` | Drops into the notch over the cable |
+| Notch blank | `notch_blank.stl` | Fills the notch when there is no cable |
 
-They print in PLA with the enclosure's settings in [Building](../building.md#printing). Every part
-slices for the A1 mini without warnings, the tip guard with its brim. To re-export:
+They print in PLA with the enclosure's settings in [Building](../building.md#printing), and every
+part slices for the A1 mini without warnings. The rejected options' parts are still in the model
+(`tab_dummy`, `blade_tip`, `blade_head`, `tip_guard`, `cover_slot`, `cover_hole`, `grommet`,
+`park_clip`) but not exported. To re-export:
 
 ```bash
 cd case/explore
-for p in blade_tip blade_head tip_guard cover_slot park_clip tab_dummy; do
+for p in carrier board_dummy cable_bridge notch_keeper notch_blank; do
   openscad -D "part=\"$p\"" -o stl/$p.stl sensor-placement.scad
 done
 ```
 
 ## Recommendation
 
-**B1, the blade through a slot.** It puts the sensors where the evidence says, in the gap over the
-brood, where the UrBAN microphone sat. It fits any excluder and bee space, keeps the cable out of
-the joint the hive tool prises open, and stays one board built by the fab. At an inspection you
-see it before you move it: excluder off, wait for the bees to clear, lift it out by its head and
-drop it in the clips on the back wall. Afterwards it drops straight back into the gap.
+**D, the printed carrier with a cable.** It puts the sensors in the centre gap over the brood,
+where the evidence says and where the UrBAN microphone sat. At an inspection you lift it out, with
+its cable, where you can see it, and hang it on the back. The board is small and cheap, a broken
+carrier is a reprint, and the cable drops into a notch rather than being threaded through a hole,
+so it never crosses the joint the hive tool prises open.
 
 Before designing the board:
 
-- Print the mock-ups and try B1 in a live hive for a few weeks. Does it lift out cleanly once it
-  is propolised, and how much propolis lands on the guard's mesh?
-- Measure the top bee space and the gap between top bars in John's boxes, and decide how many
-  frames the brood box runs. That sets where the slot goes.
-- It changes ADR 0005: the microphone and SHT40 would be protected by a mesh guard on the board,
-  not a vented case.
+- Print the mock-ups and try them in a live hive for a few weeks. Does the cable stay up in the
+  gap, do bees build comb along it, and how much propolis lands on the mesh?
+- Check that the microphone, the SHT40 and the ESD protection fit on a 5 mm board, or widen the
+  boat if the gaps in John's boxes allow.
+- It changes ADR 0005: mesh on the carrier would protect the sensors instead of a vented case, and
+  the RJ45 jack moves off the hive board to a plug on the end of the cable.
