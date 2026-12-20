@@ -31,7 +31,7 @@ into the main board, and parts you buy and fit yourself.
 
 ## Ordering the boards
 
-CI exports each board's schematic PDF and parts list on every push. Every part
+CI exports each board's schematic PDF and parts list whenever the boards change. Every part
 carries its LCSC number so JLCPCB can assemble it, through-hole parts included.
 The Gerbers and placement files, and the steps for placing the order, will be
 added here once the first boards are ordered.
