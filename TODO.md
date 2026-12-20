@@ -10,7 +10,7 @@
       gated by LDO2 to isolate the sensor side of the I2C bus, moving R8/R9 to that side
       (ADR 0003).
 - [ ] Confirm the FS8205A (Q2, C908265) SOT-23-6 pinout against the Fuxinsemi datasheet.
-- [ ] Buy 10 ICS-43434 with the first order, and check LCSC stock before each order
+- [ ] Buy ICS-43434 spares with the first order, by the stock rule in docs/building.md
       (ADR 0005).
 - [ ] Check the Dorabo 3.5 mm terminal blocks (J4, J6-J9) against the Phoenix MC footprint: hole
       positions and pin 1. Add their mating plugs to the order.

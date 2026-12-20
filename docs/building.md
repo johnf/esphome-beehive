@@ -74,8 +74,10 @@ carries its LCSC number so JLCPCB can assemble it, through-hole parts included.
 The Gerbers and placement files, and the steps for placing the order, will be
 added here once the first boards are ordered.
 
-The ICS-43434 microphone is end of life. Check its stock before each order and
-buy enough for that run plus spares.
+The ICS-43434 microphone is obsolete. Check JLCPCB's stock before each order,
+and buy one per board plus one spare for every five boards, at least one.
+Below 1,000 in stock, or ten times your run, don't order this board revision;
+wait for the next one.
 
 ## Assembly
 
