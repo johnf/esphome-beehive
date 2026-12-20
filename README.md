@@ -44,6 +44,8 @@ The stripboard build, its wiring and its firmware live on the
 - [Development](docs/development.md): building the firmware, the KiCad
   projects and the case model
 - [Design decisions](docs/adr/): why it is built the way it is
+- [Potential future design](docs/potential-future-design.md): a clean-sheet
+  design to compare against, not yet adopted
 
 ## References
 
