@@ -28,7 +28,8 @@ case.
   wires like to like round the platform (white 1-2, black 2-3, white 3-4,
   black 4-1) into a full Wheatstone bridge. Like must join like: within a cell
   the white and black halves change in opposite directions under load, so a
-  white-to-black ring cancels in every arm.
+  white-to-black ring cancels in every arm. A junction board at the platform
+  can do the joining instead (ADR 0009).
 - **Solar panel:** a 2-way pluggable screw terminal, so a bare-lead panel needs
   no crimping and can't be confused with the battery plug.
 - **Battery:** JST-PH 2-way, matching the LiPo's own lead so it is never cut

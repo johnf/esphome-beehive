@@ -102,6 +102,7 @@ example.yaml          # Device config used for local builds and CI
 script/clang-tidy.py  # clang-tidy with the ESP32-S3 build's flags
 dashboard.yaml        # Home Assistant dashboard (paste into raw config editor)
 case/                 # OpenSCAD enclosures and exported STLs
+  scale.scad          # Load cell cups and pads, junction box, the scale under the paver
   explore/            # Models for research, created when a research doc needs one
 docs/                 # building, setup, using, how-it-works, development
   adr/                # Architecture decision records

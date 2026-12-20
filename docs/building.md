@@ -24,8 +24,14 @@ into the main board, and parts you buy and fit yourself.
 | [FeatherS3D](https://unexpectedmaker.com/feathers3d) | 1 | Plugs into the main board |
 | Single-cell (1S) 3.7 V LiPo pouch, 2000 mAh or more, JST-PH 2-way lead | 1 | Sized to fit the main box. e.g. [Core Electronics 2000mAh](https://core-electronics.com.au/polymer-lithium-ion-battery-2000mah-38459.html). See [Battery and panel](#battery-and-panel) |
 | Solar panel, 6 V nominal, 3 W, bare leads | 1 | Or several 6 V panels in parallel adding up to about 3 W, never in series. See [Battery and panel](#battery-and-panel) |
-| 50 kg half-bridge load cell (red, white and black leads) | 4 | |
-| Cat5e or Cat6 cable, 1-2 m, and two RJ45 plugs | 1 | Any straight-through wiring |
+| 50 kg half-bridge load cell, three leads | 4 | 34 × 34 mm, such as the SC902, with leads of at least 340 mm. See [Scale](#scale) |
+| [SparkFun Load Sensor Combinator](https://www.sparkfun.com/products/13878) v1.1 (BOB-13878) | 1 | Joins the four cells. e.g. [Core Electronics](https://core-electronics.com.au/sparkfun-load-sensor-combinator-ver-1-1.html) |
+| Cat5e or Cat6 cable, 1-2 m, and two RJ45 plugs | 1 | Hive cable. Any straight-through wiring |
+| Cat5e or Cat6 cable, about 1 m | 1 | Load cell cable, from the junction box to the main box. An offcut will do, or cable sold by the metre at Jaycar or Altronics |
+| Two-part epoxy casting or potting resin | about 20 ml | Seals the junction box. Any clear casting resin, such as those at Bunnings |
+| 2x4 (90 × 35 mm) timber | 2 at 600 mm, 2 at 580 mm | Rails under the paver, and sleepers on the blocks |
+| Countersunk wood screws, 4 × 30 mm, stainless or galvanised | 8 | Pads to rails |
+| Pan-head wood screws, 4 × 20 mm, stainless or galvanised | 8 | Cups to sleepers |
 | Adhesive ePTFE acoustic vent | 1 | Over the microphone hole in the hive housing |
 | Case parts and hardware | | See [Case](#case) |
 
@@ -87,17 +93,97 @@ wait for the next one.
    cable through the main box gland first and crimp that end afterwards. Plug
    it into the jacks marked NOT ETHERNET on each board. Never plug a network
    device into either jack: they carry 3.3 V.
-3. **Load cells.** Place one cell at each corner of the platform and number them
-   1 to 4 going round it. Wire each cell's red, white and black leads into its
-   CELL terminal in the order on the silkscreen. The board joins the cells into
-   a bridge, so nothing is spliced at the platform. Each cell must be free to
-   flex: support its outer frame and load the centre boss, or the reverse.
+3. **Load cells.** Build the [scale](#scale) first. Thread the load cell cable
+   through the load cell gland and screw its four wires into the red position
+   (pin 1) of CELL 1 to CELL 4, as the [wiring table](#wiring) shows. Leave the
+   white and black positions empty.
 4. **Solar panel.** Screw its leads into the solar terminal, matching the
    silkscreen polarity. The input is protected against reversal, so a mistake
    does no harm, but nothing charges.
 5. **Battery.** Plug the battery in last.
 
 Then [set up the firmware](setup.md).
+
+## Scale
+
+The hive stands on a 600 × 600 mm paver, and the paver on two 2x4 rails. Each
+rail rests on two 50 kg load cells, one near each end. The cells sit in printed
+cups on two 2x4 sleepers laid flat on three besser blocks: one block across the
+back of the hive and two side by side in front of it. The main box and a
+junction box that joins the cells sit on the blocks between the sleepers. The
+scale adds 92 mm between the blocks and the paver. [ADR 0009](adr/0009-four-load-cells-joined-at-the-platform.md)
+explains the choices.
+
+![Scale under the hive](../case/images/scale-assembly.png)
+
+![Scale seen from the back of the hive](../case/images/scale-back.png)
+
+![Scale from above, without the paver](../case/images/scale-plan.png)
+
+Each cell sits frame down in a `cell_cup`, over a recess that lets its centre
+bend, with its leads out through a slot. A `cell_pad`, screwed under the rail,
+presses only on the dome in the middle of the cell, and stops 1 mm above the
+cup's rim. A skirt round the pad hangs over the cup with a small gap all round,
+which keeps the pad on the dome.
+
+![Section through a cell, its cup and pad](../case/images/scale-cell-section.png)
+
+1. **Blocks.** Set the blocks level, with their tops flush.
+2. **Sleepers.** Lay the two 580 mm lengths flat along the blocks, front to
+   back and flush with the front and back faces, 300 mm apart between centres.
+   Besser blocks are usually hollow, and the sleepers bridge the cores. If
+   yours are solid, you can leave them out: set `sleepers = false` in
+   `case/scale.scad` and re-export `cell_cup`, which grows taller to keep the
+   main box clear of the paver.
+3. **Cups.** Screw a cup to each sleeper 40 mm in from each end, so the cups
+   are 500 mm apart front to back. Turn each slot towards the middle.
+4. **Cells.** Seat a cell in each cup, dome up, with its leads out through the
+   slot. A cup that sits lower than the others takes less of the load and the
+   reading wanders, so pack under a sleeper if one rocks.
+5. **Rails.** Screw two pads under each rail, 50 mm in from each end, and lay
+   the rails on the cells so each pad's socket sits on a dome. Check a sheet of
+   paper slides between every pad and its cup, under the pad and inside its
+   skirt.
+6. **Junction box.** Stand the `junction_box` on the blocks in the middle,
+   packing it level if it straddles the joint between the front blocks, and
+   push the junction board onto its pegs. Solder the cells and the load cell
+   cable to it as below. Don't pot it yet.
+7. **Main box.** Stand it on the back block between the sleepers, with its
+   glands facing the back of the hive.
+8. **Paver.** Lay it on the rails, then the hive on the paver. Leave the hive
+   cable and the solar lead a slack loop where they climb to the hive, so they
+   don't carry any of its weight.
+
+Once [calibration](setup.md#calibrate-the-scale) shows the weight responding,
+fill the junction box with resin until the board and every joint are covered by
+a few millimetres.
+
+### Wiring
+
+The junction board has four sets of cell pads, marked UL, UR, LL and LR. Seen
+from the back of the hive, LL and LR are the back cells and UL and UR the front
+ones. Each set has a C pad for the cell's centre lead and + and − pads for the
+other two.
+
+Lead colours vary between makers, and the centre lead isn't always red. Measure
+each cell: the two outer leads read about twice the resistance between them
+(about 2 kΩ) that either reads to the centre lead (about 1 kΩ). Solder the
+centre lead to C. Then put the same colour on the same pad (+ or −) for all four
+cells: the board joins like to like, and a cell wired the other way round
+cancels much of the reading.
+
+The load cell cable is soldered to the output pads along one edge of the
+junction board:
+
+| Junction board pad | Signal | Cat5e/Cat6 wire (T568B colours) | Main board |
+|---|---|---|---|
+| RED (E+) | Excitation + | Blue | CELL 1, red position |
+| WHT (A−) | Signal − | White-orange | CELL 2, red position |
+| BLK (E−) | Excitation − | White-blue | CELL 3, red position |
+| GRN (A+) | Signal + | Orange | CELL 4, red position |
+
+Cut back the green and brown pairs, and leave the fifth pad, YLW (marked SLD
+underneath), empty.
 
 ## Case
 
@@ -138,10 +224,12 @@ housing rather than the hive.
 
 ### Printing
 
-Print in PLA, starting from the Bambu Lab A1 mini 0.20 mm Standard profile with
+Print in PLA, except `cell_cup` and `cell_pad`, which carry the hive all year:
+print those in PETG, because PLA creeps under a constant load in summer heat.
+Start from the Bambu Lab A1 mini 0.20 mm Standard profile with
 4 wall loops, 35% infill and no brim (`box` and `lid` are 175 mm long on a
 180 mm bed). Iron the top surface of `lid`, which is its sealing face. Print
-`lid` and `hive_lid` as exported (outside face down). Each screw hole in
+`lid`, `hive_lid` and `cell_pad` as exported (outside face down). Each screw hole in
 `hive_lid` has a one-layer bridge at the bottom of its counterbore; push a 3 mm
 drill through it after printing. Press the heat-set inserts into the lid lugs,
 board posts, clamp towers and hive housing posts with a soldering iron before
@@ -149,15 +237,16 @@ assembly, flush or just below the surface; the lid must sit flat on the lugs.
 
 | Part | Qty |
 | ---- | --- |
-| `box`, `lid`, `hive_base`, `hive_lid` | 1 each |
+| `box`, `lid`, `hive_base`, `hive_lid`, `junction_box` | 1 each |
 | `clamp` | 2 |
 | `foot` (glue into the floor) | 4 |
-| PG9 cable gland, 4-8 mm (load cells, hive cable) | 2 |
+| `cell_cup`, `cell_pad` | 4 each |
+| PG9 cable gland, 4-8 mm (load cell cable, hive cable) | 2 |
 | PG7 cable gland, 3-6.5 mm (solar) | 1 |
 | M12 ePTFE breather vent | 1 |
 | M3 x 10 socket head cap screw, stainless | 14 |
 | M3 x 5.7 mm heat-set insert, 4.0 mm hole (e.g. ruthex) | 14 |
 | O-ring, 155 mm OD x 2.4 mm, nitrile | 1 |
-| Adhesive-lined heatshrink (load cell bundle, solar pair) | 2 |
+| Adhesive-lined heatshrink (solar pair) | 1 |
 | Silica gel sachet | 1 |
 | Removable double-sided mounting strip (battery to floor, e.g. 3M Command) | 1 |
