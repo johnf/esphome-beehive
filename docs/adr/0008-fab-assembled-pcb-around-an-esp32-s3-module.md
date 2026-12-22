@@ -103,7 +103,23 @@ builders.
     larger, because 0.2 mm adds US$37 or more an order.
   - The hive board has two layers.
   - The first revision is the JLCPCB minimum order, with test pads on every
-    power rail and on the I2C and microphone lines.
+    power rail and signal that no terminal screw reaches. That is eight on the
+    main board: the charger's input, SYS, 3.3 V, the sensor supply, the board
+    bus's SDA and SCL, the NAU7802's DRDY (ADR 0011), and the cell-side ground.
+    They are 1.5 mm, labelled, and on top, so they can be reached in the box.
+    The last is marked "not GND", because an earthed scope clip there bypasses
+    the battery protection. Two holes take soldered ground loops for a clip,
+    one by the buck-boost and one by the NAU7802. Rejected:
+    - Pads on the lines that reach a screw too, such as the hive bus and the
+      microphone's: about twice the pads, and extra copper on the load cell
+      signals.
+    - A 0 Ω link after the buck-boost, to isolate it or measure the module's
+      sleep current: a meter in the battery lead reads the whole board's, and
+      lifting the load monitor's shunt cuts the buck-boost's input.
+  - UART0 (GPIO43 and GPIO44) comes out on three unfitted 2.54 mm holes, GND,
+    TX and RX. Native USB drops out in deep sleep and whenever the chip loses
+    power, so it misses the first lines after each. A serial adapter on UART0
+    stays connected, and can also flash a board whose USB is wired wrongly.
   - Firmware is not kept compatible with the stripboard units. Pins, addresses
     and rails can change where the layout benefits.
 
