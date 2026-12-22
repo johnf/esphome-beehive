@@ -137,7 +137,20 @@ builders.
     the NAU7802 the second inner layer is ground too. Parts go on the top only,
     which keeps JLCPCB's cheaper Economic assembly, and vias are 0.3 mm or
     larger, because 0.2 mm adds US$37 or more an order.
-  - The hive board has two layers.
+  - The main board is 1.6 mm thick, green, with an ENIG finish: gold over nickel.
+    ENIG leaves the pads flat under the charger and fuel gauge, whose 0.4 mm pitch
+    is the finest Economic assembly takes, and keeps bare test pads from
+    corroding in a damp box. Rejected:
+    - Lead-free HASL: US$13.20 for five bare boards against US$25.30 (JLCPCB, 23
+      December 2026, 92 × 65 mm), but its pads are uneven, and a bad joint under a
+      chip is hard to see.
+    - 1.2 mm: the same price, but it flexes more as plugs go in. 2.0 mm costs
+      US$88 with ENIG.
+  - The main board's four M3 holes are 3.2 mm, unplated, and 3.7 mm in from both
+    edges. No part or copper comes within 3.5 mm of their centres on any layer,
+    which leaves room for a 7 mm washer. The posts are plastic, so there is
+    nothing to ground.
+  - The hive board has two layers and an ENIG finish too (ADR 0007).
   - The first revision is the JLCPCB minimum order, with test pads on every
     power rail and signal that no terminal screw reaches. That is eight on the
     main board: the charger's input, SYS, 3.3 V, the sensor supply, the board

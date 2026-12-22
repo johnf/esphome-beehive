@@ -23,6 +23,11 @@ its 13 mm RJ45 jack fit neither. The evidence is in
   connectors. The underside carries only the SHT40, inside a 6 mm strip down
   the middle that sits over the gap. The microphone is on top, listening
   through a sound hole in the board inside that strip.
+- **Finish:** ENIG, gold over nickel. Its flat pads suit the microphone, which has to
+  seal around its sound hole where the board can't be coated. Rejected:
+  - Lead-free HASL: about US$16 less an order (JLCPCB, 22 December 2026), but its
+    pads are uneven.
+  - Leaded HASL: the board sits in the brood box.
 - **Cover:** a printed cap with a 1 mm top over the board, and mesh across the
   strip underneath. Board, parts and cap are 3.5 mm above the top bars. The
   queen excluder may rest on the cap, because the board is small enough for bees
