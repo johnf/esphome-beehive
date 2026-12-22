@@ -111,7 +111,7 @@ docs/                 # building, setup, using, how-it-works, development
   research/           # Literature reviews and options compared
   datasheets/         # Datasheets for the parts the ADRs name, with an index
 kicad/                # The boards, being redesigned from scratch
-  main/               # Main board project (beehive-main), not yet created
+  main/               # Main board project (beehive-main)
   hive/               # Hive board project (beehive-hive)
   lib/                # Shared library `beehive`: beehive.kicad_sym, .pretty and .3dshapes
 ```
