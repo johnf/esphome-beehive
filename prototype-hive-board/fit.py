@@ -18,21 +18,23 @@ PARTS = [
     ("BUF (DNF)", 7.0, 21.0, 3.2, 2.6, 1.1, 1.25, 2.0, "top"),
     ("Cclk (DNF)", -3.6, 21.0, 1.9, 1.0, 0.6, 1.0, 0.5, "top"),
     ("C 100n", 3.6, 19.6, 1.9, 1.0, 0.6, 1.0, 0.5, "top"),
-    ("C 1u", 3.6, 18.2, 1.9, 1.0, 0.6, 1.0, 0.5, "top"),
+    ("C 1u (0603)", 3.9, 17.9, 3.0, 1.5, 1.0, 1.6, 0.8, "top"),
     ("C bulk", 8.5, 14.5, 3.0, 1.5, 1.0, 1.6, 0.8, "top"),
+    ("0R (link)", 7.0, 23.2, 1.9, 1.0, 0.4, 1.0, 0.5, "top"),
+    ("Cbuf (DNF)", 7.0, 18.8, 1.9, 1.0, 0.6, 1.0, 0.5, "top"),
     ("C sht", 3.6, SHT_Y, 1.9, 1.0, 0.6, 1.0, 0.5, "top"),
     ("SHT40", 0, SHT_Y, 2.4, 2.0, 0.73, 1.5, 1.5, "bottom"),
 ]
 VENT_OD = 6.0
 SHT_KEEP = 4.0
-PIN = ["CLK", "GND", "SCL", "3V3", "SDA", "GND", "GND", "DATA"]
+PIN = ["CLK", "GND", "SCL", "GND", "3V3", "SDA", "GND", "DATA"]
 COL = [
     "#f4b183",
     "#ed7d31",
     "#a9d18e",
+    "#548235",
     "#2e75b6",
     "#9dc3e6",
-    "#548235",
     "#c9a27e",
     "#7b4a21",
 ]
@@ -215,14 +217,14 @@ for view, ox in (("top", 460), ("bottom", 1360)):
             ("microphone", -2.2, 18.2, "end"),
             ("ESD array", -8.5, 12.6, "middle"),
             ("ESD array", 8.5, 12.6, "middle"),
-            ("100 Ω DATA, buffer (unfitted)", 9.0, 21.0, "start"),
+            ("100 Ω DATA; buffer (unfitted), 0 Ω link, 100 nF", 9.0, 21.0, "start"),
             ("C clock (unfitted)", -5.0, 21.0, "end"),
-            ("100 nF", 5.0, 19.5, "start"),
-            ("1 µF", 5.0, 18.1, "start"),
+            ("100 nF", 2.0, 22.6, "start"),
+            ("1 µF", 5.8, 17.6, "start"),
             ("bulk capacitor", 10.4, 14.5, "start"),
             ("SHT40's 100 nF", 5.0, SHT_Y, "start"),
             ("tie slots", 4.6, SLOT_Y, "start"),
-            ("pads 1-8, T568B", -4.4, 7.6, "end"),
+            ("pads 1-8, terminal order", -4.4, 7.6, "end"),
         ):
             text(ox, x, y, n, 15, a)
     else:

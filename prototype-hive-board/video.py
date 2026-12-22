@@ -51,7 +51,7 @@ scene(
     excluder_lift=(40, 0),
 )
 scene(
-    "Cut through the middle: 3.5 mm of board, parts and cap, leaving 2.9 mm for bees.",
+    "Cut through the middle: 3.5 mm of board, parts and cap, 2.9 mm clear of the excluder.",
     7,
     [6, 0, -2, 90, 0, 0, 95],
     ortho=True,
