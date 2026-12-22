@@ -20,16 +20,15 @@ connectors mate on the board inside the sealed main box.
     reach a main box that can be got at (ADR 0009), and five plugs would serve one cable.
 - **Solar panel:** a 2-way pluggable screw terminal, so a bare-lead panel needs
   no crimping.
-- **Battery:** a 2-way pluggable screw terminal at a different pitch from the
-  solar one (below), marked + and −. It takes a cylindrical LiFePO4 cell with tabs and leads, bought that way or soldered by
-  the builder. Rejected:
-  - A cell holder, in the box or on the board: spring contacts corrode in a
-    damp box and bounce when the hive is knocked, resetting the board, and a
-    cell goes in backwards easily. A holder on the board also ties its size to
-    a 70 mm cell. A cell is replaced once in several years, so reliable
-    contact beats easy swapping.
-  - JST-PH, as for the old LiPo pouch: cylindrical cells don't come with it,
-    and it means crimping.
+- **Battery:** a 2-way pluggable screw terminal at a different pitch from the solar one (below),
+  marked + and −. It takes a cylindrical LiFePO4 battery with tabs and leads, bought that way or
+  soldered by the builder. Rejected:
+  - A battery holder, in the box or on the board: spring contacts corrode in a damp box and bounce
+    when the hive is knocked, resetting the board, and a battery goes in backwards easily. A holder
+    on the board also ties its size to a 70 mm battery. A battery is replaced once in several years,
+    so reliable contact beats easy swapping.
+  - JST-PH, as for the old LiPo pouch: cylindrical batteries don't come with it, and it means
+    crimping.
 - **Pitches:** a plug also seats in a wider header of the same pitch, so each
   power plug has a pitch no other terminal uses. The signal terminals share
   3.5 mm: any of their plugs in another's header puts at most 3.3 V on sensor
@@ -41,10 +40,10 @@ connectors mate on the board inside the sealed main box.
   | Terminal | Ways | Pitch | Why |
   |---|---|---|---|
   | Solar | 2 | 7.62 mm | up to 7.2 V, which would destroy the charger's TS/MR pin (5.5 V) in a signal header |
-  | Battery | 2 | 5.08 mm | would put the cell across a GPIO in a signal header |
+  | Battery | 2 | 5.08 mm | would put the battery across a GPIO in a signal header |
   | Hive cable (ADR 0012) | 8 | 3.5 mm | signal |
   | Load cell cable (ADR 0009) | 8 | 3.5 mm | signal |
-  | Battery thermistors (ADR 0003) | 4 | 3.5 mm | signal |
+  | Battery thermistors (ADR 0015) | 4 | 3.5 mm | signal |
 
 - **Parts:** DORABO's DB2ERC headers on the board and DB2EK plugs, one family for
   every pitch, so each plug is made for its header. JLCPCB has no Basic part.
@@ -75,5 +74,5 @@ Rejected:
   their headers sit at the board's edge and the main box leaves room below it.
 - The two 8-way terminals take 29 mm of board edge each.
 - Screw terminals are not keyed, so the silkscreen names each terminal and carries its colour order.
-  The solar input has a reverse-polarity MOSFET (ADR 0003), and so does the
-  battery, so leads swapped in a terminal do no harm.
+  The solar input has a reverse-polarity MOSFET (ADR 0003), and so does the battery (ADR 0015), so
+  leads swapped in a terminal do no harm.
