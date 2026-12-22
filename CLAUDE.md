@@ -109,7 +109,7 @@ docs/                 # building, setup, using, how-it-works, development
   adr/                # Architecture decision records
   research/           # Literature reviews and options compared
   datasheets/         # Datasheets for the parts the ADRs name, with an index
-kicad/                # The boards, being redesigned from scratch
+kicad/                # The two boards
   main/               # Main board project (beehive-main)
   hive/               # Hive board project (beehive-hive)
   lib/                # Shared library `beehive`: beehive.kicad_sym, .pretty and .3dshapes
@@ -117,14 +117,14 @@ kicad/                # The boards, being redesigned from scratch
 
 ### KiCad
 
-Both boards are being designed again from scratch. Their inputs are the ADRs and the parts'
-datasheets only. The previous Feather-based boards are at the `feather-pcb` tag; don't copy from
-them or consult them while drawing, only to compare once a new schematic is complete.
+The boards' inputs are the ADRs and the parts' datasheets only. The previous Feather-based
+boards are at the `feather-pcb` tag; don't copy from them, only compare with a complete
+schematic.
 
 Edit KiCad files only through the Copperpour MCP tools, never as text. Both
 projects reference `kicad/lib/` via `${KIPRJMOD}/../lib/`. Every part carries
 an `LCSC` field with its JLCPCB part number. CI runs ERC and DRC and exports the
-schematic PDF and BOM for each board that has a layout. DRC fails on any finding and honours
+schematic PDF and BOM for both boards. DRC fails on any finding and honours
 the exclusions saved in each `.kicad_pro` (exclude benign findings in the GUI
 DRC dialog):
 

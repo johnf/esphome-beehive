@@ -49,9 +49,9 @@ build.
 
 ## Hardware
 
-Both boards are being designed again from scratch, from the decisions in
-[`adr/`](adr/). The previous boards, built around a FeatherS3D, are at the
-`feather-pcb` tag.
+Both boards were drawn from the decisions in [`adr/`](adr/) and the parts'
+datasheets, and haven't been ordered yet. The previous boards, built around a
+FeatherS3D, are at the `feather-pcb` tag.
 
 Each board is its own KiCad 10 project, `kicad/main/` and `kicad/hive/`,
 sharing the symbols, footprints and 3D models in `kicad/lib/`. Every part
@@ -71,6 +71,10 @@ done
 ### Ordering
 
 JLCPCB makes and assembles each board as its own order. Get a fresh quote first.
+
+Before the first main board order, check the fuel gauge's footprint (U5) against
+Maxim's land pattern 90-0063. Its datasheet cites that drawing without including
+it, so the pads have only been checked against the package's leads.
 
 | | Main board | Hive board |
 |---|---|---|
