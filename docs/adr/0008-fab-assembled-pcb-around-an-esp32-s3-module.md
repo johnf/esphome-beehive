@@ -29,13 +29,18 @@ builders.
   footprint and a U.FL connector, and is fitted instead if WiFi from under the
   hive proves weak.
 - **What the board provides in place of the Feather:**
-  - **3.3 V supply:** a TI TPS63802 buck-boost (C2845237) with a 0.47 µH
-    inductor (WIP252012P-R47ML, C964119), fed from the charger's SYS output
-    (ADR 0003) through the load INA226, with 10 µF in (C96446), two 22 µF
-    out (C45783), and 560 kΩ over 100 kΩ on FB for 3.3 V from its 0.5 V
-    reference (C23203, C25803). A buck-boost holds 3.3 V from the charger's
-    4.5 V down to an empty LiFePO4 cell (ADR 0003). Its 11 µA quiescent
-    current costs about 0.26 mAh a day, under 0.2% of the 210 mAh used.
+  - **3.3 V supply:** a TI TPS63802 buck-boost (C2845237), fed from the
+    charger's SYS output (ADR 0003) through the load INA226. A buck-boost holds
+    3.3 V from the charger's 4.5 V down to an empty LiFePO4 cell (ADR 0003).
+    - Inductor: 0.47 µH, Sunlord WPN252012ER47MT (C317620). It saturates at 7 A
+      worst case, above the converter's 5.75 A maximum current limit.
+    - Capacitors: one 22 µF in and two out (C45783). A 10 µF 0603 input would
+      probably keep less than the 4 µF TI requires at 4.5 V.
+    - Feedback: 510 kΩ over 91 kΩ (C23192, C23265) for 3.3 V from its 0.5 V
+      reference. TI's limit for the lower resistor is 100 kΩ.
+    - EN goes to VIN, MODE to ground for power-save mode, and PG is unconnected.
+    - Its 11 µA quiescent current and the divider's 5 µA cost about 0.4 mAh a
+      day, about 0.2% of the 210 mAh used.
   - **USB:** a USB-C socket (C2765186) wired to the ESP32-S3's native USB
     (GPIO19 and GPIO20) for flashing and logs, with 5.1 kΩ pull-downs on CC1
     and CC2 (C23186). Another SRV05-4 (C558418), the board's existing ESD
@@ -149,6 +154,12 @@ Rejected:
   signal, and a noisy scale means a second order. It saves only US$6-10 on five
   72 × 56 mm boards (JLCPCB, 22 December 2026, normal build time), and nothing
   on assembly.
+- **A GPIO on the buck-boost's MODE pin,** so the firmware could force constant
+  switching while it records: at the awake device's 40 mA or so, power-save
+  bursts come at 40 kHz or more, above the 6 kHz the microphone records, and
+  their ripple of about 15 mV is some 96 dB below its full scale. Constant
+  switching is about 80% efficient there, against 91%. The pin is under the
+  chip, so changing this later needs a new board.
 - **An LDO in place of the buck-boost:** from a 3.2 V LiFePO4 cell it would be
   in dropout during WiFi bursts.
 
@@ -159,9 +170,9 @@ Per board, for a run of five, at JLCPCB's catalogue prices on 20 December
 
 | | FeatherS3D | Module |
 |---|---|---|
-| Parts that differ | FeatherS3D US$22.00 (Mouser, one unit), two female headers US$0.35 | Module US$4.64, TPS63802 US$0.95, MAX17260 US$1.84, inductor US$0.03, sense resistor US$0.03, USB-C US$0.07, Basic passives, buttons, MOSFET and ESD array about US$0.29: US$7.85 |
+| Parts that differ | FeatherS3D US$22.00 (Mouser, one unit), two female headers US$0.35 | Module US$4.64, TPS63802 US$0.95, MAX17260 US$1.84, inductor US$0.06, sense resistor US$0.03, USB-C US$0.07, Basic passives, buttons, MOSFET and ESD array about US$0.29: US$7.88 |
 | Extended part fees | 2 headers: US$6 per order, US$1.20 a board | Module, TPS63802, MAX17260, inductor, sense resistor, USB-C: US$18 per order, US$3.60 a board |
-| **Per board** | **about US$23.55** | **about US$11.45** |
+| **Per board** | **about US$23.55** | **about US$11.48** |
 
 The module saves about US$12 a board. Not counted: the Feather's shipping,
 JLCPCB's hand-soldering of its through-hole headers, and the cell and charger,
