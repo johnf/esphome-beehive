@@ -10,8 +10,9 @@ signal integrity evidence is in [Choosing a microphone](../research/microphone.m
 
 ## Decision
 
-- **Cable:** Cat5e or Cat6, at most 1 m. The real run, across the top, down the side and under the
-  stand, is 60-100 cm, and the PDM timing was worked for 1 m: about 125 ns of margin at 1.536 MHz.
+- **Cable:** Cat5e with a jacket at most 5.5 mm across, at most 1 m. The real run, across the top,
+  down the side and under the stand, is 60-100 cm, and the PDM timing was worked for 1 m: about 125
+  ns of margin at 1.536 MHz.
 - **Wires**, in the same order on the main board's terminal and the hive board's pads. Each signal is
   twisted with its return, and each pair lands on neighbouring positions:
 
@@ -44,13 +45,20 @@ signal integrity evidence is in [Choosing a microphone](../research/microphone.m
   diodes can't back-power the sensor supply while it is off (ADR 0008).
 - **Main board end:** an 8-way pluggable screw terminal beside the gland (ADR 0004 says why not
   RJ45). The pairs stay twisted right up to the screws.
-- **Hive board end:** soldered to pads at one edge, in the order above. There is no room for a
+- **Hive board end:** soldered to pads near one edge, in the order above. There is no room for a
   connector: the lowest 8-way wire-to-board connector, JST-SH, is about 3 mm tall against the 1.5 mm
-  allowed (ADR 0007). A small cable tie through two slots behind the pads holds the jacket, so
-  lifting the board by its cable pulls on the board, not the joints. The joints are conformally
-  coated with the rest of the board (ADR 0005) and lie under the cap. Rejected:
+  allowed (ADR 0007). A small cable tie through two slots between that edge and the pads holds the
+  jacket, so lifting the board by its cable pulls on the board, not the joints. The pads are plated
+  holes in two staggered rows, odd positions nearest the edge, and the wires come up through them
+  from the gap. With their insulation they are 7.3 mm across, inside the narrowest gap of 8 mm. The
+  joints are conformally coated with the rest of the board (ADR 0005) and lie under the cap.
+  Rejected:
   - Potting the joints: the coating and the cap already keep moisture and bees off, and potting turns
     a broken wire into cutting back, resoldering and repotting.
+  - One row of pads at 2.54 mm: it is 19 mm wide, so the wires would lie on the top bars and lift the
+    board 1 mm.
+  - Cat6: a typical 6.2 mm jacket fits the gap, but with a 1.1 mm tie down each side it is 8.4 mm. It
+    would need a thinner tie, and gains nothing over 1 m.
 - **Clock rate:** 1.536 MHz. 3.072 MHz leaves about 20 ns of margin and needs a 48-52% duty cycle,
   so it is an option, never the only path.
 

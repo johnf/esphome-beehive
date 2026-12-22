@@ -15,16 +15,23 @@ its 13 mm RJ45 jack fit neither. The evidence is in
 
 - **Position:** the SHT40 and microphone sit over the gap between the two
   centre top bars, at the centre of the brood box, under the queen excluder.
-- **Board:** at most 40 × 30 mm of 1.0 mm FR4, lying flat across the two
-  centre top bars. The top side carries parts at most 1.5 mm tall and no
+- **Board:** 40 × 30 mm of 1.0 mm FR4, lying flat across the two centre top
+  bars. The size is chosen, not a hard limit: 40 mm rests about 15 mm on each
+  bar, so the cable doesn't tip it, and leaves the gaps on either side open for
+  bees; 30 mm fits the cable tie, pads, microphone and SHT40 in a line along the
+  gap. The top side carries parts at most 1.5 mm tall and no
   connectors. The underside carries only the SHT40, inside a 6 mm strip down
   the middle that sits over the gap. The microphone is on top, listening
   through a sound hole in the board inside that strip.
 - **Cover:** a printed cap with a 1 mm top over the board, and mesh across the
-  strip underneath. Board, parts and cap are at most 3.5 mm above the top bars.
-- **Cable:** Cat5e soldered to pads at one edge of the board and held by a
+  strip underneath. Board, parts and cap are 3.5 mm above the top bars. The
+  queen excluder may rest on the cap, because the board is small enough for bees
+  to go round. The limit is that the cap never lifts the excluder off the rim: at
+  most 5 mm, the smallest top bee space expected.
+- **Cable:** Cat5e soldered to pads near one edge of the board and held by a
   cable tie through the board (ADR 0012), with no connector at the hive end.
-  It lies in the gap between the two centre top bars, held up halfway by a printed ring clip, and leaves through a U notch
+  Everything under the board, the tie included, fits an 8 mm gap.
+  The cable lies in the gap between the two centre top bars, held up halfway by a printed ring clip, and leaves through a U notch
   cut down from the rim of the back wall, 7 mm wide and 14 mm deep, under a
   printed keeper. A printed blank fills the notch when there is no cable.
 
@@ -41,9 +48,12 @@ open. A notch beat a drilled hole because the cable lifts in and out.
   wall.
 - Every hive box with a sensor needs the notch cut in its back wall.
 - The design relies on standard dimensions, untested in a hive: ten frames
-  pushed together, 25-27 mm top bars and about 6.4 mm of top bee space, which
-  leaves about 2.9 mm between the cap and the excluder. A box with less can
-  take shallow rebates in the two centre top bars.
+  pushed together, 25-27 mm top bars and about 6.4 mm of top bee space. A box
+  with less than the cap's height can take shallow rebates in the two centre top
+  bars.
+- Bees will glue the cap to an excluder that rests on it or sits just above it,
+  so the beekeeper frees the cap before lifting the excluder away, or the board
+  and cable come up with it.
 - The board comes out for every varroa treatment: acid and thymol vapours
   attack the SHT40, the microphone and the joints, and treatments sit on the
   top bars or between the frames where the board and cable lie.

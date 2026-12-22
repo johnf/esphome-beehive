@@ -19,9 +19,9 @@ the ICS-43434 chosen then was listed as obsolete.
   because stock and lifecycles will have moved by then. The TDK T5837 and
   T5848 were rejected for their 1.8 V supply. The evidence, dated December 2026, is in
   [Choosing a microphone](../research/microphone.md).
-- **Temperature and humidity:** SHT40-AD1F (address 0x44), whose PTFE membrane
-  keeps wax, propolis and liquid water off the sensing element at the cost of a
-  slower response that a five-minute interval doesn't notice.
+- **Temperature and humidity:** SHT40-AD1F (address 0x44), whose polyimide
+  membrane keeps wax, propolis and liquid water off the sensing element without
+  slowing its response.
 - **Protection:** the board lies on the top bars under a printed cap
   ([ADR 0007](0007-hive-sensors-on-the-centre-top-bars.md)). The microphone
   hears through a hole in the PCB, sealed underneath by an adhesive ePTFE
