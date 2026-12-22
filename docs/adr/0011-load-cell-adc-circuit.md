@@ -39,7 +39,7 @@ with about 15 mV of ripple at 40 kHz or more, read off its datasheet's figures.
   100 nF across the pair and 1 nF from each input to ground.
 - **DRDY:** a test pad only. ESPHome polls the NAU7802 over I2C.
 - **Ground:** E− and REFN join the NAU7802's analogue ground (AVSS) at the chip. That ground joins
-  the plane directly under it, which ADR 0008 keeps unbroken.
+  the plane directly under it, which ADR 0014 keeps unbroken.
 
 ## Consequences
 

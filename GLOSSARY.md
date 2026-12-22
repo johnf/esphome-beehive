@@ -30,6 +30,10 @@ The Cat5e cable from the **main board** to the **hive board**, soldered at the h
 signals, not Ethernet.
 _Avoid_: patch lead, network cable
 
+**Position**:
+A numbered way of a screw terminal, counted from the left. It may not match the footprint's pad number.
+_Avoid_: pin, for a terminal
+
 **Load cell cable**:
 The Cat5e or Cat6 cable from the **junction board** to the **main board**, which also carries the **temperature probes**.
 
@@ -53,6 +57,17 @@ _Avoid_: cell, which means a **load cell**
 One of two small NTC sensors taped to the **battery**: one stops charging outside safe temperatures, the other reports
 the battery's temperature.
 _Avoid_: probe
+
+**Thermistor terminal**:
+The 4-way screw terminal on the **main board** that takes both **thermistor beads**.
+
+**Battery-side ground**:
+The **battery**'s negative after the reverse-polarity MOSFET, ahead of the sense resistor and protection MOSFETs. Only the
+**fuel gauge**, its **thermistor bead** and the protection IC use it.
+_Avoid_: cell-side ground, GND
+
+**Board ground**:
+The ground of everything else, beyond the sense resistor and protection MOSFETs. Marked GND.
 
 **Fuel gauge**:
 The chip that counts charge in and out of the **battery** and reports its state of charge.
