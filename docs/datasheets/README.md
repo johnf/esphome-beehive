@@ -22,6 +22,7 @@ and checked offline. Download a newer revision when one appears, and replace the
 | [nau7802.pdf](nau7802.pdf) | Nuvoton NAU7802 | load cell ADC, ADR 0011 | [SparkFun mirror](https://cdn.sparkfun.com/assets/e/c/8/7/6/NAU7802_Data_Sheet_V1.7.pdf) | Rev 1.7 |
 | [sht4x.pdf](sht4x.pdf) | Sensirion SHT40-AD1F | hive and box humidity, ADRs 0005, 0008 | [Sensirion](https://sensirion.com/resource/datasheet/sht4x) | v7.3, June 2026 |
 | [im73d122.pdf](im73d122.pdf) | Infineon IM73D122 | PDM microphone, ADRs 0005, 0012 | [mirror](https://static.chipdip.ru/lib/911/DOC028911535.pdf) | v1.0 |
+| [sn74lvc1g17.pdf](sn74lvc1g17.pdf) | TI SN74LVC1G17 (C10425) | unfitted buffer on the microphone's data line, ADR 0012 | [TI](https://www.ti.com/lit/ds/symlink/sn74lvc1g17.pdf) | SCES351Y, October 2025 |
 | [ds18b20.pdf](ds18b20.pdf) | DS18B20 | temperature probes, ADR 0010 | [SparkFun mirror](https://cdn.sparkfun.com/datasheets/Sensors/Temp/DS18B20.pdf) | an old preliminary copy; analog.com refused |
 | [mf52a103f3950.pdf](mf52a103f3950.pdf) | MF52A103F3950 (C13879) | battery thermistor beads, ADR 0003 | LCSC | |
 | [db2erc-3.5.pdf](db2erc-3.5.pdf) | DORABO DB2ERC-3.5 (4-way C395831, 8-way C395842) | 3.5 mm pluggable terminal headers, ADR 0004 | LCSC | TO-1, November 2022 |
@@ -31,4 +32,5 @@ and checked offline. Download a newer revision when one appears, and replace the
 | [db2ek-5.08.pdf](db2ek-5.08.pdf) | DORABO DB2EK-5.08 (2-way C395732) | battery plug, ADR 0004 | LCSC | TO-1, November 2022 |
 | [db2ek-7.62.pdf](db2ek-7.62.pdf) | DORABO DB2EK-7.62 (2-way C395887) | solar plug, ADR 0004 | LCSC | TO-1, November 2022 |
 
-Not here: the USB-C socket, whose part the schematic picks.
+Not here: the USB-C socket, whose part the schematic picks, and the Gore GAW334 acoustic vent (ADR 0005), because gore.com
+refused the download.
