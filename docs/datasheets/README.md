@@ -9,6 +9,7 @@ and checked offline. Download a newer revision when one appears, and replace the
 | [esp32-s3.pdf](esp32-s3.pdf) | ESP32-S3 | the module's chip: pins, strapping, PDM | [Espressif](https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf) | v2.2 |
 | [bq25185.pdf](bq25185.pdf) | TI BQ25185 (C19725033) | charger, ADR 0003 | [TI](https://www.ti.com/lit/ds/symlink/bq25185.pdf) | SLUSF65B, August 2026 |
 | [tps63802.pdf](tps63802.pdf) | TI TPS63802 (C2845237) | 3.3 V buck-boost, ADR 0008 | [TI](https://www.ti.com/lit/ds/symlink/tps63802.pdf) | SLVSEU9D |
+| [wpn-series.pdf](wpn-series.pdf) | Sunlord WPN252012ER47MT (C317620) | buck-boost inductor, ADR 0008 | [mirror](https://static.chipdip.ru/lib/660/DOC012660034.pdf) | WPN series, July 2016; LCSC's copy wouldn't download |
 | [ina226.pdf](ina226.pdf) | TI INA226 | solar and load monitors, ADR 0003 | [TI](https://www.ti.com/lit/ds/symlink/ina226.pdf) | SBOS547C, August 2026 |
 | [max17260.pdf](max17260.pdf) | ADI MAX17260 (C350946) | fuel gauge, ADR 0008 | LCSC copy; analog.com refused | Rev 1 |
 | [hy2112.pdf](hy2112.pdf) | HYCON HY2112-CB (C168764) | battery protection, ADR 0003 | [mirror](https://elektrotanya.com/sites/default/files/comment/2020/06/hy2112_hycon.pdf) | DS-HY2112-V08 |
