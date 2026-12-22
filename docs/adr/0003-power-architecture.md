@@ -218,10 +218,20 @@ The options, with their cost in board changes:
   A cell run flat by a long sunless spell might not climb past 3.0 V in the
   weak light of the first 90 minutes, and would then wait for the next day.
   The first board must show that a flat cell recovers.
-- The BQ25185's feature list and its supply requirements give 3.0-18 V on IN,
-  but its recommended operating table says 2.7-5.5 V. The panel reaches about
-  7.2 V at open circuit when the cell is full. Confirm with TI or on the bench
-  before the board order.
+- The panel reaches about 7.2 V at open circuit when the cell is full, which
+  the BQ25185 takes. Its features, electrical characteristics and supply
+  requirements all give 18 V as the highest input, and so does TI's
+  [evaluation board guide](https://www.ti.com/lit/pdf/sluucs1). The 5.5 V in
+  its recommended operating table looks like a copying mistake: the BQ25180,
+  which cuts off at 5.7 V, has the same row.
+- A [TI forum thread](https://e2e.ti.com/support/power-management-group/power-management/f/power-management-forum/1578006/bq25185-bq25185-and-bq24210-current-consumption-at-weak-light)
+  reports that the BQ25185 draws "quite a lot" from the cell when the panel
+  has voltage but can't supply enough current, as at dawn and dusk. The
+  datasheet gives no figure. In a dull winter week a 2300 mAh cell has about
+  79 mAh a day to spare (ADR 0013), or about 8 mA over 10 hours of daylight.
+  The first board must show the draw is less than that: feed the solar
+  terminal a few milliamps from a bench supply and measure the cell's current
+  while the device sleeps.
 - TS/MR is also the charger's pushbutton input. A probe shorted for over
   10 seconds while the panel is up puts the charger into factory mode when
   the panel goes dark, which turns SYS off until the panel comes back next
