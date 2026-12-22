@@ -11,8 +11,8 @@ signal integrity evidence is in [Choosing a microphone](../research/microphone.m
 ## Decision
 
 - **Cable:** Cat5e with a jacket at most 5.5 mm across, at most 1 m. The real run, across the top,
-  down the side and under the stand, is 60-100 cm, and the PDM timing was worked for 1 m: about 125
-  ns of margin at 1.536 MHz.
+  down the side and under the stand, is 60-100 cm, and the PDM timing was worked for 1 m (see
+  **Data timing**).
 - **Wires**, in the same order on the main board's terminal and the hive board's pads. Each signal is
   twisted with its return, and each pair lands on neighbouring positions:
 
@@ -25,7 +25,7 @@ signal integrity evidence is in [Choosing a microphone](../research/microphone.m
   | 5 | blue | 3V3 | through 100 Ω | decoupling |
   | 6 | white-blue | SDA | hive I2C bus, 3.3 kΩ pull-up | |
   | 7 | white-brown | GND | | |
-  | 8 | brown | DATA | | 100 Ω in series at the microphone, unfitted buffer footprint |
+  | 8 | brown | DATA | | 100 Ω in series, then the unfitted buffer footprint, bridged by 0 Ω, at the microphone |
 
   The clock's source resistance, the pin's own plus the resistor, should total about 100 Ω to match
   the pair. Much more and the first step at the microphone lands near its 0.65 × VDD input
@@ -39,8 +39,9 @@ signal integrity evidence is in [Choosing a microphone](../research/microphone.m
   SCL low then stops the hive's readings and nothing else.
 - **3V3:** leaves the main board through 100 Ω in a 1206 package, so a short in the cable or at its
   joints draws at most 33 mA (0.11 W) and can't pull down the sensor supply. The hive draws about
-  1.5 mA and sees about 3.15 V, within both sensors' range, and the resistor and the hive board's
-  decoupling filter the microphone's supply.
+  1.5 mA and sees about 3.15 V, within both sensors' range. The resistor and the microphone's 10 µF
+  filter its supply above about 160 Hz; the datasheet's 1 µF would start at about 1.3 kHz. The
+  SHT40's heater can't be used: even its lowest setting drops 0.6-1 V across the resistor.
 - **ESD:** two SRV05-4 arrays at each end clamp every line, 3V3 included. Their VP pin is left open, so the steering
   diodes can't back-power the sensor supply while it is off (ADR 0008).
 - **Main board end:** an 8-way pluggable screw terminal beside the gland (ADR 0004 says why not
@@ -59,13 +60,22 @@ signal integrity evidence is in [Choosing a microphone](../research/microphone.m
     board 1 mm.
   - Cat6: a typical 6.2 mm jacket fits the gap, but with a 1.1 mm tie down each side it is 8.4 mm. It
     would need a thinner tie, and gains nothing over 1 m.
-- **Clock rate:** 1.536 MHz. 3.072 MHz leaves about 20 ns of margin and needs a 48-52% duty cycle,
-  so it is an option, never the only path.
+- **Data timing:** the microphone's LR pin is tied to ground, the ESP32-S3's left slot, so data is
+  driven while the clock is low. It arrives about 135 ns after the clock falls, by estimate.
+  Espressif doesn't document when the ESP32-S3 reads it: 28 ns of margin at 1.536 MHz if in the
+  middle of the low half, 190 ns if at its end. If that fails, firmware can read half a clock later,
+  when the cable's capacitance should still hold the bit, so DATA has no pull-up or pull-down.
+- **Buffer:** the unfitted footprint on DATA takes an SN74LVC1G17 in SC-70-5, with its own unfitted
+  100 nF. The 0 Ω across it comes off when the buffer goes on. SOT-23-5, at up to 1.45 mm, is too
+  tall.
+- **Clock rate:** 1.536 MHz. 3.072 MHz may not work at all: the middle of its low half is 81 ns after
+  the clock falls, and the microphone alone can take 100 ns. It also needs a 48-52% duty cycle.
 
 ## Consequences
 
 - PDM over the cable isn't bench-tested. The unfitted capacitor and buffer footprints are there in
-  case the first board needs them.
+  case the first board needs them. When the ESP32-S3 reads the data is measured with the PDM firmware,
+  not before the boards are ordered, because either result changes only a firmware setting.
 - The cable is threaded through its gland first, then stripped and screwed into its plug.
 - Eight wires can go in the wrong order, so the silkscreen carries the colours.
 - The hive board comes with its cable attached, so the cable's length is set when the board is made

@@ -24,8 +24,11 @@ the ICS-43434 chosen then was listed as obsolete.
   slowing its response.
 - **Protection:** the board lies on the top bars under a printed cap
   ([ADR 0007](0007-hive-sensors-on-the-centre-top-bars.md)). The microphone
-  hears through a hole in the PCB, sealed underneath by an adhesive ePTFE
-  acoustic vent (1-2 dB loss over 100 Hz-10 kHz). The SHT40 is on the
+  hears through a 0.8 mm unplated hole in the PCB, sealed underneath by an
+  adhesive ePTFE acoustic vent (1-2 dB loss over 100 Hz-10 kHz): a Gore GAW334,
+  5.0 mm across with a 2.4 mm opening, placed by hand after assembly. The 6.0 mm
+  size would fill the 6 mm strip and leave no room for error. A 6 mm circle
+  around the hole stays flat solder mask, so another make can fit. The SHT40 is on the
   underside, reading the air in the gap between the top bars. Mesh across the
   underside keeps bees off both. The board, the hive cable's joints included,
   is conformally coated with an acrylic coating that can be soldered through,
