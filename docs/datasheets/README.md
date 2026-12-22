@@ -22,7 +22,11 @@ and checked offline. Download a newer revision when one appears, and replace the
 | [im73d122.pdf](im73d122.pdf) | Infineon IM73D122 | PDM microphone, ADRs 0005, 0012 | [mirror](https://static.chipdip.ru/lib/911/DOC028911535.pdf) | v1.0 |
 | [ds18b20.pdf](ds18b20.pdf) | DS18B20 | temperature probes, ADR 0010 | [SparkFun mirror](https://cdn.sparkfun.com/datasheets/Sensors/Temp/DS18B20.pdf) | an old preliminary copy; analog.com refused |
 | [mf52a103f3950.pdf](mf52a103f3950.pdf) | MF52A103F3950 (C13879) | battery thermistor beads, ADR 0003 | LCSC | |
-| [db2erc-3.5.pdf](db2erc-3.5.pdf) | DORABO DB2ERC-3.5 (C395831) | 3.5 mm pluggable terminal headers, ADR 0004 | LCSC | |
+| [db2erc-3.5.pdf](db2erc-3.5.pdf) | DORABO DB2ERC-3.5 (4-way C395831, 8-way C395842) | 3.5 mm pluggable terminal headers, ADR 0004 | LCSC | TO-1, November 2022 |
+| [db2erc-5.08.pdf](db2erc-5.08.pdf) | DORABO DB2ERC-5.08 (2-way C395737) | battery terminal header, ADR 0004 | LCSC | M1, June 2025 |
+| [db2erc-7.62.pdf](db2erc-7.62.pdf) | DORABO DB2ERC-7.62 (2-way C395891) | solar terminal header, ADR 0004 | LCSC | TO-1, November 2022 |
+| [db2ek-3.5.pdf](db2ek-3.5.pdf) | DORABO DB2EK-3.5 (4-way C395832, 8-way C395844) | plugs for the 3.5 mm headers, ADR 0004 | LCSC | TO-1, November 2022 |
+| [db2ek-5.08.pdf](db2ek-5.08.pdf) | DORABO DB2EK-5.08 (2-way C395732) | battery plug, ADR 0004 | LCSC | TO-1, November 2022 |
+| [db2ek-7.62.pdf](db2ek-7.62.pdf) | DORABO DB2EK-7.62 (2-way C395887) | solar plug, ADR 0004 | LCSC | TO-1, November 2022 |
 
-Not here: the 7.62 mm and 5.08 mm terminals and the USB-C socket, whose parts the
-schematic picks.
+Not here: the USB-C socket, whose part the schematic picks.
