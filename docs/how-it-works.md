@@ -3,6 +3,10 @@
 The reasoning behind the hardware is in the [design decisions](adr/). This page
 describes what the device does.
 
+> This page describes the firmware as it is now, written for the earlier
+> FeatherS3D boards, which were never built. The boards are being redesigned, and where it
+> disagrees with the [design decisions](adr/), they are right.
+
 ## Measurement cycle
 
 The device sleeps for five minutes, wakes, measures and sleeps again:

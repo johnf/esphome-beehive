@@ -6,7 +6,7 @@ Checked on 2026-12-20. Stock and prices change weekly, so recheck them before an
 
 **Recommended: Infineon IM73D122.** The IM73D122 is an active, IP57, 3.3 V PDM part with the lowest noise of any part found, though the ESP32-S3's 16-bit PDM output gives some of that back ([noise floor](#the-noise-floor-the-board-will-reach)). It needs PDM capture in `bee_audio`, a new footprint, and [cheap precautions on the hive cable](#the-hive-cable), with a 1.536 MHz clock. There is no fallback: if PDM fails on the cable, the choice needs fresh research, because the market will have moved by then.
 
-[The ICS-43434](#the-ics-43434) is obsolete, but stock remains, so the current board can still be ordered with it while the change is built.
+[The ICS-43434](#the-ics-43434) is obsolete, but stock remains, but the new boards don't use it.
 
 ## Requirements
 
@@ -110,11 +110,11 @@ There won't be a bench test, so [desk research on #28](https://github.com/johnf/
 
 The main signal-integrity risk is clock ringing, not length. An ESP32 pin driving through 33 Ω into a 100 Ω pair overshoots by about 25% at the microphone, which could double-clock it. Vendors are cautious past 15-20 cm ([InvenSense AN-1003](https://invensense.tdk.com/?p=6984), [ST](https://community.st.com/t5/mems-sensors/guidelines-on-maximum-length-allowable-on-pdm-microphone-lines/m-p/185673)), but their concern is load and termination, which these precautions cover:
 
-- about 68 Ω of source termination on the clock at the main board, and the pin at its lowest drive strength
+- about 68 Ω of source termination on the clock at the main board, and the pin at its default drive strength
 - about 100 Ω in series with data at the microphone, as Infineon suggests
 - an unfitted 10-22 pF footprint at the microphone's clock pin, against WiFi pickup and ringing
 - an unfitted buffer footprint on data at the microphone, in case the line needs driving
-- a low-capacitance ESD array, and test points at both ends
+- a low-capacitance ESD array at both ends
 
 ## What wasn't verified
 

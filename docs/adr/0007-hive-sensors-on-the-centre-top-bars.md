@@ -15,24 +15,23 @@ its 13 mm RJ45 jack fit neither. The evidence is in
 
 - **Position:** the SHT40 and microphone sit over the gap between the two
   centre top bars, at the centre of the brood box, under the queen excluder.
-- **Board:** 40 × 30 mm of 1.0 mm FR4, lying flat across the two centre top
-  bars. The size is chosen, not a hard limit: 40 mm rests about 15 mm on each
-  bar, so the cable doesn't tip it, and leaves the gaps on either side open for
-  bees; 30 mm fits the cable tie, pads, microphone and SHT40 in a line along the
-  gap. The top side carries parts at most 1.5 mm tall and no
-  connectors. The underside carries only the SHT40, inside a 6 mm strip down
-  the middle that sits over the gap. The microphone is on top, listening
-  through a sound hole in the board inside that strip.
+- **Board:** 40 × 30 mm of 1.0 mm FR4, lying flat across the two centre top bars. Keep the full
+  size: 40 mm rests about 15 mm on each bar, so the cable doesn't tip it, and leaves the gaps on
+  either side open for bees; 30 mm fits the cable tie, pads, microphone and SHT40 in a line along
+  the gap. The cable leaves from the middle of one 40 mm edge, along the gap. The board has two
+  layers. The top side carries parts at most 1.6 mm tall and no connectors. The tallest are the ESD
+  arrays, up to 1.45 mm before solder (ADR 0012). The underside carries only the SHT40, inside a 6
+  mm strip down the middle that sits over the gap. The microphone is on top, listening through a
+  sound hole in the board inside that strip.
 - **Finish:** ENIG, gold over nickel. Its flat pads suit the microphone, which has to
   seal around its sound hole where the board can't be coated. Rejected:
   - Lead-free HASL: about US$16 less an order (JLCPCB, 22 December 2026), but its
     pads are uneven.
   - Leaded HASL: the board sits in the brood box.
-- **Cover:** a printed cap with a 1 mm top over the board, and mesh across the
-  strip underneath. Board, parts and cap are 3.5 mm above the top bars. The
-  queen excluder may rest on the cap, because the board is small enough for bees
-  to go round. The limit is that the cap never lifts the excluder off the rim: at
-  most 5 mm, the smallest top bee space expected.
+- **Cover:** a printed cap with a 1 mm top over the board, and mesh across the strip underneath.
+  Board, parts and cap are 3.6 mm above the top bars. The queen excluder may rest on the cap,
+  because the board is small enough for bees to go round. The limit is that the cap never lifts the
+  excluder off the rim: at most 5 mm, the smallest top bee space expected.
 - **Cable:** Cat5e soldered to pads near one edge of the board and held by a
   cable tie through the board (ADR 0012), with no connector at the hive end.
   Everything under the board, the tie included, fits an 8 mm gap.

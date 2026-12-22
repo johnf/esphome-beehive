@@ -81,26 +81,21 @@ The options, with their cost in board changes:
     the cell fills, beside the cell in a sealed box.
   - CN3791 MPPT: perhaps 10-20% more current for three times the board area
     and an inductor, MOSFET, diode and sense resistor.
-- **Charger thermistor:** two 10 kΩ B3950 NTC beads (MF52A103F3950,
-  C13879), taped to the cell, each on its own pair of wires, plug into a 4-way
-  pluggable screw terminal (C395831). With separate grounds a loose wire opens
-  only its own bead. The solar and battery plugs have pitches of their own,
-  so neither fits this header (ADR 0004). The terminal's order is board
-  ground, the charger's bead, the gauge's bead, then the cell-side ground,
-  which is where the gauge's bead has to return. Joining the two grounds would
-  bypass the cell's protection and the gauge's sense resistor, so they sit at
-  opposite ends, and the board labels each bead's pair and marks the last way
-  "not GND". The beads are bought with the parts you fit
-  yourself. One bead goes straight to the BQ25185's TS/MR pin, with no other
-  parts. The charger biases it with 38 µA and stops charging, and its safety
-  timers, outside 1.0075 V and 0.115 V: about 5 and 55 °C with a B3950 bead
-  (3-6 °C and 51-58 °C across the datasheet's tolerances), against about 2
-  and 60 °C with the B3435 the datasheet assumes. The steeper bead keeps
-  charging off nearer 0 °C, which LiFePO4 must not be charged below. No bead
-  stocked at JLCPCB is steep enough to bring the hot end down to 45 °C, and a
-  resistor across the bead would remove the cold cut-off, so the cell must be
-  rated to charge up to about 58 °C. The shaded box keeps the cell near 45 °C;
-  the cut-off is the backstop. A shorted probe reads as too hot. Rejected:
+- **Charger thermistor:** two 10 kΩ B3950 NTC beads (MF52A103F3950, C13879), taped to the cell, each
+  on its own pair of wires, plug into a 4-way pluggable screw terminal (C395831). With separate
+  grounds a loose wire opens only its own bead. The solar and battery plugs have pitches of their
+  own, so neither fits this header (ADR 0004). The terminal's order is board ground, the charger's
+  bead, the gauge's bead, then the cell-side ground, which is where the gauge's bead has to return.
+  Joining the two grounds would bypass the cell's protection and the gauge's sense resistor, so they
+  sit at opposite ends, and the board labels each bead's pair and marks the last way "not GND". The
+  builder buys and fits the beads. One bead goes straight to the BQ25185's TS/MR pin, with no other
+  parts. The charger biases it with 38 µA and stops charging, and its safety timers, outside 1.0075
+  V and 0.115 V: about 5 and 55 °C with a B3950 bead (3-6 °C and 51-58 °C across the datasheet's
+  tolerances), against about 2 and 60 °C with the B3435 the datasheet assumes. The steeper bead
+  keeps charging off nearer 0 °C, which LiFePO4 must not be charged below. No bead stocked at JLCPCB
+  is steep enough to bring the hot end down to 45 °C, and a resistor across the bead would remove
+  the cold cut-off, so the cell must be rated to charge up to about 58 °C. The shaded box keeps the
+  cell near 45 °C; the cut-off is the backstop. A shorted probe reads as too hot. Rejected:
   - Firmware cut-off through the charger's enable, with or without a
     thermistor on TS: see Heat.
   - One bead shared by the charger and the gauge: the charger only biases TS
@@ -112,15 +107,15 @@ The options, with their cost in board changes:
   temperature to Home Assistant. The firmware only reads it; it never controls
   charging. Rejected:
   - A board-mounted temperature sensor: it reads the board, not the cell.
-- **Solar monitor:** INA226 (0x40, 0.1 Ω shunt) high-side between the panel
-  and the charger input, behind a P-channel MOSFET (AO3401A, C15127) that
-  guards against reverse polarity. Its gate goes to ground through 100 kΩ
-  with a 10 V zener from gate to source, because the gate takes only ±12 V
-  and sees the whole panel voltage. A bidirectional TVS with a 10 V
-  standoff (Littelfuse SMAJ10CA, C315986) at the terminal clamps static and induced surges
-  on the 1-3 m panel lead to about 17 V, under the charger's 18.5 V
-  overvoltage cut-out and 25 V absolute maximum. Bidirectional, because a
-  unidirectional one would carry a reversed panel's full current all day.
+- **Solar monitor:** INA226 (C49851, at 0x40, with a 0.1 Ω shunt, C601090) high-side between the
+  panel and the charger input, behind a P-channel MOSFET (AO3401A, C15127) that guards against
+  reverse polarity. Its drain goes to the solar terminal and its source to the monitor, so its body
+  diode conducts forwards; the other way round it would carry a reversed panel's current. Its gate
+  goes to ground through 100 kΩ with a 10 V zener (BZT52C10, C2103) from gate to source, because the
+  gate takes only ±12 V and sees the whole panel voltage. A bidirectional TVS with a 10 V standoff
+  (Littelfuse SMAJ10CA, C315986) at the terminal clamps static and induced surges on the 1-3 m panel
+  lead to about 17 V, under the charger's 18.5 V overvoltage cut-out and 25 V absolute maximum.
+  Bidirectional, because a unidirectional one would carry a reversed panel's full current all day.
   Rejected:
   - A TVS without the gate zener: its clamp is still above what the gate
     takes, so the first spike would quietly remove the reverse protection.
@@ -128,18 +123,17 @@ The options, with their cost in board changes:
     stop the BQ24210's load mode driving the dark panel, which the BQ25185
     doesn't have, and its 0.85 V drop burns about 0.3 W in the box from a
     3 W panel.
-- **Load monitor:** a second INA226 (0x41, 0.1 Ω) between the charger's SYS
-  output and the 3.3 V buck-boost (ADR 0008). The awake window is over 99.8%
-  of the device's charge, and this monitor is powered for all of it, so it
-  measures the cost of each wake. Battery-side monitoring was rejected: it is
-  unpowered in deep sleep.
-- **Protection:** a LiFePO4 protection IC and an FS8205A on the main board
-  between the cell and the charger. Cylindrical LiFePO4 cells are often sold
-  bare, so this may be the cell's only protection. The HY2112
-  family fits the FS8205A as the DW01A did. The HY2112-CB (C168764) trips on
-  overcharge at 3.75 V and releases at 3.60 V, 150 mV above the charger's
-  3.6 V, and on over-discharge at 2.10 V, releasing at 2.30 V. It allows
-  charging a 0 V cell. Rejected:
+- **Load monitor:** a second INA226 (0x41, with the same shunt) between the charger's SYS output and
+  the 3.3 V buck-boost (ADR 0008). The awake window is over 99.8% of the device's charge, and this
+  monitor is powered for all of it, so it measures the cost of each wake. Battery-side monitoring
+  was rejected: it is unpowered in deep sleep. Both monitors' supply pins run from the sensor supply
+  (ADR 0008), so they draw nothing in deep sleep.
+- **Protection:** a LiFePO4 protection IC and an FS8205A (C2830320, in SOT-23-6; Fortune's TSSOP-8
+  one was out of stock at JLCPCB in December 2026) on the main board between the cell and the
+  charger. Cylindrical LiFePO4 cells are often sold bare, so this may be the cell's only protection.
+  The HY2112 family fits the FS8205A as the DW01A did. The HY2112-CB (C168764) trips on overcharge
+  at 3.75 V and releases at 3.60 V, 150 mV above the charger's 3.6 V, and on over-discharge at 2.10
+  V, releasing at 2.30 V. It allows charging a 0 V cell. Rejected:
   - DW01A, as in the first board design: its 4.3 V overcharge threshold never
     trips on a 3.6 V cell.
 - **Cell's negative lead:** the battery terminal, then an AO3400A (C20917, a
@@ -243,14 +237,13 @@ The options, with their cost in board changes:
   10 seconds while the panel is up puts the charger into factory mode when
   the panel goes dark, which turns SYS off until the panel comes back next
   morning. Charging stops either way.
-- Status comes from STAT1 and STAT2 (IO5 and IO6, in place of ~CHG and ~PG),
-  open-drain and read with the ESP32's internal pull-ups. Between them they
-  show charging, done or idle, a recoverable fault such as a hot or cold
+- Status comes from STAT1 and STAT2 (IO5 and IO6), open-drain and read with the ESP32's internal
+  pull-ups. Between them they show charging, done or idle, a recoverable fault such as a hot or cold
   cell, and a latched fault such as an expired timer.
 - The datasheet doesn't give the voltage TS/MR clamps to when it floats, so
   the first board must show that an unplugged probe stops charging.
-- The BQ25185 is a 2 x 2 mm WSON-10 with hidden leads: JLCPCB places it, but
-  it cannot be inspected by eye or easily reworked.
+- The BQ25185 is a 2.2 × 2.0 mm WSON-10 with hidden leads: JLCPCB places it, but it cannot be
+  inspected by eye or easily reworked.
 - With no panel, the charger draws about 5 µA from the cell, against
   50-80 µA for the BQ24210.
 - Solar current is only sampled while awake, so panel output during deep sleep

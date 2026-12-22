@@ -9,6 +9,5 @@
       the board outline, mounting holes and connector positions are proven against a real case.
       Export Edge.Cuts as DXF. Check the cable glands, the terminal blocks
       reachable and beside their glands, the battery, the USB-C socket and the module's antenna.
-- [ ] Get a JLCPCB quote and order both boards: 2 layers, tented vias, and a cheaper shipping
-      option than DHL. Compare two orders with one panelled order first (see
-      `docs/adr/0006-one-kicad-project-per-board.md`).
+- [ ] Get a JLCPCB quote and order each board, with the options in `docs/development.md` and a
+      cheaper shipping option than DHL.

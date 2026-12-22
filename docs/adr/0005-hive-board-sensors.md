@@ -10,18 +10,23 @@ the ICS-43434 chosen then was listed as obsolete.
 
 ## Decision
 
-- **Microphone:** Infineon IM73D122, a bottom-port PDM part rated IP57 at
-  the component, running from 3.3 V. It is active and has the lowest noise of
-  any part found (71 dBA at the 1.536 MHz clock the cable allows). The
-  ESP32-S3's 16-bit PDM output would leave about 65 dBA, against today's
-  64 dBA, so `bee_audio` may decode raw PDM in software instead. There is
-  no fallback part: if it can't be used, the choice is researched again,
-  because stock and lifecycles will have moved by then. The TDK T5837 and
-  T5848 were rejected for their 1.8 V supply. The evidence, dated December 2026, is in
-  [Choosing a microphone](../research/microphone.md).
-- **Temperature and humidity:** SHT40-AD1F (address 0x44), whose polyimide
-  membrane keeps wax, propolis and liquid water off the sensing element without
-  slowing its response.
+- **Microphone:** Infineon IM73D122 (C5563886), a bottom-port PDM part rated IP57 at the component,
+  running from 3.3 V. It is active and has the lowest noise of any part found (71 dBA at the 1.536
+  MHz clock the cable allows). The ESP32-S3's 16-bit PDM output would leave about 65 dBA, against
+  today's 64 dBA, so `bee_audio` may decode raw PDM in software instead. There is no fallback part:
+  if it can't be used, the choice is researched again, because stock and lifecycles will have moved
+  by then. The TDK T5837 and T5848 were rejected for their 1.8 V supply. The evidence, dated
+  December 2026, is in [Choosing a microphone](../research/microphone.md).
+- **Temperature and humidity:** SHT40-AD1F (C7461846, address 0x44), whose polyimide membrane keeps
+  wax, propolis and liquid water off the sensing element without slowing its response.
+- **SHT40's capacitor:** 100 nF, on the top side.
+- **Microphone's circuit:** LR to ground, and 10 µF plus 100 nF close to VDD. The datasheet asks for
+  the 100 nF as well as the bulk capacitor. The rest of its data line is in [ADR
+  0012](0012-hive-cable.md).
+- **Microphone's footprint:** KiCad's `Sensor_Audio:Infineon_PG-LLGA-5-2`, with two changes. The
+  ground ring's inner radius is 0.60 mm, not 0.58 mm, because JLCPCB wants 0.2 mm from an unplated
+  hole to copper. The ring's paste is the six segments in the datasheet. No copper, vias or
+  silkscreen lie between the ring and the hole.
 - **Protection:** the board lies on the top bars under a printed cap
   ([ADR 0007](0007-hive-sensors-on-the-centre-top-bars.md)). The microphone
   hears through a 0.8 mm unplated hole in the PCB, sealed underneath by an
