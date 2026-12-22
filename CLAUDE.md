@@ -80,8 +80,8 @@ pnpm format             # fixes formatting when the first two fail
 CI runs only for what a change touches, and not at all for docs alone.
 `.github/workflows/firmware.yml` runs `esphome config` and `esphome compile` on
 `example.yaml`, with ccache, when `components/`, the YAML or `requirements.txt`
-change. `.github/workflows/kicad.yml` checks the boards, but runs only by hand until the new
-boards exist; restore its `push` and `pull_request` triggers on `kicad/**` with the first one.
+change. `.github/workflows/kicad.yml` checks every board that has a layout when `kicad/` changes.
+That is only the hive board so far; add `main` to its matrix along with the main board's layout.
 There are no releases: device configurations track the default
 branch and use `refresh: always` so nothing is cached.
 
@@ -125,13 +125,13 @@ them or consult them while drawing, only to compare once a new schematic is comp
 Edit KiCad files only through the Copperpour MCP tools, never as text. Both
 projects reference `kicad/lib/` via `${KIPRJMOD}/../lib/`. Every part carries
 an `LCSC` field with its JLCPCB part number. CI runs ERC and DRC and exports the
-schematic PDF and BOM for each board. DRC fails on any finding and honours
+schematic PDF and BOM for each board that has a layout. DRC fails on any finding and honours
 the exclusions saved in each `.kicad_pro` (exclude benign findings in the GUI
 DRC dialog):
 
 ```bash
-kicad-cli sch erc --exit-code-violations --severity-all kicad/main/beehive-main.kicad_sch
-kicad-cli pcb drc --exit-code-violations --severity-error --severity-warning --schematic-parity --refill-zones kicad/main/beehive-main.kicad_pcb
+kicad-cli sch erc --exit-code-violations --severity-all kicad/hive/beehive-hive.kicad_sch
+kicad-cli pcb drc --exit-code-violations --severity-error --severity-warning --schematic-parity --refill-zones kicad/hive/beehive-hive.kicad_pcb
 ```
 
 Where things go:

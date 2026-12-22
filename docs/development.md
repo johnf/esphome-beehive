@@ -53,18 +53,18 @@ Both boards are being designed again from scratch, from the decisions in
 [`adr/`](adr/). The previous boards, built around a FeatherS3D, are at the
 `feather-pcb` tag.
 
-Each board will be its own KiCad 10 project, `kicad/main/` and `kicad/hive/`,
+Each board is its own KiCad 10 project, `kicad/main/` and `kicad/hive/`,
 sharing the symbols, footprints and 3D models in `kicad/lib/`. Every part
 carries an `LCSC` field with its JLCPCB part number.
 
-CI runs ERC and DRC and exports each board's schematic PDF and parts list. Until
-the new boards exist it runs only by hand; with the first board, it goes back to
-running whenever `kicad/` changes. DRC fails on any finding and honours the
+When `kicad/` changes, CI runs ERC and DRC and exports the schematic PDF and
+parts list for each board that has a layout. The main board doesn't have one yet,
+so only the hive board is checked. DRC fails on any finding and honours the
 exclusions saved in each `.kicad_pro`:
 
 ```bash
-kicad-cli sch erc --exit-code-violations --severity-all kicad/main/beehive-main.kicad_sch
-kicad-cli pcb drc --exit-code-violations --severity-error --severity-warning --schematic-parity --refill-zones kicad/main/beehive-main.kicad_pcb
+kicad-cli sch erc --exit-code-violations --severity-all kicad/hive/beehive-hive.kicad_sch
+kicad-cli pcb drc --exit-code-violations --severity-error --severity-warning --schematic-parity --refill-zones kicad/hive/beehive-hive.kicad_pcb
 ```
 
 ### Ordering

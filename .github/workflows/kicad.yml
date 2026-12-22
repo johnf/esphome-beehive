@@ -1,6 +1,13 @@
 name: KiCad
 
 on:
+  push:
+    branches: [main]
+    paths: &paths
+      - kicad/**
+      - .github/workflows/kicad.yml
+  pull_request:
+    paths: *paths
   workflow_dispatch:
 
 concurrency:
@@ -15,7 +22,7 @@ jobs:
       options: --user root
     strategy:
       matrix:
-        board: [main, hive]
+        board: [hive]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
