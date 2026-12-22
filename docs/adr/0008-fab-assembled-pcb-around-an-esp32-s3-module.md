@@ -113,7 +113,24 @@ builders.
     bars (ADR 0007), joined by a cable (ADR 0012). The hive board holds only
     the SHT40, the microphone, decoupling, and the cable's ESD and
     termination parts.
-  - Both boards are as small as sensible; the case is redesigned around them.
+  - The hive board is as small as sensible. The main board is about 92 × 65 mm,
+    because the main box is built around it and has to hold the battery too. That
+    puts an M3 hole in each corner and leaves room to probe and rework the first
+    boards. Rejected:
+    - 80 × 60 mm: everything fits, but one hole moves inboard, behind the solar
+      and battery terminals, and USB-C sits 1 mm from the thermistor terminal.
+  - The main board's zones, seen from above with the antenna at the top:
+    - Bottom edge, left to right: solar, hive cable, load cell cable.
+    - Left edge, top to bottom: USB-C, battery thermistors, battery. The fuel
+      gauge and the battery's protection sit behind them.
+    - The solar parts and the charger are above the solar and hive cable
+      terminals, with the buck-boost above the charger.
+    - The module is on the top edge, right of centre, its antenna fully over the
+      edge. The serial holes and buttons are to its right.
+    - The NAU7802 is above the load cell cable's terminal, its analogue side
+      facing it, at least 30 mm from the buck-boost's inductor.
+    - The box SHT40 is near the right edge, at least 30 mm from the module and
+      50 mm from the charger, measured between centres.
   - The main board has four layers: parts and tracks on top, an unbroken ground
     plane with no tracks on the first inner layer, 3.3 V and the other supplies
     on the second, and crossing tracks with a ground fill on the bottom. Under
@@ -139,8 +156,28 @@ builders.
     TX and RX. Native USB drops out in deep sleep and whenever the chip loses
     power, so it misses the first lines after each. A serial adapter on UART0
     stays connected, and can also flash a board whose USB is wired wrongly.
+  - The module's ground pad takes 0.3 mm holes. KiCad's stock footprint has
+    0.2 mm ones.
   - Firmware is not kept compatible with the stripboard units. Pins, addresses
     and rails can change where the layout benefits.
+
+- **Pins on the main board:**
+
+  | Signal | GPIO |
+  |---|---|
+  | Charger /CE, STAT1, STAT2 | 4, 5, 6 |
+  | Hive cable CLK, SCL, SDA, DATA | 9, 10, 11, 12 |
+  | Board bus SDA, SCL | 13, 14 |
+  | USB D−, D+ (fixed) | 19, 20 |
+  | Sensor supply gate | 21 |
+  | Ambient probe | 38 |
+  | Load cell probe | 40 |
+  | BOOT button (fixed) | 0 |
+  | UART0 TX, RX (fixed) | 43, 44 |
+
+  The sensor supply's gate stays on GPIO21: GPIO1-18 pulse low at power-up,
+  which would switch the sensors on for a moment. The I2C, microphone and
+  1-Wire signals can swap pins if that makes the tracks simpler.
 
 Rejected:
 

@@ -45,10 +45,35 @@ case.
   | Battery | 2 | 5.08 mm | would put the cell across a GPIO in a signal header |
   | Hive cable (ADR 0012) | 8 | 3.5 mm | signal |
   | Load cell cable (ADR 0009) | 8 | 3.5 mm | signal |
-  | Battery thermistors (ADR 0003) | 4 | 3.5 mm | signal; C395831, the DORABO DB2ERC-3.5-4P |
+  | Battery thermistors (ADR 0003) | 4 | 3.5 mm | signal |
+
+- **Parts:** DORABO's DB2ERC headers on the board and DB2EK plugs, one family for
+  every pitch, so each plug is made for its header. JLCPCB has no Basic part.
+
+  | Terminal | Header | Plug |
+  |---|---|---|
+  | Solar | DB2ERC-7.62-2P (C395891) | DB2EK-7.62-2P (C395887) |
+  | Battery | DB2ERC-5.08-2P (C395737) | DB2EK-5.08-2P (C395732) |
+  | Hive cable, load cell cable | DB2ERC-3.5-8P (C395842) | DB2EK-3.5-8P (C395844) |
+  | Battery thermistors | DB2ERC-3.5-4P (C395831) | DB2EK-3.5-4P (C395832) |
+
+- **Position 1** is at the left of the hive cable's and load cell cable's
+  terminals, seen from above with the antenna at the top. The headers are
+  symmetrical, so only the silkscreen says so.
+- **The battery thermistors' terminal is labelled BATT TEMP,** because a builder
+  doesn't know what a bead is.
+
+Rejected:
+
+- Fixed screw terminals for the hive and load cell cables, which are rarely
+  removed: they save about US$2 a board and one contact per wire, but taking the
+  board out means undoing 16 screws inside the box, and re-screwing Cat5e's solid
+  wires can break them.
 
 ## Consequences
 
+- The 3.5 mm plugs hang about 3.4 mm below the board's top face, by estimate, so
+  their headers sit at the board's edge and the main box leaves room below it.
 - The two 8-way terminals take about 28 mm of board edge each.
 - Screw terminals are not keyed, so the silkscreen names each terminal and carries its colour order.
   The solar input has a reverse-polarity MOSFET (ADR 0003), and so does the
