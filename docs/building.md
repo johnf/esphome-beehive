@@ -106,12 +106,12 @@ cancels much of the reading.
 The load cell cable is soldered to the output pads along one edge of the
 junction board:
 
-| Junction board pad | Signal | Cat5e/Cat6 wire (T568B colours) | Main board |
+| Junction board pad | Signal | Cat5e/Cat6 wire | Main board terminal |
 |---|---|---|---|
-| RED (E+) | Excitation + | Blue | CELL 1, red position |
-| WHT (A−) | Signal − | White-orange | CELL 2, red position |
-| BLK (E−) | Excitation − | White-blue | CELL 3, red position |
-| GRN (A+) | Signal + | Orange | CELL 4, red position |
+| RED (E+) | Excitation + | Blue | 1 |
+| WHT (A−) | Signal − | White-orange | 4 |
+| BLK (E−) | Excitation − | White-blue | 2 |
+| GRN (A+) | Signal + | Orange | 3 |
 
 Leave the fifth pad, YLW (marked SLD underneath), empty.
 
@@ -128,16 +128,20 @@ Inside the junction box, join each probe's leads to the cable with soldered,
 heatshrunk splices. Probe lead colours vary: check the seller's listing, which
 usually gives red for VDD, black for GND and yellow for data.
 
-| Probe lead | Signal | Cat5e/Cat6 wire (T568B colours) |
-|---|---|---|
-| Load cell probe data | 1-Wire data, load cell | Green |
-| Load cell probe GND, ambient probe GND | Ground | White-green |
-| Ambient probe data | 1-Wire data, ambient | Brown |
-| Load cell probe VDD, ambient probe VDD | 3.3 V | White-brown |
+| Probe lead | Signal | Cat5e/Cat6 wire | Main board terminal |
+|---|---|---|---|
+| Load cell probe data | 1-Wire data, load cell | Green | 8 |
+| Load cell probe GND, ambient probe GND | Ground | White-green | 7 |
+| Ambient probe data | 1-Wire data, ambient | Brown | 6 |
+| Load cell probe VDD, ambient probe VDD | 3.3 V | White-brown | 5 |
 
 Each probe has its own data line, so there are no probe addresses to set up.
-At the main box, these four wires go to a probe terminal that comes with the
-main board's redesign; until then, leave them insulated and coiled in the box.
+
+At the main box, thread the load cell cable through its gland, then screw all
+eight wires into the plug of the main board's load cell cable terminal. Keep each
+pair twisted right up to the screws. The hive cable's plug is identical, so check
+the label before plugging either in; swapping them does no damage, but nothing
+reads.
 
 ## Case
 
