@@ -20,8 +20,8 @@ JLCPCB order, which could save a second assembly setup fee. That needs
 breakaway tabs or V-cuts, gives the same number of each board, and mixes both
 boards' parts in one BOM.
 
-**Revisit this closer to production.** Once the boards are quoted, compare two
-orders against one panelled order, or ask JLCPCB to panelise the two designs.
+It was rejected because the hive board is 1.0 mm thick and the main board 1.6 mm (ADR 0008), and one
+panel has one thickness.
 
 ## Consequences
 

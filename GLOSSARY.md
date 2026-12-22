@@ -6,7 +6,7 @@ and reports to Home Assistant.
 ## Boards and cables
 
 **Main board**:
-The board in the **main box** under the hive, with the ESP32-S3, the charger, the **battery**, the **scale**'s ADC and
+The board in the **main box** under the hive, with the ESP32-S3, the charger, the **scale**'s ADC and
 the power monitors.
 
 **Hive board**:
@@ -31,7 +31,7 @@ signals, not Ethernet.
 _Avoid_: patch lead, network cable
 
 **Load cell cable**:
-The Cat5e cable from the **junction board** to the **main board**, which also carries the **temperature probes**.
+The Cat5e or Cat6 cable from the **junction board** to the **main board**, which also carries the **temperature probes**.
 
 **Sensor supply**:
 The switched 3.3 V that powers every sensor while the device is awake, and is off in deep sleep.

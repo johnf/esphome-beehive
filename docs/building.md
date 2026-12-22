@@ -1,11 +1,11 @@
 # Building
 
-The monitor is two PCBs that JLCPCB makes and assembles, a scale under the
-hive, temperature probes and a printed case. The boards are being redesigned.
-Until they are, the design is in the [ADRs](adr/). This guide covers the scale, the probes and the case, which are current. The
-stripboard build on the
-[`stripboard`](https://github.com/johnf/esphome-beehive/tree/stripboard)
-branch is the one that has been deployed.
+The monitor is two PCBs that JLCPCB makes and assembles, a scale under the hive, temperature probes
+and a printed case. The boards are being redesigned. Until they are, the design is in the
+[ADRs](adr/). This guide covers the scale and the probes, which are current, and the main box, which
+still fits the stripboards. The stripboard build on the
+[`stripboard`](https://github.com/johnf/esphome-beehive/tree/stripboard) branch is the one that has
+been deployed.
 
 ## Parts
 

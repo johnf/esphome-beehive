@@ -28,7 +28,7 @@ builders.
   guidelines require. The ESP32-S3-WROOM-1U-N8R2 (C3013944) has the same
   footprint and a U.FL connector, and is fitted instead if WiFi from under the
   hive proves weak.
-- **What the board provides in place of the Feather:**
+- **Around the module:**
   - **3.3 V supply:** a TI TPS63802 buck-boost (C2845237), fed from the
     charger's SYS output (ADR 0003) through the load INA226. A buck-boost holds
     3.3 V from the charger's 4.5 V down to an empty LiFePO4 cell (ADR 0003).
@@ -48,35 +48,31 @@ builders.
     powers nothing and charges nothing, and the board always runs from the
     charger's SYS output. A cell too flat to run the board is charged indoors
     on a bench charger.
-  - **Sensor supply:** an AO3401A P-channel MOSFET (C15127, a Basic part)
-    switches 3.3 V to the sensors, with a 10 kΩ pull-up (C25804) from gate to
-    3.3 V. A GPIO pulls the gate low to turn the sensors on. In deep sleep the
-    GPIO floats and the pull-up holds the supply off, so no GPIO hold is
-    needed. A 1 kΩ series gate resistor (C21190) and 100 nF from gate to
-    source (C14663) slow the turn-on to a few hundred microseconds, so
-    charging the sensors' decoupling and the hive cable doesn't pull the 3.3 V
-    rail into a brown-out reset. Layout checks the values against the
-    sensor-side capacitance. The gate GPIO must not be one of GPIO33-37
-    (below).
-  - **I2C buses:** two, one per ESP32-S3 controller, both pulled up to the
-    switched sensor supply. The board bus carries the fuel gauge, the NAU7802
-    and both INA226s, with a 10 kΩ pair. The hive bus goes only up the hive
-    cable to the SHT40, with a 3.3 kΩ pair strong enough for the hive cable
-    (ADR 0012).
-    A wet, chewed or propolised cable that holds SDA or SCL low then stops the
-    hive's readings and nothing else, which no firmware bus recovery could
-    fix on a shared bus. The fuel gauge is the only part powered in deep sleep,
-    and its open-drain pins can't feed the bus, so neither bus needs
-    isolation.
+  - **Sensor supply:** an AO3401A P-channel MOSFET (C15127, a Basic part) switches 3.3 V to the
+    sensors, with a 10 kΩ pull-up (C25804) from gate to 3.3 V. A GPIO pulls the gate low to turn the
+    sensors on. In deep sleep the GPIO floats and the pull-up holds the supply off, so no GPIO hold
+    is needed. A 1 kΩ series gate resistor (C21190) and 100 nF from gate to source (C14663) slow the
+    turn-on to a few hundred microseconds, so charging the sensors' decoupling and the hive cable
+    doesn't pull the 3.3 V rail into a brown-out reset. Layout checks the values against the
+    sensor-side capacitance. Everything that senses runs from it: both INA226s, the NAU7802, the box
+    SHT40, both I2C buses' pull-ups, the probes and the hive board. Only the module and its own
+    parts run from the 3.3 V that stays on, and only the fuel gauge and the protection IC from the
+    battery.
+  - **I2C buses:** two, one per ESP32-S3 controller, both pulled up to the switched sensor supply.
+    The board bus carries the fuel gauge, the NAU7802, both INA226s and the box SHT40, with a 10 kΩ
+    pair. The hive bus goes only up the hive cable to the SHT40, with a 3.3 kΩ pair strong enough
+    for the hive cable (ADR 0012). A wet, chewed or propolised cable that holds SDA or SCL low then
+    stops the hive's readings and nothing else, which no firmware bus recovery could fix on a shared
+    bus. The fuel gauge is the only part powered in deep sleep, and its open-drain pins can't feed
+    the bus, so neither bus needs isolation.
   - **Buttons:** BOOT on GPIO0 and RESET on EN (TS-1187A, C318884), with a
     10 kΩ pull-up (C25804) and 1 µF (C15849) on EN as Espressif recommends, so a
     board whose firmware won't start can still be flashed over USB.
-  - **Box humidity:** an SHT40-AD1F (0x44) on the board bus. The boxes are
-    PLA (ADR 0003), whose O-ring seals relax in summer heat, so humidity
-    rising inside the sealed box is the first sign water can get in, in time
-    to reprint the box before the board corrodes. It is the same part as the
-    hive board's, so the hive SHT40 being on its own bus avoids the address
-    clash. About US$1.50 and a US$3 Extended part fee per order. Rejected:
+  - **Box humidity:** an SHT40-AD1F (C7461846, 0x44) on the board bus. The boxes are PLA (ADR 0003),
+    whose O-ring seals relax in summer heat, so humidity rising inside the sealed box is the first
+    sign water can get in, in time to reprint the box before the board corrodes. It is the same part
+    as the hive board's, so the hive SHT40 being on its own bus avoids the address clash. About
+    US$1.50 and a US$3 Extended part fee per order. Rejected:
     - An expansion header for later sensors: anything outside the box needs
       a new gland and cable, which is a redesign anyway, and box humidity was
       the only sensor worth adding inside it.
@@ -113,10 +109,9 @@ builders.
     bars (ADR 0007), joined by a cable (ADR 0012). The hive board holds only
     the SHT40, the microphone, decoupling, and the cable's ESD and
     termination parts.
-  - The hive board is as small as sensible. The main board is about 92 × 65 mm,
-    because the main box is built around it and has to hold the battery too. That
-    puts an M3 hole in each corner and leaves room to probe and rework the first
-    boards. Rejected:
+  - The hive board is 40 × 30 mm (ADR 0007). The main board is about 92 × 65 mm, because the main
+    box is built around it and has to hold the battery too. That puts an M3 hole in each corner and
+    leaves room to probe and rework the first boards. Rejected:
     - 80 × 60 mm: everything fits, but one hole moves inboard, behind the solar
       and battery terminals, and USB-C sits 1 mm from the thermistor terminal.
   - The main board's zones, seen from above with the antenna at the top:
@@ -137,15 +132,27 @@ builders.
     the NAU7802 the second inner layer is ground too. Parts go on the top only,
     which keeps JLCPCB's cheaper Economic assembly, and vias are 0.3 mm or
     larger, because 0.2 mm adds US$37 or more an order.
-  - The hive board has two layers.
-  - The first revision is the JLCPCB minimum order, with test pads on every
-    power rail and signal that no terminal screw reaches. That is eight on the
-    main board: the charger's input, SYS, 3.3 V, the sensor supply, the board
-    bus's SDA and SCL, the NAU7802's DRDY (ADR 0011), and the cell-side ground.
-    They are 1.5 mm, labelled, and on top, so they can be reached in the box.
-    The last is marked "not GND", because an earthed scope clip there bypasses
-    the battery protection. Two holes take soldered ground loops for a clip,
-    one by the buck-boost and one by the NAU7802. Rejected:
+  - The main board is 1.6 mm thick, green, with an ENIG finish: gold over nickel.
+    ENIG leaves the pads flat under the charger and fuel gauge, whose 0.4 mm pitch
+    is the finest Economic assembly takes, and keeps bare test pads from
+    corroding in a damp box. Rejected:
+    - Lead-free HASL: US$13.20 for five bare boards against US$25.30 (JLCPCB, 23
+      December 2026, 92 × 65 mm), but its pads are uneven, and a bad joint under a
+      chip is hard to see.
+    - 1.2 mm: the same price, but it flexes more as plugs go in. 2.0 mm costs
+      US$88 with ENIG.
+  - The main board's four M3 holes are 3.2 mm, unplated, and 3.7 mm in from both
+    edges. No part or copper comes within 3.5 mm of their centres on any layer,
+    which leaves room for a 7 mm washer. The posts are plastic, so there is
+    nothing to ground.
+  - The hive board's layers and finish are in ADR 0007.
+  - The first revision is the JLCPCB minimum order, with test pads on every power rail and signal
+    that no terminal screw reaches. That is eight on the main board: the charger's input (after the
+    reverse-polarity MOSFET), SYS, 3.3 V, the sensor supply, the board bus's SDA and SCL, the
+    NAU7802's DRDY (ADR 0011), and the cell-side ground. They are 1.5 mm, labelled, and on top, so
+    they can be reached in the box. The last is marked "not GND", because an earthed scope clip
+    there bypasses the battery protection. Two holes take soldered ground loops for a clip, one by
+    the buck-boost and one by the NAU7802. Rejected:
     - Pads on the lines that reach a screw too, such as the hive bus and the
       microphone's: about twice the pads, and extra copper on the load cell
       signals.
@@ -181,9 +188,9 @@ builders.
 
 Rejected:
 
-- **Keeping the FeatherS3D:** it ties the cell to lithium-ion, or to LiFePO4
-  with a battery switch for USB and a rail below 3.3 V at low charge. It costs
-  about US$15 more a board (below), and adds 8-11 mm of stack height.
+- **Keeping the FeatherS3D:** it ties the cell to lithium-ion, or to LiFePO4 with a battery switch
+  for USB and a rail below 3.3 V at low charge. It costs about US$12 more a board (below), and adds
+  8-11 mm of stack height.
 - **ESP32-S3-WROOM-1-N16R8**, as the potential future design suggests: its
   octal PSRAM limits it to 65 °C, too close to a hot box's 45-50 °C plus the
   module's own heat. 2 MB of PSRAM is enough.
@@ -255,8 +262,7 @@ which are #16's.
   turns on by default. It must leave the I2C and microphone pins undriven while the
   sensor supply is off, or the module powers the sensors through their clamp
   diodes.
-- The free GPIOs change: GPIO19 and GPIO20 are USB, and GPIO0, GPIO3, GPIO45
-  and GPIO46 are strapping pins. GPIO33-37, which octal PSRAM takes on other
-  variants, are free on the N8R2, but they are powered from the flash supply,
-  which turns off in deep sleep. Nothing pulled up or driven during deep sleep
-  goes on them.
+- The free GPIOs change: GPIO19 and GPIO20 are USB, and GPIO0, GPIO3, GPIO45 and GPIO46 are
+  strapping pins. GPIO35-37, which octal PSRAM takes on other variants, are free on the N8R2, but
+  they are powered from the flash supply, which turns off in deep sleep. Nothing pulled up or driven
+  during deep sleep goes on them.

@@ -103,7 +103,7 @@ beehive-monitor.yaml  # Main ESPHome package configuration
 example.yaml          # Device config used for local builds and CI
 script/clang-tidy.py  # clang-tidy with the ESP32-S3 build's flags
 dashboard.yaml        # Home Assistant dashboard (paste into raw config editor)
-case/                 # OpenSCAD enclosures and exported STLs
+case/                 # OpenSCAD boxes and hive parts, and exported STLs
   scale.scad          # Load cell cups and pads, junction box, the scale under the paver
   explore/            # Models for research, created when a research doc needs one
 docs/                 # building, setup, using, how-it-works, development
@@ -153,7 +153,7 @@ Where things go:
 The stripboard build is documented only on the `stripboard` branch; main
 mentions it once, in the README.
 
-### Enclosure
+### Boxes and hive parts
 
 `case/beehive-case.scad` is printed on a Bambu Lab A1 mini (180 mm cube). After
 changing it, re-export every STL and image with the commands in
@@ -179,4 +179,4 @@ openscad -D 'part="none"' -o /tmp/check.stl /tmp/check.scad  # "top level object
 - NAU7802 component (built into ESPHome)
 - SHT4x component (built into ESPHome)
 - INA226 component (built into ESPHome)
-- MAX17043 component (built into ESPHome, drives the onboard MAX17048)
+- MAX17043 component (built into ESPHome, drives the Feather's MAX17048 until the new main board's MAX17260 has a component)

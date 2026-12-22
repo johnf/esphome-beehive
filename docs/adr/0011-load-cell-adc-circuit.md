@@ -12,6 +12,8 @@ with about 15 mV of ripple at 40 kHz or more, read off its datasheet's figures.
 
 ## Decision
 
+- **Chip:** the NAU7802SGI in SOP-16 (C2614351), with 100 nF from VBG to ground and the second input
+  pair unused.
 - **Analogue supply:** AVDD, REFP and E+ come from the sensor supply through 10 Ω (C22859), with
   10 µF and 100 nF to ground at the chip. The NAU7802's internal regulator stays off, and DVDD
   connects to the sensor supply ahead of the resistor. The chip and a bridge of about 1 kΩ draw
@@ -36,8 +38,8 @@ with about 15 mV of ripple at 40 kHz or more, read off its datasheet's figures.
 - **Input filter:** 100 Ω in series with each of S+ and S−, between the clamp and the NAU7802, then
   100 nF across the pair and 1 nF from each input to ground.
 - **DRDY:** a test pad only. ESPHome polls the NAU7802 over I2C.
-- **Ground:** the NAU7802's analogue ground joins the plane directly under the chip, which ADR 0008
-  keeps unbroken.
+- **Ground:** E− and REFN join the NAU7802's analogue ground (AVSS) at the chip. That ground joins
+  the plane directly under it, which ADR 0008 keeps unbroken.
 
 ## Consequences
 

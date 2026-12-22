@@ -67,6 +67,19 @@ kicad-cli sch erc --exit-code-violations --severity-all kicad/main/beehive-main.
 kicad-cli pcb drc --exit-code-violations --severity-error --severity-warning --schematic-parity --refill-zones kicad/main/beehive-main.kicad_pcb
 ```
 
+### Ordering
+
+JLCPCB makes and assembles each board as its own order. Get a fresh quote first.
+
+| | Main board | Hive board |
+|---|---|---|
+| Layers | 4 | 2 |
+| Thickness | 1.6 mm | 1.0 mm |
+| Finish | ENIG | ENIG |
+| Colour | green | any |
+| Smallest via hole | 0.3 mm | 0.3 mm |
+| Assembly | Economic, top side | Standard, both sides, in a panel of at least 70 × 70 mm |
+
 ## Case
 
 Every dimension in `case/beehive-case.scad` is a named variable at the top of

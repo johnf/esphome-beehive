@@ -2,10 +2,9 @@
 
 ## Context
 
-Every cable is made up in the field, often by the beekeeper, and the stripboard
-build's JST-XH sockets meant crimping dozens of tiny contacts. Cables enter the
-main box through glands, so connectors mate on the board inside the sealed
-case.
+Every cable is made up in the field, often by the beekeeper, and the stripboard build's JST-XH
+sockets meant crimping dozens of tiny contacts. Cables enter the main box through glands, so
+connectors mate on the board inside the sealed main box.
 
 ## Decision
 
@@ -15,8 +14,8 @@ case.
   [ADR 0009](0009-four-load-cells-joined-at-the-platform.md). Rejected:
   - RJ45 jacks: a plug won't pass through a gland, so it is crimped after threading and cut off to
     take the cable out, and the builder needs a crimper. An Ethernet or PoE lead would also fit.
-  - Separate 4-way terminals for the bridge and the probes: two plugs for one cable, and with the
-    battery thermistors' three identical ones.
+  - Separate 4-way terminals for the bridge and the probes: two plugs for one cable, and both would
+    fit the battery thermistors' terminal too.
   - Four 3-way terminals that join the load cells on the main board: the load cells' own leads don't
     reach a main box that can be got at (ADR 0009), and five plugs would serve one cable.
 - **Solar panel:** a 2-way pluggable screw terminal, so a bare-lead panel needs
@@ -57,9 +56,9 @@ case.
   | Hive cable, load cell cable | DB2ERC-3.5-8P (C395842) | DB2EK-3.5-8P (C395844) |
   | Battery thermistors | DB2ERC-3.5-4P (C395831) | DB2EK-3.5-4P (C395832) |
 
-- **Position 1** is at the left of the hive cable's and load cell cable's
-  terminals, seen from above with the antenna at the top. The headers are
-  symmetrical, so only the silkscreen says so.
+- **Position 1** is at the left of the hive cable's and load cell cable's terminals, seen from above
+  with the antenna at the top. The headers are symmetrical, so only the silkscreen says so. A
+  footprint's own pad 1 may be at the other end, so check it against the position.
 - **The battery thermistors' terminal is labelled BATT TEMP,** because a builder
   doesn't know what a bead is.
 
@@ -74,7 +73,7 @@ Rejected:
 
 - The 3.5 mm plugs hang about 3.4 mm below the board's top face, by estimate, so
   their headers sit at the board's edge and the main box leaves room below it.
-- The two 8-way terminals take about 28 mm of board edge each.
+- The two 8-way terminals take 29 mm of board edge each.
 - Screw terminals are not keyed, so the silkscreen names each terminal and carries its colour order.
   The solar input has a reverse-polarity MOSFET (ADR 0003), and so does the
   battery, so leads swapped in a terminal do no harm.
