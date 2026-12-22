@@ -95,10 +95,13 @@ builders.
     the SHT40, the microphone, decoupling, and the cable's ESD and
     termination parts.
   - Both boards are as small as sensible; the case is redesigned around them.
-  - Two layers, with the bottom kept as an almost unbroken ground plane under
-    the NAU7802. Four layers were wanted for a forgiving first layout if they
-    cost under about US$20 more, but five 72 x 56 mm boards quoted at US$74
-    against US$4.
+  - The main board has four layers: parts and tracks on top, an unbroken ground
+    plane with no tracks on the first inner layer, 3.3 V and the other supplies
+    on the second, and crossing tracks with a ground fill on the bottom. Under
+    the NAU7802 the second inner layer is ground too. Parts go on the top only,
+    which keeps JLCPCB's cheaper Economic assembly, and vias are 0.3 mm or
+    larger, because 0.2 mm adds US$37 or more an order.
+  - The hive board has two layers.
   - The first revision is the JLCPCB minimum order, with test pads on every
     power rail and on the I2C and microphone lines.
   - Firmware is not kept compatible with the stripboard units. Pins, addresses
@@ -125,6 +128,11 @@ Rejected:
   bench charger does as well.
 - **A switch between running from the cell and from USB:** it only helps
   flashing a board with no cell, which updates over WiFi make rare.
+- **Two layers for the main board:** every track that crosses another would cut
+  the ground plane between the buck-boost and the NAU7802's 13 µV per kg
+  signal, and a noisy scale means a second order. It saves only US$6-10 on five
+  72 × 56 mm boards (JLCPCB, 22 December 2026, normal build time), and nothing
+  on assembly.
 - **An LDO in place of the buck-boost:** from a 3.2 V LiFePO4 cell it would be
   in dropout during WiFi bursts.
 
@@ -154,13 +162,12 @@ which are #16's.
   voltage, rough in the middle of LiFePO4's range. It becomes accurate the
   first time the cell fills or nears empty, which a sunny day does, and its
   capacity estimate improves over the first few cycles.
-- The TDFN routes on two layers and can be reworked with hot air. The
-  1.4 × 1.5 mm wafer-level package (MAX17260SEWL+T) was rejected: its centre
-  ball can't escape on two layers without via-in-pad, and it can't be
-  inspected or reworked. Check the TDFN's LCSC stock before the order; it is
-  in production at Analog Devices, so it can be pre-ordered with the first
-  boards, as the SHT40 is. The MAX17262 is the fallback, at the cost of the thermistor
-  input.
+- The TDFN can be reworked with hot air. The 1.4 × 1.5 mm wafer-level package
+  (MAX17260SEWL+T) was rejected: its centre ball can't escape without
+  via-in-pad, and it can't be inspected or reworked. Check the TDFN's LCSC
+  stock before the order; it is in production at Analog Devices, so it can be
+  pre-ordered with the first boards, as the SHT40 is. The MAX17262 is the
+  fallback, at the cost of the thermistor input.
 - ESPHome has no MAX17260 component, so the firmware needs one of its own,
   beside `bee_audio`.
 - Flashing over USB needs a cell fitted.
