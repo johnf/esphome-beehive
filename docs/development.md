@@ -62,10 +62,12 @@ parts list for both boards. DRC fails on any finding and honours the exclusions
 saved in each `.kicad_pro`:
 
 ```bash
-for b in main hive; do
-  kicad-cli sch erc --exit-code-violations --severity-all kicad/$b/beehive-$b.kicad_sch
-  kicad-cli pcb drc --exit-code-violations --severity-error --severity-warning --schematic-parity --refill-zones kicad/$b/beehive-$b.kicad_pcb
-done
+(
+  for b in main hive; do
+    kicad-cli sch erc --exit-code-violations --severity-all kicad/$b/beehive-$b.kicad_sch || exit
+    kicad-cli pcb drc --exit-code-violations --severity-error --severity-warning --schematic-parity --refill-zones kicad/$b/beehive-$b.kicad_pcb || exit
+  done
+)
 ```
 
 ### Ordering
@@ -84,6 +86,19 @@ it, so the pads have only been checked against the package's leads.
 | Colour | green | any |
 | Smallest via hole | 0.3 mm | 0.3 mm |
 | Assembly | Economic, top side | Standard, both sides, in a panel of at least 70 × 70 mm |
+
+Export each board's parts list and positions without the unfitted parts. The hive
+board's spare buffer (U3) mustn't be fitted while R2 is, because R2 joins its
+input to its output.
+
+```bash
+b=hive  # or main
+kicad-cli sch export bom --exclude-dnp --fields 'Value,Reference,Footprint,LCSC' \
+  --labels 'Comment,Designator,Footprint,LCSC' --group-by LCSC --ref-range-delimiter '' \
+  -o beehive-$b-bom.csv kicad/$b/beehive-$b.kicad_sch
+kicad-cli pcb export pos --exclude-dnp --format csv --units mm \
+  -o beehive-$b-pos.csv kicad/$b/beehive-$b.kicad_pcb
+```
 
 ## Case
 

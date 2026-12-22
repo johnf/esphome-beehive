@@ -129,10 +129,12 @@ the exclusions saved in each `.kicad_pro` (exclude benign findings in the GUI
 DRC dialog):
 
 ```bash
-for b in main hive; do
-  kicad-cli sch erc --exit-code-violations --severity-all kicad/$b/beehive-$b.kicad_sch
-  kicad-cli pcb drc --exit-code-violations --severity-error --severity-warning --schematic-parity --refill-zones kicad/$b/beehive-$b.kicad_pcb
-done
+(
+  for b in main hive; do
+    kicad-cli sch erc --exit-code-violations --severity-all kicad/$b/beehive-$b.kicad_sch || exit
+    kicad-cli pcb drc --exit-code-violations --severity-error --severity-warning --schematic-parity --refill-zones kicad/$b/beehive-$b.kicad_pcb || exit
+  done
+)
 ```
 
 Where things go:
