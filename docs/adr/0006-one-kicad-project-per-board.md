@@ -28,4 +28,4 @@ orders against one panelled order, or ask JLCPCB to panelise the two designs.
 - Each board is a separate JLCPCB order, with its own Gerbers, BOM and
   position file.
 - A change to the hive cable means editing both schematics, and nothing checks
-  that their RJ45 pinouts still match.
+  that their pinouts still match.

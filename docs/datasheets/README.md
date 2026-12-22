@@ -24,5 +24,5 @@ and checked offline. Download a newer revision when one appears, and replace the
 | [mf52a103f3950.pdf](mf52a103f3950.pdf) | MF52A103F3950 (C13879) | battery thermistor beads, ADR 0003 | LCSC | |
 | [db2erc-3.5.pdf](db2erc-3.5.pdf) | DORABO DB2ERC-3.5 (C395831) | 3.5 mm pluggable terminal headers, ADR 0004 | LCSC | |
 
-Not here: the 7.62 mm and 5.08 mm terminals, the RJ45 jack and the USB-C socket, whose parts the
+Not here: the 7.62 mm and 5.08 mm terminals and the USB-C socket, whose parts the
 schematic picks.

@@ -159,8 +159,9 @@ board is out; weight carries on.
 
 ### No audio data or no temperature
 
-- Check the hive cable is plugged into the main board's jack and that no wire
-  has broken at the hive board's pads
+- Check the hive cable is plugged into the main board's hive cable
+  terminal, not the load cell cable's, and that no wire has broken at the hive
+  board's pads
 - Check the boot log for I2C devices found at 0x44 (SHT40) and for I2S errors
 
 ### Weight barely changes under load
@@ -169,7 +170,7 @@ board is out; weight carries on.
   platform means the bridge is cancelling itself. Check every cell has its
   centre lead on its C pad and the same colour on the same pad at the junction
   board,
-  and that the load cell cable goes to the red positions of CELL 1-4 as the
+  and that the load cell cable is wired to its terminal as the
   [wiring table](building.md#wiring) shows; expect a thousand or more counts
   per kilogram when wired correctly
 - Each cell must be free to flex: it sits frame down in its cup, with the pad on

@@ -2,8 +2,8 @@
 
 ## Context
 
-The scale is four 50 kg half-bridge load cells, and the main board joins them
-into one bridge at its four CELL terminals (ADR 0004). Each cell has three thin,
+The scale is four 50 kg half-bridge load cells, which have to be joined into one
+bridge for the main board's ADC. Each cell has three thin,
 unsheathed leads about 380 mm long. They are too short to reach a main box that
 can be got at, too thin to splice neatly, and twelve of them won't fit the main
 box's one load cell gland. In practice the cells ended up under lengths of 2x4
@@ -24,8 +24,9 @@ matter, and a swarm must show within a reading or two.
   checked at each inspection: once it closes, part of the load bypasses the
   cells and the weight reads low with no other sign.
 - **Joining them:** a SparkFun Load Sensor Combinator beside the cells, in a
-  printed box on the blocks. It joins the cells into one full bridge the same
-  way the main board's ring does.
+  printed box on the blocks. It joins the outer wires like to like into one full
+  Wheatstone bridge. Like must join like: within a cell the two outer halves change in opposite
+  directions under load, so joining unlike wires cancels in every arm.
 - **Sealing the junction box:** it seals the way the main box does, with an
   O-ring under a screwed-down lid, cable glands and an ePTFE vent, so it can be
   opened again. Each side's two cells share a PG7 gland, their six leads
@@ -33,9 +34,23 @@ matter, and a swarm must show within a reading or two.
   cheaper and smaller, but permanent. A gland per cell needs a bigger box, and
   all four cells through one gland needs leads longer than many cells have.
 - **To the main box:** one Cat5e or Cat6 cable through the existing load cell
-  gland, with excitation on one twisted pair and signal on another. Its four
-  wires go to pin 1 of CELL 1 to CELL 4: E+, S−, E− and S+ on the board's nets.
-  The board's ring joins are left unused, so the board doesn't change.
+  gland, with excitation on one twisted pair, signal on another, and the temperature
+  probes (ADR 0010) on the other two. It lands on one 8-way terminal (ADR 0004), each pair on
+  neighbouring screws:
+
+  | Position | Colour | Conductor |
+  |---|---|---|
+  | 1 | blue | E+ |
+  | 2 | white-blue | E− |
+  | 3 | orange | S+ |
+  | 4 | white-orange | S− |
+  | 5 | white-brown | 3V3, switched sensor supply |
+  | 6 | brown | ambient probe data |
+  | 7 | white-green | GND |
+  | 8 | green | load cell probe data |
+
+  The order is chosen against the hive cable's (ADR 0012), so that swapping the two plugs does no
+  damage. Keep them in step.
 - **Height:** the main box stands on the blocks under the paver, at least 5 mm
   clear of it; on solid blocks without sleepers the cups are raised to keep that
   gap. With sleepers the scale adds 92 mm.
@@ -73,6 +88,4 @@ matter, and a swarm must show within a reading or two.
 - The sealed junction box is bigger than a potted one would be, and the cells'
   leads must be a little longer to reach its side glands, as
   [Building](../building.md#scale) gives.
-- The main board's four terminals still take four cells wired direct, so a
-  builder who can reach the main box with the cells' own leads can skip the
-  junction board.
+- The main board can't join the cells itself, so every build needs a junction board.
