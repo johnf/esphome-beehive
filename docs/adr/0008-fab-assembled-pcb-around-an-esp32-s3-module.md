@@ -86,6 +86,20 @@ builders.
     input takes one of the cell's thermistor beads (ADR 0003), in place of a
     GPIO. It draws 5.1 µA, about 0.12 mAh a day, and sits at I2C
     address 0x36, as the Feather's MAX17048 did.
+    - It needs 100 nF on BATT (C14663) and 470 nF on REG (C1623), both to its
+      own ground, which is the cell-side one. CSPH goes to BATT. GND, CSPL and
+      the pad join at the chip, and one trace from there and one from CSN run to
+      either side of the sense resistor, carrying nothing else.
+    - SDA and SCL each have 150 Ω (C22808) in series at the gauge, as on Analog
+      Devices' evaluation kit. While the protection IC has the cell cut off,
+      the gauge's ground and the ESP32-S3's can differ by about 0.7 V (an
+      estimate), past the -0.3 V limit of those pins. The resistors hold the
+      current to a few milliamps, though not the voltage inside the limit.
+    - ALRT goes to the gauge's ground. Rejected:
+      - ALRT to a GPIO, to wake the device between wakes: it takes a pin and a
+        pull-up, and the same alerts can be read over I2C every five minutes.
+        Nothing has to react sooner, because the charger and the protection IC
+        act without the firmware.
 - **Boards:**
   - JLCPCB fabricates and assembles everything, through-hole parts included.
     It was the cheapest for runs of 1-10 boards built from LCSC stock in

@@ -85,9 +85,12 @@ The options, with their cost in board changes:
   C13879), taped to the cell, each on its own pair of wires, plug into a 4-way
   pluggable screw terminal (C395831). With separate grounds a loose wire opens
   only its own bead. The solar and battery plugs have pitches of their own,
-  so neither fits this header (ADR 0004). The load cell probes' plug
-  (ADR 0010) does, and swapping the two is harmless: nothing on either plug
-  drives a voltage, and at worst charging stops. The beads are bought with the parts you fit
+  so neither fits this header (ADR 0004). The terminal's order is board
+  ground, the charger's bead, the gauge's bead, then the cell-side ground,
+  which is where the gauge's bead has to return. Joining the two grounds would
+  bypass the cell's protection and the gauge's sense resistor, so they sit at
+  opposite ends, and the board labels each bead's pair and marks the last way
+  "not GND". The beads are bought with the parts you fit
   yourself. One bead goes straight to the BQ25185's TS/MR pin, with no other
   parts. The charger biases it with 38 µA and stops charging, and its safety
   timers, outside 1.0075 V and 0.115 V: about 5 and 55 °C with a B3950 bead
@@ -143,8 +146,12 @@ The options, with their cost in board changes:
   Basic part) for reverse polarity, then the cell-side ground, then the fuel
   gauge's 10 mΩ sense resistor, then the FS8205A, then board ground. The
   protection IC and the fuel gauge take their ground from the cell side, after
-  the AO3400A, so the gauge stays powered and keeps its count when the
-  protection IC cuts the cell off. Its drain goes to the battery terminal's
+  the AO3400A, so the gauge stays connected to the cell when the protection IC
+  cuts it off. It keeps its count through an overcharge or overcurrent cut-off,
+  but can lose it in an over-discharge one: it is specified down to 2.3 V, and
+  the cut-off is at 2.10 V. The firmware must then set it up again, and its
+  state of charge is a guess until the cell next fills (ADR 0008). The
+  AO3400A's drain goes to the battery terminal's
   negative and its source to the cell-side ground, so its body diode conducts
   in the discharge direction; drawn the other way round, the body diode would
   carry a reversed cell and the protection would silently be gone. Its gate
