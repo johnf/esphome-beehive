@@ -19,7 +19,7 @@ and checked offline. Download a newer revision when one appears, and replace the
 | [smaj10ca.pdf](smaj10ca.pdf) | SMAJ10CA | solar TVS, ADR 0003 | [ST](https://www.st.com/resource/en/datasheet/smaj10ca.pdf) | ST's version; the board's part, C315986, is Littelfuse's |
 | [srv05-4.pdf](srv05-4.pdf) | SRV05-4 (C558418) | ESD arrays on the hive cable and USB, ADRs 0008, 0012 | [onsemi](https://www.onsemi.com/download/data-sheet/pdf/srv05-4-d.pdf) | onsemi's version, Rev 4; C558418 is TECH PUBLIC's, which LCSC lists at 3 A, not 12 A |
 | [tpd4e1u06.pdf](tpd4e1u06.pdf) | TI TPD4E1U06 (C124691) | ESD arrays on the load cell cable, ADR 0011 | [TI](https://www.ti.com/lit/ds/symlink/tpd4e1u06.pdf) | SLVSBQ9E, October 2026 |
-| [nau7802.pdf](nau7802.pdf) | Nuvoton NAU7802 | load cell ADC, ADR 0011 | [SparkFun mirror](https://cdn.sparkfun.com/assets/e/c/8/7/6/NAU7802_Data_Sheet_V1.7.pdf) | Rev 1.7 |
+| [nau7802.pdf](nau7802.pdf) | Nuvoton NAU7802 | load cell ADC, ADR 0011 | [Nuvoton](https://www.nuvoton.com/export/resource-files/en-us--DS_NAU7802_DataSheet_EN_Rev2.6.pdf) | Rev 2.6, December 2023 |
 | [sht4x.pdf](sht4x.pdf) | Sensirion SHT40-AD1F | hive and box humidity, ADRs 0005, 0008 | [Sensirion](https://sensirion.com/resource/datasheet/sht4x) | v7.3, June 2026 |
 | [im73d122.pdf](im73d122.pdf) | Infineon IM73D122 | PDM microphone, ADRs 0005, 0012 | [mirror](https://static.chipdip.ru/lib/911/DOC028911535.pdf) | v1.0 |
 | [sn74lvc1g17.pdf](sn74lvc1g17.pdf) | TI SN74LVC1G17 (C10425) | unfitted buffer on the microphone's data line, ADR 0012 | [TI](https://www.ti.com/lit/ds/symlink/sn74lvc1g17.pdf) | SCES351Y, October 2025 |

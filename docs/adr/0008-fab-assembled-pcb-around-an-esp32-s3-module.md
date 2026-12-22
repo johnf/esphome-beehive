@@ -164,7 +164,7 @@ Rejected:
 - **A switch between running from the cell and from USB:** it only helps
   flashing a board with no cell, which updates over WiFi make rare.
 - **Two layers for the main board:** every track that crosses another would cut
-  the ground plane between the buck-boost and the NAU7802's 13 µV per kg
+  the ground plane between the buck-boost and the NAU7802's 16 µV per kg
   signal, and a noisy scale means a second order. It saves only US$6-10 on five
   72 × 56 mm boards (JLCPCB, 22 December 2026, normal build time), and nothing
   on assembly.
