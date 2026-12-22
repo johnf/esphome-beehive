@@ -23,8 +23,14 @@ blocks, which hold far more heat and follow the day hours later.
   load cell probe's data and ground, brown for the ambient probe's data and
   3.3 V, on the same 8-way terminal as the bridge (positions in ADR 0009).
 - **Two 1-Wire buses, one probe each,** each on its own GPIO with a 4.7 kΩ
-  pull-up to the switched sensor supply and an ESD clamp. The probes are off in
-  deep sleep like the other sensors.
+  pull-up to the switched sensor supply, an ESD clamp at the terminal (ADR 0011)
+  and 100 Ω between the clamp and the GPIO. The probes are off in deep sleep like
+  the other sensors.
+- **The probes' 3.3 V leaves the board through about 50 Ω:** two 100 Ω 1206
+  resistors (C17901) in parallel, the part the hive cable uses (ADR 0012). A short
+  in the cable or a probe then draws at most 66 mA and can't pull down the sensor
+  supply. Both probes converting draw up to 3 mA, which leaves them about 3.1 V,
+  above their 3.0 V minimum.
 - **The firmware corrects the weight:** Hive Weight is Raw Weight minus a
   slope, in grams per °C, times the load cell temperature less 20 °C. The slope
   is a substitution, 0 until fitted, beside the weight calibration. Raw Weight
@@ -39,6 +45,10 @@ Rejected:
   closed box that warms while charging, around midday, when the cells warm too.
 - **One shared bus:** each builder would copy the probes' 64-bit addresses from
   the boot log into their config, and could swap them.
+- **No resistor in the probes' 3.3 V:** a wet cable or a failed probe would pull
+  down the supply every sensor shares, and probably reset the board each wake.
+- **A single 100 Ω, as on the hive cable:** both probes converting could drop
+  0.3 V, which takes them below 3.0 V.
 - **Correcting in Home Assistant:** retunable without reflashing, but every
   builder would set it up, and the device's own Hive Weight would stay
   uncorrected.

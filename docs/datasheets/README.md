@@ -15,8 +15,9 @@ and checked offline. Download a newer revision when one appears, and replace the
 | [fs8205a.pdf](fs8205a.pdf) | Fortune FS8205A | protection MOSFETs, ADR 0003 | [LCSC](https://atta.szlcsc.com/upload/public/pdf/source/20140228/1457706997167.pdf) | Rev 1.2, August 2009; newer revisions changed RDS(on) |
 | [ao3400a.pdf](ao3400a.pdf) | AOS AO3400A (C20917) | battery reverse polarity, ADR 0003 | [AOS](https://www.aosmd.com/res/datasheets/AO3400A.pdf) | Rev 3.1 |
 | [ao3401a.pdf](ao3401a.pdf) | AOS AO3401A (C15127) | solar reverse polarity, sensor supply switch | [AOS](https://www.aosmd.com/res/datasheets/AO3401A.pdf) | Rev 3.1 |
-| [smaj10ca.pdf](smaj10ca.pdf) | SMAJ10CA | solar TVS, ADR 0003 | [ST](https://www.st.com/resource/en/datasheet/smaj10ca.pdf) | ST's version; LCSC's C315986 is Littelfuse's |
-| [srv05-4.pdf](srv05-4.pdf) | onsemi SRV05-4 (C558418) | ESD arrays | [onsemi](https://www.onsemi.com/download/data-sheet/pdf/srv05-4-d.pdf) | Rev 4 |
+| [smaj10ca.pdf](smaj10ca.pdf) | SMAJ10CA | solar TVS, ADR 0003 | [ST](https://www.st.com/resource/en/datasheet/smaj10ca.pdf) | ST's version; the board's part, C315986, is Littelfuse's |
+| [srv05-4.pdf](srv05-4.pdf) | SRV05-4 (C558418) | ESD arrays on the hive cable and USB, ADRs 0008, 0012 | [onsemi](https://www.onsemi.com/download/data-sheet/pdf/srv05-4-d.pdf) | onsemi's version, Rev 4; C558418 is TECH PUBLIC's, which LCSC lists at 3 A, not 12 A |
+| [tpd4e1u06.pdf](tpd4e1u06.pdf) | TI TPD4E1U06 (C124691) | ESD arrays on the load cell cable, ADR 0011 | [TI](https://www.ti.com/lit/ds/symlink/tpd4e1u06.pdf) | SLVSBQ9E, October 2026 |
 | [nau7802.pdf](nau7802.pdf) | Nuvoton NAU7802 | load cell ADC, ADR 0011 | [SparkFun mirror](https://cdn.sparkfun.com/assets/e/c/8/7/6/NAU7802_Data_Sheet_V1.7.pdf) | Rev 1.7 |
 | [sht4x.pdf](sht4x.pdf) | Sensirion SHT40-AD1F | hive and box humidity, ADRs 0005, 0008 | [Sensirion](https://sensirion.com/resource/datasheet/sht4x) | v7.3, June 2026 |
 | [im73d122.pdf](im73d122.pdf) | Infineon IM73D122 | PDM microphone, ADRs 0005, 0012 | [mirror](https://static.chipdip.ru/lib/911/DOC028911535.pdf) | v1.0 |

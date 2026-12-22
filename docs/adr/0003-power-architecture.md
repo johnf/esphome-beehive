@@ -103,6 +103,7 @@ The options, with their cost in board changes:
   - One bead shared by the charger and the gauge: the charger only biases TS
     while the panel is up, and the gauge reads it at night too, so each would
     upset the other's reading.
+  - ESD clamps on the bead lines: the beads and their leads stay inside the sealed box.
 - **Cell temperature reading:** the other bead goes to the MAX17260's
   thermistor input (ADR 0008), set up for B3950, which reports the cell
   temperature to Home Assistant. The firmware only reads it; it never controls
@@ -112,12 +113,12 @@ The options, with their cost in board changes:
   and the charger input, behind a P-channel MOSFET (AO3401A, C15127) that
   guards against reverse polarity. Its gate goes to ground through 100 kΩ
   with a 10 V zener from gate to source, because the gate takes only ±12 V
-  and sees the whole panel voltage. A bidirectional TVS of about 10 V
-  standoff (SMAJ10CA class) at the terminal clamps static and induced surges
+  and sees the whole panel voltage. A bidirectional TVS with a 10 V
+  standoff (Littelfuse SMAJ10CA, C315986) at the terminal clamps static and induced surges
   on the 1-3 m panel lead to about 17 V, under the charger's 18.5 V
   overvoltage cut-out and 25 V absolute maximum. Bidirectional, because a
   unidirectional one would carry a reversed panel's full current all day.
-  The schematic picks the part. Rejected:
+  Rejected:
   - A TVS without the gate zener: its clamp is still above what the gate
     takes, so the first spike would quietly remove the reverse protection.
   - A series rectifier diode, as the first design described: it was there to
