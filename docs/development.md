@@ -58,13 +58,14 @@ sharing the symbols, footprints and 3D models in `kicad/lib/`. Every part
 carries an `LCSC` field with its JLCPCB part number.
 
 When `kicad/` changes, CI runs ERC and DRC and exports the schematic PDF and
-parts list for each board that has a layout. The main board doesn't have one yet,
-so only the hive board is checked. DRC fails on any finding and honours the
-exclusions saved in each `.kicad_pro`:
+parts list for both boards. DRC fails on any finding and honours the exclusions
+saved in each `.kicad_pro`:
 
 ```bash
-kicad-cli sch erc --exit-code-violations --severity-all kicad/hive/beehive-hive.kicad_sch
-kicad-cli pcb drc --exit-code-violations --severity-error --severity-warning --schematic-parity --refill-zones kicad/hive/beehive-hive.kicad_pcb
+for b in main hive; do
+  kicad-cli sch erc --exit-code-violations --severity-all kicad/$b/beehive-$b.kicad_sch
+  kicad-cli pcb drc --exit-code-violations --severity-error --severity-warning --schematic-parity --refill-zones kicad/$b/beehive-$b.kicad_pcb
+done
 ```
 
 ### Ordering

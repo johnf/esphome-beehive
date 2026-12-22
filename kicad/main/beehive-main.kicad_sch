@@ -9528,10 +9528,6 @@
 		(uuid "5cd6d8a2-af4b-4cb6-9c72-4bc9e1d7b181")
 	)
 	(no_connect
-		(at 322.58 205.74)
-		(uuid "37c043e9-6835-4566-a407-33af6e1f0098")
-	)
-	(no_connect
 		(at 529.59 157.48)
 		(uuid "ce6e3ebc-5c39-4c7a-8068-3c79a6fbfb73")
 	)
@@ -9550,6 +9546,10 @@
 	(no_connect
 		(at 542.29 208.28)
 		(uuid "ccb8cd61-7bc3-48e3-9c65-41b985b7154d")
+	)
+	(no_connect
+		(at 322.58 167.64)
+		(uuid "1dfaa909-89ef-4107-8693-e98012fcf5c1")
 	)
 	(wire
 		(pts
@@ -12093,16 +12093,6 @@
 	)
 	(wire
 		(pts
-			(xy 322.58 167.64) (xy 320.04 167.64)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9c716bc4-cdea-4971-9434-cb2ace17d805")
-	)
-	(wire
-		(pts
 			(xy 322.58 170.18) (xy 320.04 170.18)
 		)
 		(stroke
@@ -12721,6 +12711,16 @@
 		)
 		(uuid "364f94aa-cf0c-4e2f-8e8d-1d4a923f9426")
 	)
+	(wire
+		(pts
+			(xy 322.58 205.74) (xy 320.04 205.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "93ccb4ca-ed0d-4bcd-aad0-9552c4eb213f")
+	)
 	(text "Solar input and charger"
 		(at 20.32 43.18 0)
 		(effects
@@ -12795,6 +12795,106 @@
 			(justify left bottom)
 		)
 		(uuid "7a709920-1a00-40fd-8f1c-8e60d6b81c7d")
+	)
+	(text "Processor"
+		(at 280.67 43.18 0)
+		(effects
+			(font
+				(size 2.54 2.54)
+			)
+			(justify left bottom)
+		)
+		(uuid "9e2104e7-4cfa-42ea-8655-ec17188e5cd6")
+	)
+	(text "USB"
+		(at 400.05 43.18 0)
+		(effects
+			(font
+				(size 2.54 2.54)
+			)
+			(justify left bottom)
+		)
+		(uuid "feb7c6f0-ce53-46c1-a758-9cf0abd59342")
+	)
+	(text "USB carries data only. USB_VBUS goes to its clamp and nowhere else."
+		(at 400.05 48.26 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "42ec8ec1-1ad8-45ce-afd8-478df6e5fbe2")
+	)
+	(text "Sensor supply switch"
+		(at 518.16 43.18 0)
+		(effects
+			(font
+				(size 2.54 2.54)
+			)
+			(justify left bottom)
+		)
+		(uuid "0ee2ec49-69ee-4945-8909-6589a42fc1d8")
+	)
+	(text "Load cell and temperature probes"
+		(at 280.67 142.24 0)
+		(effects
+			(font
+				(size 2.54 2.54)
+			)
+			(justify left bottom)
+		)
+		(uuid "24a7672e-ce7b-49c7-8ae5-37f6cef3b89e")
+	)
+	(text "Place NT1 at U8's AVSS pin, so that LC_E- meets board ground only there."
+		(at 365.76 208.28 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "268225f0-01e6-444d-928b-1febd2574258")
+	)
+	(text "Hive cable"
+		(at 459.74 142.24 0)
+		(effects
+			(font
+				(size 2.54 2.54)
+			)
+			(justify left bottom)
+		)
+		(uuid "a05f5b01-dfdf-4d2e-8ba5-5b8762f150de")
+	)
+	(text "Box sensor and board bus pull-ups"
+		(at 280.67 274.32 0)
+		(effects
+			(font
+				(size 2.54 2.54)
+			)
+			(justify left bottom)
+		)
+		(uuid "a339406f-53bb-4ee3-b1db-73f37de80a31")
+	)
+	(text "Spare serial port, not fitted"
+		(at 426.72 274.32 0)
+		(effects
+			(font
+				(size 2.54 2.54)
+			)
+			(justify left bottom)
+		)
+		(uuid "60f262a3-80b5-4ad1-af60-0f36231499a8")
+	)
+	(text "Test pads and ground loops"
+		(at 280.67 330.2 0)
+		(effects
+			(font
+				(size 2.54 2.54)
+			)
+			(justify left bottom)
+		)
+		(uuid "9069af11-6eac-4da2-86dd-6b483c6d0173")
 	)
 	(label "SOLAR_IN"
 		(at 50.8 60.96 0)
@@ -13396,16 +13496,6 @@
 		)
 		(uuid "586a43d9-382d-4b1f-9000-be6e3b417c69")
 	)
-	(label "LC_S-"
-		(at 320.04 167.64 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "50b4acc2-8d4f-45d1-baa2-d321029b4759")
-	)
 	(label "LC_E+"
 		(at 320.04 170.18 180)
 		(effects
@@ -13756,56 +13846,16 @@
 		)
 		(uuid "fdc60b00-d5dd-497e-9911-37fbba4b4218")
 	)
-  (text "Processor"
-    (at 280.67 43.18 0)
-    (effects (font (size 2.54 2.54)) (justify left bottom))
-    (uuid "9e2104e7-4cfa-42ea-8655-ec17188e5cd6")
-  )
-  (text "USB"
-    (at 400.05 43.18 0)
-    (effects (font (size 2.54 2.54)) (justify left bottom))
-    (uuid "feb7c6f0-ce53-46c1-a758-9cf0abd59342")
-  )
-  (text "USB carries data only. USB_VBUS goes to its clamp and nowhere else."
-    (at 400.05 48.26 0)
-    (effects (font (size 1.27 1.27)) (justify left bottom))
-    (uuid "42ec8ec1-1ad8-45ce-afd8-478df6e5fbe2")
-  )
-  (text "Sensor supply switch"
-    (at 518.16 43.18 0)
-    (effects (font (size 2.54 2.54)) (justify left bottom))
-    (uuid "0ee2ec49-69ee-4945-8909-6589a42fc1d8")
-  )
-  (text "Load cell and temperature probes"
-    (at 280.67 142.24 0)
-    (effects (font (size 2.54 2.54)) (justify left bottom))
-    (uuid "24a7672e-ce7b-49c7-8ae5-37f6cef3b89e")
-  )
-  (text "Place NT1 at U8's AVSS pin, so that LC_E- meets board ground only there."
-    (at 365.76 208.28 0)
-    (effects (font (size 1.27 1.27)) (justify left bottom))
-    (uuid "268225f0-01e6-444d-928b-1febd2574258")
-  )
-  (text "Hive cable"
-    (at 459.74 142.24 0)
-    (effects (font (size 2.54 2.54)) (justify left bottom))
-    (uuid "a05f5b01-dfdf-4d2e-8ba5-5b8762f150de")
-  )
-  (text "Box sensor and board bus pull-ups"
-    (at 280.67 274.32 0)
-    (effects (font (size 2.54 2.54)) (justify left bottom))
-    (uuid "a339406f-53bb-4ee3-b1db-73f37de80a31")
-  )
-  (text "Spare serial port, not fitted"
-    (at 426.72 274.32 0)
-    (effects (font (size 2.54 2.54)) (justify left bottom))
-    (uuid "60f262a3-80b5-4ad1-af60-0f36231499a8")
-  )
-  (text "Test pads and ground loops"
-    (at 280.67 330.2 0)
-    (effects (font (size 2.54 2.54)) (justify left bottom))
-    (uuid "9069af11-6eac-4da2-86dd-6b483c6d0173")
-  )
+	(label "LC_S-"
+		(at 320.04 205.74 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "409961fc-892e-414d-84d4-8b206cb3873d")
+	)
 	(symbol
 		(lib_id "beehive:Screw_Terminal_01x02")
 		(at 25.4 60.96 0)

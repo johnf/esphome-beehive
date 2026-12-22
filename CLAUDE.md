@@ -80,8 +80,7 @@ pnpm format             # fixes formatting when the first two fail
 CI runs only for what a change touches, and not at all for docs alone.
 `.github/workflows/firmware.yml` runs `esphome config` and `esphome compile` on
 `example.yaml`, with ccache, when `components/`, the YAML or `requirements.txt`
-change. `.github/workflows/kicad.yml` checks every board that has a layout when `kicad/` changes.
-That is only the hive board so far; add `main` to its matrix along with the main board's layout.
+change. `.github/workflows/kicad.yml` checks both boards when `kicad/` changes.
 There are no releases: device configurations track the default
 branch and use `refresh: always` so nothing is cached.
 
@@ -130,8 +129,10 @@ the exclusions saved in each `.kicad_pro` (exclude benign findings in the GUI
 DRC dialog):
 
 ```bash
-kicad-cli sch erc --exit-code-violations --severity-all kicad/hive/beehive-hive.kicad_sch
-kicad-cli pcb drc --exit-code-violations --severity-error --severity-warning --schematic-parity --refill-zones kicad/hive/beehive-hive.kicad_pcb
+for b in main hive; do
+  kicad-cli sch erc --exit-code-violations --severity-all kicad/$b/beehive-$b.kicad_sch
+  kicad-cli pcb drc --exit-code-violations --severity-error --severity-warning --schematic-parity --refill-zones kicad/$b/beehive-$b.kicad_pcb
+done
 ```
 
 Where things go:
