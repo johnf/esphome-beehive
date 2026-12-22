@@ -1,0 +1,124 @@
+(footprint "CONN-TH_2P-P5.08_DB2ERC-5.08-2P"
+	(version 20260206)
+	(generator "copperpour")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "CONN-TH_2P-P5.08_DB2ERC-5.08-2P [Source: JLCEDA/EasyEDA Official Library (https://easyeda.com / https://lceda.cn/)]")
+	(property "Reference" "REF**"
+		(at 0 -2.9 0)
+		(layer "F.SilkS")
+		(uuid "55b62c76-ad47-4448-b468-e5216bd0af65")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "CONN-TH_2P-P5.08_DB2ERC-5.08-2P"
+		(at 0 2.9 0)
+		(layer "F.Fab")
+		(uuid "239bdd66-98e0-4a77-860b-f60556fa0d3f")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "7ca002f3-1d52-4d4d-80cd-83d5be0dd31f")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "d104e539-203b-4e99-8305-5d0f0307b9fe")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line (start -6.08 -2) (end 6.08 -2) (stroke (width 0.254) (type solid)) (layer "F.SilkS"))
+	(fp_line (start 6.08 -2) (end 6.08 10) (stroke (width 0.254) (type solid)) (layer "F.SilkS"))
+	(fp_line (start -6.08 -2) (end -6.08 10) (stroke (width 0.254) (type solid)) (layer "F.SilkS"))
+	(fp_line (start -6.08 10) (end 6.08 10) (stroke (width 0.254) (type solid)) (layer "F.SilkS"))
+	(fp_line (start -6.08 8.255) (end 6.08 8.255) (stroke (width 0.254) (type solid)) (layer "F.SilkS"))
+	(fp_line (start -6.08 9.413) (end 6.08 9.413) (stroke (width 0.254) (type solid)) (layer "F.SilkS"))
+	(fp_rect
+		(start -4.44 -1.9)
+		(end 4.44 1.9)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "B.CrtYd")
+		(uuid "63e81903-cca1-48b0-8c7f-89cfd149f2a3")
+	)
+	(fp_rect
+		(start -4.44 -1.9)
+		(end 4.44 1.9)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "5d2e69a9-f734-4fa2-8d1c-e7e82b7c31db")
+	)
+	(fp_poly
+		(pts
+			(xy -6.08 -1) (xy -5.08 -2) (xy 6.08 -2) (xy 6.08 10) (xy -6.08 10)
+		)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "11dfc0ee-2a1c-4849-af86-d4e0ff5622cb")
+	)
+	(fp_poly (pts (xy -3.04 -0.5) (xy -2.04 -0.5) (xy -2.04 0.5) (xy -3.04 0.5)) (stroke (width 0) (type solid)) (fill solid) (layer "User.4"))
+	(fp_poly (pts (xy 2.04 -0.5) (xy 3.04 -0.5) (xy 3.04 0.5) (xy 2.04 0.5)) (stroke (width 0) (type solid)) (fill solid) (layer "User.4"))
+	(fp_circle (center -6.08 10) (end -6.05 10) (stroke (width 0.06) (type solid)) (fill none) (layer "User.5"))
+	(pad "1" thru_hole circle
+		(at -2.54 0)
+		(size 2.8 2.8)
+		(drill 1.9)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "575681dd-aa56-4b01-89e2-dd896a061413")
+	)
+	(pad "2" thru_hole circle
+		(at 2.54 0)
+		(size 2.8 2.8)
+		(drill 1.9)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "2ed98845-d941-41bc-baf6-283f93e95951")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/3dmodels/CONN-TH_2P-P5.08_DB2ERC-5.08-2P-56d0b58d14404edc.step"
+		(offset
+			(xyz -0.0005 -4.017 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

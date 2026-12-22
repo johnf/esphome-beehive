@@ -1,0 +1,146 @@
+(footprint "CONN-TH_4P-P3.50_DB2ERC-3.5-4P"
+	(version 20260206)
+	(generator "copperpour")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "CONN-TH_4P-P3.50_DB2ERC-3.5-4P [Source: JLCEDA/EasyEDA Official Library (https://easyeda.com / https://lceda.cn/)]")
+	(property "Reference" "REF**"
+		(at 0 -2.6 0)
+		(layer "F.SilkS")
+		(uuid "344b77a6-7f48-4efd-991d-b027f09e8698")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "CONN-TH_4P-P3.50_DB2ERC-3.5-4P"
+		(at 0 2.6 0)
+		(layer "F.Fab")
+		(uuid "09a4c139-765d-401f-83ed-67098320bf11")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "3ffc3d27-1034-4686-8bde-52f63b80967b")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "3f6da091-7e0c-4afa-998a-57e2ef215e9b")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line (start 7.5 -1.251) (end 7.5 7.9) (stroke (width 0.254) (type solid)) (layer "F.SilkS"))
+	(fp_line (start 7.5 7.9) (end -7.5 7.9) (stroke (width 0.254) (type solid)) (layer "F.SilkS"))
+	(fp_line (start -7.5 7.9) (end -7.5 -1.3) (stroke (width 0.254) (type solid)) (layer "F.SilkS"))
+	(fp_line (start -7.5 -1.3) (end -5.845 -1.3) (stroke (width 0.254) (type solid)) (layer "F.SilkS"))
+	(fp_line (start 5.845 -1.3) (end 7.5 -1.3) (stroke (width 0.254) (type solid)) (layer "F.SilkS"))
+	(fp_line (start 2.345 -1.3) (end 4.655 -1.3) (stroke (width 0.254) (type solid)) (layer "F.SilkS"))
+	(fp_line (start -1.155 -1.3) (end 1.155 -1.3) (stroke (width 0.254) (type solid)) (layer "F.SilkS"))
+	(fp_line (start -4.655 -1.3) (end -2.345 -1.3) (stroke (width 0.254) (type solid)) (layer "F.SilkS"))
+	(fp_line (start -7.366 4.699) (end 7.435 4.699) (stroke (width 0.254) (type solid)) (layer "F.SilkS"))
+	(fp_line (start -7.4 5.376) (end 7.4 5.376) (stroke (width 0.254) (type solid)) (layer "F.SilkS"))
+	(fp_rect
+		(start -6.85 -1.6)
+		(end 6.85 1.6)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "B.CrtYd")
+		(uuid "4e4a4548-0a2b-4e41-9004-5a8bf633689c")
+	)
+	(fp_rect
+		(start -6.85 -1.6)
+		(end 6.85 1.6)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "bb583bf2-b6dd-420e-b693-f385cc2a2cb3")
+	)
+	(fp_poly
+		(pts
+			(xy -7.5 -0.3) (xy -6.5 -1.3) (xy 7.5 -1.3) (xy 7.5 7.9) (xy -7.5 7.9)
+		)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "11a58d1e-8813-49c0-9f10-4eca70013cd1")
+	)
+	(fp_poly (pts (xy -5.65 -0.4) (xy -4.85 -0.4) (xy -4.85 0.4) (xy -5.65 0.4)) (stroke (width 0) (type solid)) (fill solid) (layer "User.4"))
+	(fp_poly (pts (xy -2.15 -0.4) (xy -1.35 -0.4) (xy -1.35 0.4) (xy -2.15 0.4)) (stroke (width 0) (type solid)) (fill solid) (layer "User.4"))
+	(fp_poly (pts (xy 1.35 -0.4) (xy 2.15 -0.4) (xy 2.15 0.4) (xy 1.35 0.4)) (stroke (width 0) (type solid)) (fill solid) (layer "User.4"))
+	(fp_poly (pts (xy 4.85 -0.4) (xy 5.65 -0.4) (xy 5.65 0.4) (xy 4.85 0.4)) (stroke (width 0) (type solid)) (fill solid) (layer "User.4"))
+	(fp_circle (center -7.5 7.9) (end -7.47 7.9) (stroke (width 0.06) (type solid)) (fill none) (layer "User.5"))
+	(pad "1" thru_hole circle
+		(at -5.25 0)
+		(size 2.2 2.2)
+		(drill 1.4)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "13a05fea-7e49-4aae-bb9b-d2b08c636099")
+	)
+	(pad "2" thru_hole circle
+		(at -1.75 0)
+		(size 2.2 2.2)
+		(drill 1.4)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "f1d5866b-0ef0-45b5-b985-f4270ab7763c")
+	)
+	(pad "3" thru_hole circle
+		(at 1.75 0)
+		(size 2.2 2.2)
+		(drill 1.4)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "1d3ee918-c341-45e9-b2ed-6baf77a8b7dd")
+	)
+	(pad "4" thru_hole circle
+		(at 5.25 0)
+		(size 2.2 2.2)
+		(drill 1.4)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "78045447-4b92-42ae-ad78-3de8ae7dfcbb")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/3dmodels/CONN-TH_4P-P3.50_DB2ERC-3.5-4P-5f1a13798a480d8a.step"
+		(offset
+			(xyz -3.685 -5.1127 1.7333)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

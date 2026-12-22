@@ -1,0 +1,4 @@
+3dmodels/
+*.lck
+fp-info-cache
+__pycache__/
