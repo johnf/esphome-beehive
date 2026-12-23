@@ -59,4 +59,5 @@ The stripboard build, its wiring and its firmware live on the
 
 ## Licence
 
-ISC License. See [LICENSE](LICENSE).
+ISC License. See [LICENSE](LICENSE). The KiCad library in `kicad/lib/` is
+CC-BY-SA 4.0: see [its licence](kicad/lib/LICENSE.md).
