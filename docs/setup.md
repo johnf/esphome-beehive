@@ -214,6 +214,68 @@ easy to fix. Close it once it does, as [Building](building.md#scale) describes.
 
 6. Click **Install** → **Wirelessly** to update the device
 
+## Fit the hive board
+
+The [hive board](building.md#hive-parts) lies on top of the two centre top bars of the brood box,
+under the queen excluder, at the centre of the box. Its cable runs back along the gap between those
+bars and leaves through a notch in the back wall.
+
+![Hive board, cable clip and keeper in place, with the blank beside them](../case/images/hive-in-place.png)
+
+You need ten frames pushed together, a flat queen excluder, and at least 5 mm between the top bars
+and the box's rim. Lay a straight edge across the rim to measure it. The cap stands 3.6 mm above the
+top bars, or a little more if the board and its parts are at the thick end of their tolerances. With
+less than 5 mm, cut shallow rebates for the cap in the two centre top bars.
+
+### Cut the notch
+
+Do this with the brood box empty. The notch is a U, 7 mm wide and 14 mm deep, cut down from the rim
+of the back wall in line with the gap between the two centre frames.
+
+1. With ten frames in the box and pushed together, mark the middle of the centre gap on the back
+   wall's rim. Take the frames out.
+2. On the outside, mark a point 10.5 mm below the rim, under the first mark. Drill a 7 mm hole
+   there, square to the wall. It goes only through the thin part of the wall above the frame rests.
+3. Saw straight down from the rim to each side of the hole, and clean up the sides with a file.
+4. Drop in `notch_blank` with its flange outside. Its top must sit level with the rim or just below
+   it. If it stands proud, deepen the notch, because it would hold the next box up.
+
+### Place the board
+
+1. Push the ten frames together, and brush the bees off the two centre top bars.
+2. Snap `cable_clip` onto the cable, about halfway between the board and the notch, with its strip
+   on the board's cap side.
+3. Lower the board onto the two centre bars, cap up, with its cable towards the back and the mesh
+   frame down in the gap. Centre it from front to back. The cap must sit flat on both bars.
+4. Press the cable down into the gap, with the clip's strip lying across the bars, and lay it in the
+   bottom of the notch.
+5. Drop `notch_keeper` over the cable, flange outside. Check that it's level with the rim or just
+   below it.
+6. Lay the excluder on. It must rest on the rim all round, not on the cap.
+
+### At each inspection
+
+1. Prise up one edge of the excluder and free it from the cap with the hive tool before you lift it
+   away. Bees glue the two together, and the board and cable would come up with it.
+2. Lift out the keeper.
+3. Free the cap from the top bars with the hive tool. Lift the board and cable out together, holding
+   the cable right behind the cap, and hang them over the back wall. The clip stays on the cable.
+4. Look at the mesh. Scrape off wax and propolis. If the mesh is blocked, fit a new `mesh_frame`:
+   squeeze its two arms together, slide it out, and slide the new one in until it clicks. The board
+   stays in the cap. Don't poke through the mesh or touch what's behind it.
+5. With the frame off, look at the humidity sensor and the microphone's vent. If either is sealed
+   over with propolis, it reads wrongly and needs replacing.
+6. After the inspection, push the frames back together, scrape the two centre bars, and
+   [place the board](#place-the-board) again.
+
+### At each varroa treatment
+
+1. Take the board and cable out before the treatment goes in, as for an inspection. Acid and thymol
+   vapours attack the sensors and the joints, and treatments sit where the board and cable lie.
+2. Fit `notch_blank` in the notch.
+3. Keep the board outside the hive, out of the rain and sun, until the treatment comes out. Then
+   take the blank out and [place the board](#place-the-board) again.
+
 ## Tune the audio thresholds
 
 The hive and queen states depend on thresholds that will need tuning for your

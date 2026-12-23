@@ -106,8 +106,11 @@ script/clang-tidy.py  # clang-tidy with the ESP32-S3 build's flags
 script/order_files.py # Makes a board's order files, for CI and releases
 dashboard.yaml        # Home Assistant dashboard (paste into raw config editor)
 script/check-main-box.py  # Main box model against the KiCad layout, and overlaps
+script/check-hive-parts.py  # The same for the hive parts and the hive board
+script/board_model.py # What those two checks share
 case/                 # OpenSCAD boxes and hive parts, and exported STLs
   beehive-case.scad   # Main box, with the main board, plugs and battery in it
+  hive-parts.scad     # Hive board's cap, mesh frame and cable clip, and the notch's keeper and blank
   scale.scad          # Load cell cups and pads, junction box, the scale under the paver
   explore/            # Models for research, created when a research doc needs one
 docs/                 # building, setup, using, how-it-works, development
@@ -164,7 +167,9 @@ mentions it once, in the README.
 
 `case/beehive-case.scad` is printed on a Bambu Lab A1 mini (180 mm cube). After
 changing it or `kicad/main/`, run `python3 script/check-main-box.py`, which compares the model with
-the KiCad layout and fails on any overlap. After changing the model, re-export every STL and image
+the KiCad layout and fails on any overlap. `case/hive-parts.scad` (`cap`, `mesh_frame`,
+`cable_clip`, `notch_keeper`, `notch_blank`) and `kicad/hive/` have `python3
+script/check-hive-parts.py`. After changing a model, re-export every STL and image
 with the commands in `docs/development.md`. Images come only from `part` values in the model, never
 from wrapper files.
 

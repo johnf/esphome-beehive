@@ -113,6 +113,8 @@ changing the board again, raise the revision in all three places.
 
 ## Case
 
+### Main box
+
 Every dimension in `case/beehive-case.scad` is a named variable at the top of
 the file. Open it in OpenSCAD with `part = "layout"` to see the main board, its
 plugs, the battery and the glands in the box, or `part = "assembly"` to see them
@@ -141,7 +143,7 @@ It uses the model's simplified board, without KiCad's parts.
 
 Do this before ordering the boards, while they can still be changed. Don't print
 the box until the real boards have been
-[measured against the model](building.md#measure-the-board-first).
+[measured against the model](building.md#measure-the-boards-first).
 
 Then re-export the STLs and images:
 
@@ -162,6 +164,50 @@ openscad -D 'part="seal_section"' --camera=0.99,51.28,0,0,0,0,40 --projection=or
   beehive-case.scad
 ```
 
+### Hive parts
+
+`case/hive-parts.scad` models the parts that hold the hive board in the hive: `cap`, `mesh_frame`,
+`cable_clip`, `notch_keeper` and `notch_blank`. Open it with `part = "assembly"` to see the board
+between its cap and mesh frame, `"underside"` to see them together from below, `"section"` for a cut
+along the gap, or `"hive"` to see everything in place on the top bars.
+
+After changing it or the hive board, check it. This takes about 20 seconds:
+
+```bash
+python3 script/check-hive-parts.py
+```
+
+It fails if:
+
+- the board's outline, thickness, cable pads, tie slots, sound hole or tall parts differ from the
+  KiCad layout
+- the cap isn't 3.6 mm high with a 1 mm top, or rests on a part at its tallest plus its solder
+- anything overlaps, with the top bars at their closest, 8 mm apart: the parts, board, every part in
+  KiCad's 3D export of it, vent, cable, cable tie, top bars, notched wall and excluder
+- the mesh frame covers the air path to the microphone or the SHT40, can press on either when tipped
+  in its slot, or hits something as it slides out with the board in the cap
+- a gap round or through the mesh would let a bee in
+- the keeper or blank stands above the rim, or leaves a hole in it
+
+It shares `script/board_model.py` with the main box's check. As there, `part = "fit"` shows only what
+overlaps.
+
+Then re-export the STLs and images:
+
+```bash
+cd "$(git rev-parse --show-toplevel)/case"
+for p in cap mesh_frame cable_clip notch_keeper notch_blank; do
+  openscad -D "part=\"$p\"" -o stl/$p.stl hive-parts.scad
+done
+o() { openscad "$@" --imgsize=1600,1100 --colorscheme=Tomorrow hive-parts.scad; }
+o -D 'part="assembly"' --camera=20,14,-2,65,0,60,270 -o images/hive-parts.png
+o -D 'part="underside"' --camera=20,12,-2,140,0,155,190 -o images/hive-underside.png
+o -D 'part="section"' --camera=16,-2,0,0,0,0,110 --projection=ortho -o images/hive-section.png
+o -D 'part="hive"' --camera=20,-105,0,50,0,150,560 -o images/hive-in-place.png
+```
+
+### Scale
+
 `case/scale.scad` models the [scale](building.md#scale): the cell cups and
 pads, the junction box, and the scale under the paver with the main box, which
 it takes from `beehive-case.scad`. It echoes the height it adds and the cup and
@@ -173,7 +219,7 @@ between the sleepers with its glands facing the back of the hive, every cell lea
 its gland and the junction board within the parts list's minimum length, and the
 temperature probe's slot stays clear of the pad's skirt, the cup's base and the
 flange screws.
-After changing either file, re-export its parts and images too:
+After changing `case/scale.scad` or `case/beehive-case.scad`, re-export its parts and images too:
 
 ```bash
 cd "$(git rev-parse --show-toplevel)/case"
@@ -202,12 +248,15 @@ EOF
 openscad -D 'part="none"' -o /tmp/gap.stl /tmp/gap.scad 2>&1 | grep -E 'WARNING|ERROR|empty'
 ```
 
-Then slice every STL with PrusaSlicer to catch parts that don't fit the bed or
+### Slicing
+
+Slice every STL with PrusaSlicer to catch parts that don't fit the bed or
 need supports. `a1mini.ini` approximates the A1 mini with the print settings in
 [Building](building.md#printing) and gives print times and filament use:
 
 ```bash
-for p in box lid foot cell_cup cell_pad junction_box junction_lid; do
+for p in box lid foot cell_cup cell_pad junction_box junction_lid \
+  cap mesh_frame cable_clip notch_keeper notch_blank; do
   prusa-slicer --export-gcode --load a1mini.ini --center 90,90 \
     -o /tmp/$p.gcode stl/$p.stl 2>&1 | grep -A3 -i warning
 done
