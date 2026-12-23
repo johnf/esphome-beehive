@@ -92,12 +92,13 @@ board's spare buffer (U3) mustn't be fitted while R2 is, because R2 joins its
 input to its output.
 
 ```bash
-b=hive  # or main
-kicad-cli sch export bom --exclude-dnp --fields 'Value,Reference,Footprint,LCSC' \
-  --labels 'Comment,Designator,Footprint,LCSC' --group-by LCSC --ref-range-delimiter '' \
-  -o beehive-$b-bom.csv kicad/$b/beehive-$b.kicad_sch
-kicad-cli pcb export pos --exclude-dnp --format csv --units mm \
-  -o beehive-$b-pos.csv kicad/$b/beehive-$b.kicad_pcb
+for b in main hive; do
+  kicad-cli sch export bom --exclude-dnp --fields 'Value,Reference,Footprint,LCSC' \
+    --labels 'Comment,Designator,Footprint,LCSC' --group-by LCSC --ref-range-delimiter '' \
+    -o beehive-$b-bom.csv kicad/$b/beehive-$b.kicad_sch
+  kicad-cli pcb export pos --exclude-dnp --format csv --units mm \
+    -o beehive-$b-pos.csv kicad/$b/beehive-$b.kicad_pcb
+done
 ```
 
 ## Case
