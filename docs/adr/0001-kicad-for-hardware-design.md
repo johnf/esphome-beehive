@@ -17,7 +17,8 @@ design of record.
   libraries referenced through `${KIPRJMOD}`, so the project opens identically
   on any machine and in CI.
 - Every part carries its LCSC part number for JLCPCB assembly.
-- CI runs `kicad-cli` ERC and DRC and exports the schematic PDF and BOM.
+- CI runs `kicad-cli` ERC and DRC and exports each board's Gerbers, parts list, positions and
+  schematic PDF. Tagging a revision publishes them as a GitHub release.
 - Agent edits go through Copperpour (an MCP server for KiCad). Schematic
   tools edit the `.kicad_sch` files directly; PCB tools need KiCad running
   with the board open.

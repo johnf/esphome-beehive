@@ -43,7 +43,7 @@ Lefthook runs the checks on staged files before each commit and fails rather
 than fixing, and commitlint checks each message against Conventional Commits.
 CI doesn't run them.
 
-There are no releases. Device configurations track the default branch and
+Firmware has no releases. Device configurations track the default branch and
 re-fetch it on every run, so a push to `main` reaches devices on their next
 build.
 
@@ -57,9 +57,9 @@ Each board is its own KiCad 10 project, `kicad/main/` and `kicad/hive/`,
 sharing the symbols, footprints and 3D models in `kicad/lib/`. Every part
 carries an `LCSC` field with its JLCPCB part number.
 
-When `kicad/` changes, CI runs ERC and DRC and exports the schematic PDF and
-parts list for both boards. DRC fails on any finding and honours the exclusions
-saved in each `.kicad_pro`:
+When `kicad/` changes, CI runs ERC and DRC and makes both boards'
+[order files](#order-files), which a PR's run keeps as downloads. DRC fails on
+any finding and honours the exclusions saved in each `.kicad_pro`:
 
 ```bash
 (
@@ -74,28 +74,42 @@ saved in each `.kicad_pro`:
 
 JLCPCB makes and assembles each board as its own order. Get a fresh quote first.
 
-| | Main board | Hive board |
-|---|---|---|
-| Layers | 4 | 2 |
-| Thickness | 1.6 mm | 1.0 mm |
-| Finish | ENIG | ENIG |
-| Colour | green | any |
-| Smallest via hole | 0.3 mm | 0.3 mm |
-| Assembly | Economic, top side | Standard, both sides, in a panel of at least 70 × 70 mm |
+### Order files
 
-Export each board's parts list and positions without the unfitted parts. The hive
-board's spare buffer (U3) mustn't be fitted while R2 is, because R2 joins its
-input to its output.
+`script/order_files.py` makes one board's order files: a zip of the Gerbers and
+drill files, the parts list, the positions and the schematic PDF. It needs only
+Python and KiCad 10's `kicad-cli`, and `--notes` also writes the settings to
+order the board with:
 
 ```bash
-for b in main hive; do
-  kicad-cli sch export bom --exclude-dnp --fields 'Value,Reference,Footprint,LCSC' \
-    --labels 'Comment,Designator,Footprint,LCSC' --group-by LCSC --ref-range-delimiter '' \
-    -o beehive-$b-bom.csv kicad/$b/beehive-$b.kicad_sch
-  kicad-cli pcb export pos --exclude-dnp --format csv --units mm \
-    -o beehive-$b-pos.csv kicad/$b/beehive-$b.kicad_pcb
-done
+python3 script/order_files.py main order-files --notes notes.md
+python3 -m unittest discover script  # tests the script
 ```
+
+The parts list and positions leave out the unfitted parts. The hive board's
+spare buffer (U3) mustn't be fitted while R2 is, because R2 joins its input to
+its output.
+
+### Publishing a revision
+
+Each board has its own revisions, published as
+[releases](https://github.com/johnf/esphome-beehive/releases) named after the
+"REV" text printed on it. Once a board on `main` is ready to order, tag it:
+
+```bash
+git fetch
+git tag main-rev1 origin/main  # or hive-rev1
+git push origin main-rev1
+```
+
+CI checks the board and publishes its order files as a pre-release. It refuses
+if ERC or DRC fails, the commit isn't on `main`, the revision is already
+published, or the tag doesn't match the revision in the schematic, in the PCB
+file and in the printed text. Clear the pre-release mark by hand once a board
+made from the files works.
+
+A published revision never changes, even if it was never ordered. Before
+changing the board again, raise the revision in all three places.
 
 ## Case
 

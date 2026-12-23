@@ -47,6 +47,16 @@ The I2C bus for the sensors on the **main board**.
 **Hive bus**:
 The I2C bus that runs up the **hive cable** to the **hive board**.
 
+**Order files**:
+What JLCPCB needs to make and assemble one board: its Gerbers and drill files, parts list and positions, published with
+the schematic PDF.
+_Avoid_: fabrication files, production files
+
+**Revision**:
+A numbered version of one board, printed on it as "REV 1" and tagged `main-rev1` or `hive-rev1`. Once published, it
+never changes.
+_Avoid_: version
+
 ## Power
 
 **Battery**:
