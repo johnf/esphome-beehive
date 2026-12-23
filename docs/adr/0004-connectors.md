@@ -57,7 +57,9 @@ connectors mate on the board inside the sealed main box.
 
 - **Position 1** is at the left of the hive cable's and load cell cable's terminals, seen from above
   with the antenna at the top. The headers are symmetrical, so only the silkscreen says so. A
-  footprint's own pad 1 may be at the other end, so check it against the position.
+  footprint's own pad 1 may be at the other end, so check it against the position. On the battery
+  thermistors' terminal, the first way (board ground) is at the top, nearest the USB socket, and the
+  last way (battery-side ground) is at the bottom, nearest the battery's terminal.
 - **The battery thermistors' terminal is labelled BATT TEMP,** because a builder
   doesn't know what a bead is.
 
@@ -75,4 +77,4 @@ Rejected:
 - The two 8-way terminals take 29 mm of board edge each.
 - Screw terminals are not keyed, so the silkscreen names each terminal and carries its colour order.
   The solar input has a reverse-polarity MOSFET (ADR 0003), and so does the battery (ADR 0015), so
-  leads swapped in a terminal do no harm.
+  leads swapped in a terminal do no harm, provided the solar plug is out while the battery is fitted.

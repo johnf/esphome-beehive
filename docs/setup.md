@@ -4,7 +4,7 @@ This guide takes an assembled monitor (see [Building](building.md)) to a working
 device in Home Assistant with a calibrated scale.
 
 > This page describes the firmware as it is now, written for the earlier
-> FeatherS3D boards, which were never built. The boards are being redesigned, and where it
+> FeatherS3D boards, which were never built. The new boards are drawn but not built, and where it
 > disagrees with the [design decisions](adr/), they are right.
 
 ## Prerequisites

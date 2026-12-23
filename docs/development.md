@@ -49,27 +49,34 @@ build.
 
 ## Hardware
 
-Both boards are being designed again from scratch, from the decisions in
-[`adr/`](adr/). The previous boards, built around a FeatherS3D, are at the
-`feather-pcb` tag.
+Both boards were drawn from the decisions in [`adr/`](adr/) and the parts'
+datasheets, and haven't been ordered yet. The previous boards, built around a
+FeatherS3D, are at the `feather-pcb` tag.
 
-Each board will be its own KiCad 10 project, `kicad/main/` and `kicad/hive/`,
+Each board is its own KiCad 10 project, `kicad/main/` and `kicad/hive/`,
 sharing the symbols, footprints and 3D models in `kicad/lib/`. Every part
 carries an `LCSC` field with its JLCPCB part number.
 
-CI runs ERC and DRC and exports each board's schematic PDF and parts list. Until
-the new boards exist it runs only by hand; with the first board, it goes back to
-running whenever `kicad/` changes. DRC fails on any finding and honours the
-exclusions saved in each `.kicad_pro`:
+When `kicad/` changes, CI runs ERC and DRC and exports the schematic PDF and
+parts list for both boards. DRC fails on any finding and honours the exclusions
+saved in each `.kicad_pro`:
 
 ```bash
-kicad-cli sch erc --exit-code-violations --severity-all kicad/main/beehive-main.kicad_sch
-kicad-cli pcb drc --exit-code-violations --severity-error --severity-warning --schematic-parity --refill-zones kicad/main/beehive-main.kicad_pcb
+(
+  for b in main hive; do
+    kicad-cli sch erc --exit-code-violations --severity-all kicad/$b/beehive-$b.kicad_sch || exit
+    kicad-cli pcb drc --exit-code-violations --severity-error --severity-warning --schematic-parity --refill-zones kicad/$b/beehive-$b.kicad_pcb || exit
+  done
+)
 ```
 
 ### Ordering
 
 JLCPCB makes and assembles each board as its own order. Get a fresh quote first.
+
+Before the first main board order, check the fuel gauge's footprint (U5) against
+Maxim's land pattern 90-0063. Its datasheet cites that drawing without including
+it, so the pads have only been checked against the package's leads.
 
 | | Main board | Hive board |
 |---|---|---|
@@ -79,6 +86,20 @@ JLCPCB makes and assembles each board as its own order. Get a fresh quote first.
 | Colour | green | any |
 | Smallest via hole | 0.3 mm | 0.3 mm |
 | Assembly | Economic, top side | Standard, both sides, in a panel of at least 70 × 70 mm |
+
+Export each board's parts list and positions without the unfitted parts. The hive
+board's spare buffer (U3) mustn't be fitted while R2 is, because R2 joins its
+input to its output.
+
+```bash
+for b in main hive; do
+  kicad-cli sch export bom --exclude-dnp --fields 'Value,Reference,Footprint,LCSC' \
+    --labels 'Comment,Designator,Footprint,LCSC' --group-by LCSC --ref-range-delimiter '' \
+    -o beehive-$b-bom.csv kicad/$b/beehive-$b.kicad_sch
+  kicad-cli pcb export pos --exclude-dnp --format csv --units mm \
+    -o beehive-$b-pos.csv kicad/$b/beehive-$b.kicad_pcb
+done
+```
 
 ## Case
 

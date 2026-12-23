@@ -80,8 +80,7 @@ pnpm format             # fixes formatting when the first two fail
 CI runs only for what a change touches, and not at all for docs alone.
 `.github/workflows/firmware.yml` runs `esphome config` and `esphome compile` on
 `example.yaml`, with ccache, when `components/`, the YAML or `requirements.txt`
-change. `.github/workflows/kicad.yml` checks the boards, but runs only by hand until the new
-boards exist; restore its `push` and `pull_request` triggers on `kicad/**` with the first one.
+change. `.github/workflows/kicad.yml` checks both boards when `kicad/` changes.
 There are no releases: device configurations track the default
 branch and use `refresh: always` so nothing is cached.
 
@@ -110,28 +109,32 @@ docs/                 # building, setup, using, how-it-works, development
   adr/                # Architecture decision records
   research/           # Literature reviews and options compared
   datasheets/         # Datasheets for the parts the ADRs name, with an index
-kicad/                # Not yet created: the boards are being redesigned from scratch
+kicad/                # The two boards
   main/               # Main board project (beehive-main)
   hive/               # Hive board project (beehive-hive)
-  lib/                # Shared symbols, footprints and 3D models
+  lib/                # Shared library `beehive`: beehive.kicad_sym, .pretty and .3dshapes
 ```
 
 ### KiCad
 
-Both boards are being designed again from scratch. Their inputs are the ADRs and the parts'
-datasheets only. The previous Feather-based boards are at the `feather-pcb` tag; don't copy from
-them or consult them while drawing, only to compare once a new schematic is complete.
+The boards' inputs are the ADRs and the parts' datasheets only. The previous Feather-based
+boards are at the `feather-pcb` tag; don't copy from them, only compare with a complete
+schematic.
 
 Edit KiCad files only through the Copperpour MCP tools, never as text. Both
 projects reference `kicad/lib/` via `${KIPRJMOD}/../lib/`. Every part carries
 an `LCSC` field with its JLCPCB part number. CI runs ERC and DRC and exports the
-schematic PDF and BOM for each board. DRC fails on any finding and honours
+schematic PDF and BOM for both boards. DRC fails on any finding and honours
 the exclusions saved in each `.kicad_pro` (exclude benign findings in the GUI
 DRC dialog):
 
 ```bash
-kicad-cli sch erc --exit-code-violations --severity-all kicad/main/beehive-main.kicad_sch
-kicad-cli pcb drc --exit-code-violations --severity-error --severity-warning --schematic-parity --refill-zones kicad/main/beehive-main.kicad_pcb
+(
+  for b in main hive; do
+    kicad-cli sch erc --exit-code-violations --severity-all kicad/$b/beehive-$b.kicad_sch || exit
+    kicad-cli pcb drc --exit-code-violations --severity-error --severity-warning --schematic-parity --refill-zones kicad/$b/beehive-$b.kicad_pcb || exit
+  done
+)
 ```
 
 Where things go:

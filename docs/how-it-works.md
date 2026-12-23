@@ -4,7 +4,7 @@ The reasoning behind the hardware is in the [design decisions](adr/). This page
 describes what the device does.
 
 > This page describes the firmware as it is now, written for the earlier
-> FeatherS3D boards, which were never built. The boards are being redesigned, and where it
+> FeatherS3D boards, which were never built. The new boards are drawn but not built, and where it
 > disagrees with the [design decisions](adr/), they are right.
 
 ## Measurement cycle
@@ -73,4 +73,4 @@ sensor is configured, so omitting them shortens each wake.
 
 ## Hardware
 
-The boards are being redesigned. Until they are, the design is in the [ADRs](adr/).
+The two boards are drawn in [`kicad/`](../kicad/), and the [ADRs](adr/) explain the design.

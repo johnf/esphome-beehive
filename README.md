@@ -24,7 +24,8 @@ battery keep it running through a Sydney winter
 
 The monitor is moving from a hand-built stripboard prototype to two
 fab-assembled PCBs: a main board under the hive and a hive board inside the
-brood box. The boards are being redesigned. Until they are, the design is in the [ADRs](docs/adr/).
+brood box. Both are drawn in [`kicad/`](kicad/) but not yet ordered or tested,
+and the [ADRs](docs/adr/) explain the design.
 
 The stripboard build, its wiring and its firmware live on the
 [`stripboard`](https://github.com/johnf/esphome-beehive/tree/stripboard) branch.
@@ -32,7 +33,7 @@ The stripboard build, its wiring and its firmware live on the
 ## Getting started
 
 1. [Build it](docs/building.md): the scale, the temperature probes and the
-   case. The boards come once they are redesigned.
+   case. The boards come once they are tested.
 2. [Set it up](docs/setup.md): install the firmware with ESPHome, add it to Home
    Assistant and calibrate the scale.
 3. [Use it](docs/using.md): what each sensor means, the dashboard, alerts and
@@ -58,4 +59,5 @@ The stripboard build, its wiring and its firmware live on the
 
 ## Licence
 
-ISC License. See [LICENSE](LICENSE).
+ISC License. See [LICENSE](LICENSE). The KiCad library in `kicad/lib/` is
+CC-BY-SA 4.0: see [its licence](kicad/lib/LICENSE.md).
