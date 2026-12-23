@@ -260,11 +260,11 @@ of the back wall in line with the gap between the two centre frames.
 2. Lift out the keeper.
 3. Free the cap from the top bars with the hive tool. Lift the board and cable out together, holding
    the cable right behind the cap, and hang them over the back wall. The clip stays on the cable.
-4. Look at the mesh. Scrape off wax and propolis. If the mesh is blocked, fit a new `mesh_frame`:
-   squeeze its two arms together, slide it out, and slide the new one in until it clicks. The board
-   stays in the cap. Don't poke through the mesh or touch what's behind it.
-5. With the frame off, look at the humidity sensor and the microphone's vent. If either is sealed
-   over with propolis, it reads wrongly and needs replacing.
+4. Squeeze the mesh frame's two arms together and slide it out. The board stays in the cap. Look at
+   the humidity sensor and the microphone's vent without touching them. If either is sealed over with
+   propolis, it reads wrongly and needs replacing.
+5. Scrape wax and propolis off the frame's mesh, or use a new `mesh_frame` if it's blocked. Slide it
+   in until it clicks.
 6. After the inspection, push the frames back together, scrape the two centre bars, and
    [place the board](#place-the-board) again.
 

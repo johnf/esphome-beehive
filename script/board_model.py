@@ -39,12 +39,17 @@ def numbers(node, name):
 def read_board(pcb_file):
     """Outline, thickness and footprints, measured from the board's bottom left corner."""
     pcb = parse(pcb_file.read_text(encoding="utf-8"))
-    edges = [
-        numbers(line, end)
-        for line in children(pcb, "gr_line")
-        if children(line, "layer")[0][1] == "Edge.Cuts"
-        for end in ("start", "end")
+    cuts = [
+        item
+        for item in pcb
+        if isinstance(item, list)
+        and item[0].startswith("gr_")
+        and children(item, "layer")
+        and children(item, "layer")[0][1] == "Edge.Cuts"
     ]
+    if len(cuts) != 4 or any(cut[0] != "gr_line" for cut in cuts):
+        sys.exit(f"{pcb_file.name}'s outline isn't the plain rectangle the models use")
+    edges = [numbers(cut, end) for cut in cuts for end in ("start", "end")]
     left, right = min(x for x, _ in edges), max(x for x, _ in edges)
     top, bottom = min(y for _, y in edges), max(y for _, y in edges)
     footprints = {}

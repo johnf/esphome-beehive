@@ -102,9 +102,9 @@ grip = 2.4;                 // arms sticking out past the cap, to squeeze
 
 clip_strip = [30, 8, 1.2];
 cable_drop = 4;             // the cable's centre below the tops of the top bars
-clip_bore = 5.9;
+clip_bore = jacket_d + 0.4;
 clip_ring_wall = 0.9;
-clip_opening = 4.4;
+clip_opening = jacket_d - 1.1;
 
 /* ---------- Notch parts ---------- */
 
@@ -250,7 +250,8 @@ module notch_blank() {
 module notch_keeper() {
   r = jacket_d / 2 + keeper_gap;
   half = notch_plug[0] / 2;
-  bottom = notch_cable + sqrt(pow(r, 2) - pow(half - keeper_leg, 2));
+  // As deep as its legs stay thick enough, and never into the notch's round bottom
+  bottom = max(notch[0] / 2 - notch[1], notch_cable + sqrt(max(0, pow(r, 2) - pow(half - keeper_leg, 2))));
   difference() {
     union() {
       linear_extrude(notch_plug[1]) translate([-half, bottom]) square([notch_plug[0], -bottom]);
@@ -391,7 +392,6 @@ assert(catch > frame_clr && catch - frame_clr < arm_slit[1], "the frame doesn't 
 assert(frame_y < sound_hole[1] - vent[0] / 2 && chamber_end > board[1], "the mesh doesn't cover the sensors");
 
 assert(clip_strip[2] <= 1.2, "the clip's strip is too thick");
-assert(clip_opening < jacket_d - 0.5 && clip_bore > jacket_d, "the clip doesn't hold the cable");
 assert((clip_strip[0] - gap) / 2 >= 5, "the clip's strip doesn't reach the top bars");
 
 module fit() {
