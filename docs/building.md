@@ -215,10 +215,9 @@ The models follow the boards' KiCad layouts and the parts' datasheets, not real
 boards. Before printing `box` and `lid`, measure these and compare them with the
 variables at the top of `case/beehive-case.scad`:
 
-- the board's outline, thickness and mounting holes (`board`, `board_t`,
-  `board_holes`)
-- each terminal's position, and how far its plug sticks out, rises above the
-  board and hangs below its top face (`terminals`, `connector`)
+- the board's thickness (`board_t`)
+- how far each terminal's plug sticks out, rises above the
+  board and hangs below its top face (`connector`)
 - how far pins and ground loops stick out under the board (`tail`)
 - the battery with its tabs, which must be no more than 27 mm across and 72 mm
   long (`battery`)
@@ -226,16 +225,18 @@ variables at the top of `case/beehive-case.scad`:
 Before printing the hive parts, measure these and compare them with the variables at the top of
 `case/hive-parts.scad`:
 
-- the hive board's outline and thickness (`board`, `board_t`)
-- the height of its two ESD arrays, the tallest parts, above the board. With the board's thickness
-  it must be no more than 2.6 mm (`esd_arrays`, `solder_t`)
+- the hive board's thickness (`board_t`), which the cap's height follows
+- the height of its two ESD arrays, the tallest parts, above the board, which must
+  be no more than 1.6 mm (`esd_arrays`, `solder_t`)
 - how far the humidity sensor and the acoustic vent stand out underneath (`sht40`, `vent`). The
   vent's 0.5 mm is a guess, as Gore's datasheet wasn't available
 - the cable's jacket, which must be no more than 5.5 mm across (`jacket_d`)
 - the narrowest gap between the two centre top bars, which must be at least 8 mm (`gap_min`)
 
 If anything differs, change the variable, then run the checks and exports in
-[Development](development.md#case).
+[Development](development.md#case). Also check each board's outline, holes and terminals against its
+KiCad layout. The models take those from the layout, so a difference there is a fault in the board,
+not something to change in the model.
 
 ### Printing
 

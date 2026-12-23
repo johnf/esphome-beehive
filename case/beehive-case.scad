@@ -20,7 +20,8 @@ corner_r = 8;               // keeps the O-ring bend radius above 3x its diamete
 // Main board, measured from its bottom left corner with the antenna at the top.
 // script/check-main-box.py compares these with kicad/main.
 board = [92, 65];
-board_t = 1.6;
+layout_t = 1.6;
+board_t = layout_t;         // the real board's, once measured
 board_holes = [[3.7, 3.7], [88.3, 3.7], [3.7, 61.3], [88.3, 61.3]];
 // Reference, first pin, rotation, ways, pitch
 terminals = [
@@ -34,13 +35,13 @@ bottom_terminals = [for (t = terminals) if (t[2] == 0) t];
 module_centre = [52, 58.25];
 module_size = [18, 25.5, 3.1];
 antenna = [18, 6, 0.8];
-// Other tall parts: corner, size
+// Other tall parts, for the views: corner, size
 board_parts = [
   [[0, 47.6], [7.3, 9, 3.2]],           // USB-C
   [[63.65, 43.25], [5.1, 11.2, 1.5]],   // buttons
   [[64.35, 23], [9.9, 6, 1.8]]          // NAU7802
 ];
-ground_loops = [[41.2, 33], [79, 26]];
+ground_loops = [["TP9", [41.2, 33]], ["TP10", [79, 26]]];
 tail = 2.3;                 // longest header pin or ground loop below the board
 
 // DB2ERC headers and DB2EK plugs, by pitch: pins to front face, pins to back, end pin to side,
@@ -55,8 +56,13 @@ connector_clearance = 30;   // left and bottom (terminal) edges
 board_gap = 3;              // right edge
 antenna_gap = 4;            // antenna to the wall behind it
 antenna_overhang = module_centre[1] + module_size[1] / 2 - board[1];
-board_z = 36;               // board underside above the floor
-plug_h = 15.2;
+battery = [72, 27];         // 26650 with tabs
+battery_gap = 2.5;          // to the longest pin or ground loop
+tie_channel = [6, 2.6];
+tie_web = 1.6;              // between the tie and the battery
+battery_z = tie_channel[1] + tie_web;
+board_z = battery_z + battery[1] + battery_gap + tail;  // board underside above the floor
+plug_h = max([for (t = terminals) connector(t[4], t[3])[8]]);
 headroom = 2.2;
 
 inner = [
@@ -69,17 +75,16 @@ board_pos = [connector_clearance, connector_clearance];
 
 post_d = 8;
 post_base_d = 12;
+screw_head = [5.5, 3];      // M3 x 10 socket head
+screw_d = 3;
+screw_len = 10;
 insert_d = 4;               // M3 x 5.7 heat-set insert
 insert_depth = 9;           // room for M3 x 10 screws past the insert
 insert_chamfer = 0.5;       // catches plastic displaced when pressing
 
-// 26650 battery with tabs, lying along the board, in a cradle with a channel for a cable tie
-battery = [72, 27];
+// The battery lies along the board, in a cradle with a channel for a cable tie
 battery_pos = [board_pos[0] + 14, board_pos[1] + 25.5];  // end, axis
 battery_clr = 0.25;
-tie_channel = [6, 2.6];
-tie_web = 1.6;              // between the tie and the battery
-battery_z = tie_channel[1] + tie_web;
 cradle_w = 28;
 cradle_h = 10;
 cradle_stop = 2;
@@ -92,24 +97,25 @@ sachet_h = 12;
 guide_t = 1.2;
 
 // Glands on the -y wall, left to right as the board's terminals: solar, hive cable, load cell cable
-pg9_d = 15.5;
-pg7_d = 12.9;
-pg9_nut = 26;               // across corners
-pg7_nut = 22;
-gland_x = [40, 71.6, 101.8];
-gland_d = [pg7_d, pg9_d, pg9_d];
-gland_nut = [pg7_nut, pg9_nut, pg9_nut];
+pg7 = [12.9, 22];           // hole, locknut across corners
+pg9 = [15.5, 26];
+function terminal_x(t) = wall + board_pos[0] + t[1][0] + (t[3] - 1) * t[4] / 2;
+gland_wall_y = 0;
+// Label, centre, size; solar's is shifted to leave room for the locknuts
+glands = [
+  ["SOLAR", terminal_x(bottom_terminals[0]) - 8.1, pg7],
+  ["HIVE", terminal_x(bottom_terminals[1]), pg9],
+  ["LOAD", terminal_x(bottom_terminals[2]), pg9]
+];
 gland_in = [5, 8];          // locknut and thread inside the wall
 gland_out = 25;
-gland_h = 13;               // junction box glands and the vent, above the inside of the floor
-main_gland_h = 15;
-gland_z = floor_t + main_gland_h;
+gland_z = floor_t + 15;
 
 // M12 ePTFE vent on the -x wall
 vent_d = 12.2;
 vent_nut = 21;
 vent_y = 30;
-vent_z = floor_t + gland_h;
+vent_z = floor_t + 13;
 hole_cap = 0.6;             // flat top above the gland and vent holes, kept under their seals
 
 // Lid lugs with heat-set inserts
@@ -191,6 +197,11 @@ module insert_hole(depth = insert_depth) {
 
 module to_inner() {
   translate([wall, wall, floor_t]) children();
+}
+
+module wire(points, d, fn = 8) {
+  for (i = [0 : len(points) - 2]) hull() for (p = [points[i], points[i + 1]])
+    translate(p) sphere(d = d, $fn = fn);
 }
 
 /* ---------- Main box parts ---------- */
@@ -324,8 +335,7 @@ module box() {
       for (p = foot_pos) translate([p[0], p[1], floor_t - eps]) cylinder(d = foot_boss_d, h = foot_boss_h);
     }
     to_inner() at_board_holes(board_z) insert_hole();
-    for (i = [0 : len(gland_x) - 1])
-      wall_port([gland_x[i], 0, gland_z], -90, gland_d[i]);
+    for (g = glands) wall_port([g[1], gland_wall_y, gland_z], -90, g[2][0]);
     wall_port([0, vent_y, vent_z], 180, vent_d);
     for (p = foot_pos)
       translate([p[0], p[1], -eps]) cylinder(d = foot_hole_d, h = floor_t + foot_boss_h - 1);
@@ -353,15 +363,16 @@ module main_box_fitted() {
 function main_box_size() = [outer[0], outer[1], foot_h + outer[2] + lid_t];
 // Corners of the box with the lid's lip and lugs, in main_box_fitted() coordinates.
 function main_box_bounds() = [[-lug_depth, -lug_depth, 0], [outer[0] + lug_depth, outer[1] + lug_depth, main_box_size()[2]]];
-// Centre of the load cell cable's gland on the -y wall, in main_box_fitted() coordinates
-function main_box_load_cell_gland() = [gland_x[2], 0, foot_h + gland_z];
+// Centre of the load cell cable's gland, in main_box_fitted() coordinates
+function main_box_load_cell_gland() = [glands[2][1], gland_wall_y, foot_h + gland_z];
 
 function case_wall() = wall;
 function case_inner_r() = corner_r - wall;
 function case_floor() = floor_t;
-function pg9_hole_d() = pg9_d;
-function pg7_hole_d() = pg7_d;
-function case_gland_h() = gland_h;
+// Hole, locknut across corners
+function pg7_gland() = pg7;
+function pg9_gland() = pg9;
+function gland_reach() = gland_out;
 function case_vent_d() = vent_d;
 function lid_thickness() = lid_t;
 function lug_drop() = lug_depth + lug_h;
@@ -387,7 +398,7 @@ module board_model() {
   }
   color("silver") {
     for (p = board_parts) translate([p[0][0], p[0][1], board_t]) cube(p[1]);
-    for (p = ground_loops) translate([p[0], p[1], -tail]) cylinder(d = 1.2, h = tail + board_t + 5);
+    for (g = ground_loops) translate([g[1][0], g[1][1], -tail]) cylinder(d = 1.2, h = tail + board_t + 5);
   }
   for (t = terminals) at_terminal(t) {
     c = connector(t[4], t[3]);
@@ -397,10 +408,16 @@ module board_model() {
   }
 }
 
+// KiCad's parts, with anything on top of the board moved to its real thickness
+module kicad_boxes(parts, layout_t, real_t) {
+  function shift(p) = [p[0], p[1], p[2] + (p[2] > layout_t / 2 ? real_t - layout_t : 0)];
+  for (p = parts) translate(shift(p[0])) cube(shift(p[1]) - shift(p[0]));
+}
+
 module board_in_box() {
   at_board() {
     board_model();
-    for (p = kicad_parts) translate(p[0]) cube(p[1] - p[0]);
+    kicad_boxes(kicad_parts, layout_t, board_t);
   }
 }
 
@@ -453,13 +470,13 @@ module fitting(p, a, d, nut, inside, outside) {
   }
 }
 
-module gland(i) fitting([gland_x[i], 0, gland_z], -90, gland_d[i], gland_nut[i], gland_in, gland_out);
+module gland(g) fitting([g[1], gland_wall_y, gland_z], -90, g[2][0], g[2][1], gland_in, gland_out);
 module vent() fitting([0, vent_y, vent_z], 180, vent_d, vent_nut, [4, 8], 8);
 
-// M3 x 10 socket head, underside of the head at the origin
+// Underside of the head at the origin
 module screw() {
-  translate([0, 0, eps]) cylinder(d = 5.5, h = 3);
-  translate([0, 0, -10]) cylinder(d = 3, h = 10 + 2 * eps);
+  translate([0, 0, eps]) cylinder(d = screw_head[0], h = screw_head[1]);
+  translate([0, 0, -screw_len]) cylinder(d = screw_d, h = screw_len + 2 * eps);
 }
 
 module board_screws() {
@@ -474,7 +491,7 @@ module fitted_lid() {
 
 // Distance between two boxes given as [low corner, high corner]
 function gap(a, b) = norm([for (i = [0 : 2]) max(0, a[0][i] - b[1][i], b[0][i] - a[1][i])]);
-function around(p, r, down, up) = [[p[0] - r, p[1] - r, p[2] - down], [p[0] + r, p[1] + r, p[2] + up]];
+function screw_box(p) = let(r = screw_head[0] / 2) [p - [r, r, screw_len], p + [r, r, screw_head[1]]];
 function above_floor(p) = p + [wall, wall, floor_t];
 
 antenna_clear = 15;
@@ -489,8 +506,8 @@ battery_box = [
   above_floor([battery_pos[0] + battery[0], battery_pos[1] + battery[1] / 2, battery_z + battery[1]])
 ];
 screw_boxes = concat(
-  [for (h = board_holes) around(above_floor([board_pos[0] + h[0], board_pos[1] + h[1], board_z + board_t]), 2.75, 10, 3)],
-  [for (s = lid_screws(main_lugs)) around([s[0], s[1], outer[2] + lid_t], 2.75, 10, 3)]
+  [for (h = board_holes) screw_box(above_floor([board_pos[0] + h[0], board_pos[1] + h[1], board_z + board_t]))],
+  [for (s = lid_screws(main_lugs)) screw_box([s[0], s[1], outer[2] + lid_t])]
 );
 screw_gap = min([for (s = screw_boxes) gap(antenna_box, s)]);
 echo(str("Antenna to battery: ", gap(antenna_box, battery_box), " mm, to the nearest screw: ", screw_gap, " mm"));
@@ -499,11 +516,10 @@ assert(screw_gap >= antenna_clear, "a screw is too close to the antenna");
 
 assert(min(board_pos) >= 30, "a terminal edge is too close to its wall");
 assert(outer[0] > outer[1], "the glands aren't in a long wall");
-for (i = [0 : len(gland_x) - 1]) {
+for (i = [0 : len(glands) - 1]) {
   t = bottom_terminals[i];
-  centre = wall + board_pos[0] + t[1][0] + (t[3] - 1) * t[4] / 2;
-  assert(abs(gland_x[i] - centre) <= 10, str("a gland isn't beside its terminal, ", t[0]));
-  if (i > 0) assert(gland_x[i] - gland_x[i - 1] >= (gland_nut[i] + gland_nut[i - 1]) / 2 + 2, "two glands are too close");
+  assert(abs(glands[i][1] - terminal_x(t)) <= 10, str("a gland isn't beside its terminal, ", t[0]));
+  if (i > 0) assert(glands[i][1] - glands[i - 1][1] >= (glands[i][2][1] + glands[i - 1][2][1]) / 2 + 2, "two glands are too close");
 }
 
 module clashes() {
@@ -516,41 +532,39 @@ module clashes() {
 module fit() {
   echo(kicad = [
     ["outline", board],
-    ["thickness", board_t],
+    ["thickness", layout_t],
     ["holes", board_holes],
     ["module", module_centre],
+    each ground_loops,
     for (t = terminals) [t[0], [for (i = [0 : t[3] - 1]) t[1] + i * t[4] * [cos(t[2]), sin(t[2])]]]
   ]);
   clashes() {
     box();
     fitted_lid();
     board_in_box();
-    plug(terminals[0]);
-    plug(terminals[1]);
-    plug(terminals[2]);
-    plug(terminals[3]);
-    plug(terminals[4]);
+    for (t = terminals) plug(t);
     battery_in_box();
     cable_tie();
     silica_sachet();
-    gland(0);
-    gland(1);
-    gland(2);
+    for (g = glands) gland(g);
     vent();
     board_screws();
     for (s = lid_screws(main_lugs)) translate([s[0], s[1], outer[2] + lid_t + eps]) screw();
   }
   for (i = [0 : len(terminals) - 1]) intersection() {
     plug_path(terminals[i]);
+    for (j = [0 : len(terminals) - 1]) if (j != i) plug(terminals[j]);
+  }
+  intersection() {
+    for (t = terminals) plug_path(t);
     union() {
       box();
       board_in_box();
       board_screws();
       battery_in_box();
       silica_sachet();
-      for (g = [0 : 2]) gland(g);
+      for (g = glands) gland(g);
       vent();
-      for (j = [0 : len(terminals) - 1]) if (j != i) plug(terminals[j]);
     }
   }
 }
@@ -567,7 +581,7 @@ module contents(lift = 0) {
   color("black") cable_tie();
   color("white") silica_sachet();
   color("dimgray") {
-    for (i = [0 : 2]) gland(i);
+    for (g = glands) gland(g);
     vent();
   }
   translate([0, 0, lift]) {
@@ -578,8 +592,7 @@ module contents(lift = 0) {
 }
 
 module gland_labels() {
-  names = ["SOLAR", "HIVE", "LOAD"];
-  for (i = [0 : 2]) translate([gland_x[i], -gland_out - 6, gland_z]) label(names[i]);
+  for (g = glands) translate([g[1], -gland_out - 6, gland_z]) label(g[0]);
 }
 
 module layout() {
@@ -588,13 +601,13 @@ module layout() {
   gland_labels();
 }
 
-// Cross-section through a wall: uncompressed O-ring overlapping the flush lid shows the squeeze.
+// Cross-section through a wall, rim at y = 0: uncompressed O-ring overlapping the flush lid shows the squeeze.
 module seal_section() {
   y = outer[1] / 2 + 20;
   module cut() projection(cut = true) translate([0, 0, -y]) rotate([-90, 0, 0]) mirror([0, 1, 0]) children();
-  color("steelblue") cut() box();
-  color("orange") cut() translate([0, 0, outer[2]]) lid();
-  color("black", 0.7) translate([wall - groove_offset, outer[2] - groove_depth + oring_d / 2]) circle(d = oring_d);
+  color("steelblue") cut() translate([0, 0, -outer[2]]) box();
+  color("orange") cut() lid();
+  color("black", 0.7) translate([wall - groove_offset, -groove_depth + oring_d / 2]) circle(d = oring_d);
 }
 
 if (part == "box") box();

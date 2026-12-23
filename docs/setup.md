@@ -270,8 +270,8 @@ of the back wall in line with the gap between the two centre frames.
 
 ### At each varroa treatment
 
-1. Take the board and cable out before the treatment goes in, as for an inspection. Acid and thymol
-   vapours attack the sensors and the joints, and treatments sit where the board and cable lie.
+1. Take the board and cable out before the treatment goes in, as for an inspection.
+   [Using](using.md#varroa-treatments) says why.
 2. Fit `notch_blank` in the notch.
 3. Keep the board outside the hive, out of the rain and sun, until the treatment comes out. Then
    take the blank out and [place the board](#place-the-board) again.

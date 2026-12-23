@@ -120,8 +120,8 @@ the file. Open it in OpenSCAD with `part = "layout"` to see the main board, its
 plugs, the battery and the glands in the box, or `part = "assembly"` to see them
 apart; colours only show in preview (F5), not in a full render (F6).
 
-After changing it or the main board, check it. This takes about a minute and
-needs OpenSCAD and KiCad:
+After changing it or the main board, check it. This takes about
+40 seconds and needs OpenSCAD and KiCad:
 
 ```bash
 python3 script/check-main-box.py
@@ -129,8 +129,8 @@ python3 script/check-main-box.py
 
 It fails if:
 
-- the board's outline, thickness, mounting holes, module or terminals differ from
-  the KiCad layout
+- the board's outline, thickness, mounting holes, module, ground loops or
+  terminals differ from the KiCad layout
 - the battery, a screw or an insert is within 15 mm of the antenna, a terminal
   edge is within 30 mm of the wall it faces, or a gland isn't beside its terminal
 - anything overlaps: the box, lid, board, every part in KiCad's 3D export of it,
@@ -141,9 +141,8 @@ It fails if:
 To see an overlap, render `part = "fit"` (F6), which shows only what overlaps.
 It uses the model's simplified board, without KiCad's parts.
 
-Do this before ordering the boards, while they can still be changed. Don't print
-the box until the real boards have been
-[measured against the model](building.md#measure-the-boards-first).
+Do this before ordering the boards, while they can still be changed.
+[Building](building.md#measure-the-boards-first) says what to measure before printing.
 
 Then re-export the STLs and images:
 
@@ -159,7 +158,7 @@ openscad -D 'part="layout"' --camera=0,0,0,0,0,0,600 --projection=ortho --viewal
   beehive-case.scad
 openscad -D 'part="assembly"' --camera=0,0,0,50,0,25,600 --viewall --autocenter \
   --imgsize=1600,1100 --colorscheme=Tomorrow -o images/assembly.png beehive-case.scad
-openscad -D 'part="seal_section"' --camera=0.99,51.28,0,0,0,0,40 --projection=ortho \
+openscad -D 'part="seal_section"' --camera=0.99,-6.12,0,0,0,0,40 --projection=ortho \
   --imgsize=1600,1100 --colorscheme=Tomorrow -o images/seal-section.png \
   beehive-case.scad
 ```
@@ -181,7 +180,7 @@ It fails if:
 
 - the board's outline, thickness, cable pads, tie slots, sound hole or tall parts differ from the
   KiCad layout
-- the cap isn't 3.6 mm high with a 1 mm top, or rests on a part at its tallest plus its solder
+- the cap is high enough to lift the excluder, or rests on a part at its tallest plus its solder
 - anything overlaps, with the top bars at their closest, 8 mm apart: the parts, board, every part in
   KiCad's 3D export of it, vent, cable, cable tie, top bars, notched wall and excluder
 - the mesh frame covers the air path to the microphone or the SHT40, can press on either when tipped

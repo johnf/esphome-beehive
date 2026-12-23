@@ -1,6 +1,6 @@
 """Check the main box model against the main board's KiCad layout, and that nothing in the box overlaps.
 
-Compares the outline, thickness, mounting holes, module and terminal pins, then has OpenSCAD
+Compares the outline, thickness, mounting holes, module, ground loops and terminal pins, then has OpenSCAD
 intersect everything in the box, using the outer size of each part in KiCad's 3D export of the board.
 """
 
@@ -26,12 +26,11 @@ def main():
         ],
         "module": footprints["U7"]["at"],
     }
+    for reference in ("TP9", "TP10"):
+        layout[reference] = footprints[reference]["at"]
     for reference in ("J1", "J2", "J3", "J4", "J5"):
         layout[reference] = [pad["at"] for pad in footprints[reference]["pads"]]
-    parts = check(MODEL, PCB, board, layout)
-    print(
-        f"The board matches KiCad, and nothing overlaps, including {parts} parts from its 3D export"
-    )
+    check(MODEL, PCB, board, layout)
 
 
 if __name__ == "__main__":

@@ -132,7 +132,7 @@ def openscad(model, output, *defines):
 
 
 def check(model_file, pcb_file, board, layout):
-    """Exit with what's wrong, or return how many parts KiCad's 3D export has."""
+    """Exit with what's wrong, or say that nothing is."""
     left, bottom = board["origin"]
     with tempfile.TemporaryDirectory() as folder:
         stl = Path(folder) / "board.stl"
@@ -164,4 +164,6 @@ def check(model_file, pcb_file, board, layout):
         failures.append("Parts overlap: export part fit from the model to see where")
     if failures:
         sys.exit("\n".join(failures))
-    return len(parts)
+    print(
+        f"The board matches KiCad, and nothing overlaps, including {len(parts)} parts from its 3D export"
+    )

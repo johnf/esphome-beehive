@@ -27,10 +27,7 @@ def main():
         "microphone": footprints["MK1"]["at"],
         "SHT40": footprints["U4"]["at"],
     }
-    parts = check(MODEL, PCB, board, layout)
-    print(
-        f"The board matches KiCad, and nothing overlaps, including {parts} parts from its 3D export"
-    )
+    check(MODEL, PCB, board, layout)
 
 
 if __name__ == "__main__":

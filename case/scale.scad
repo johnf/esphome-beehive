@@ -67,7 +67,6 @@ pad_screw_d = 4.5;
 pad_csk_d = 9;
 
 clearance = 5;
-gland_reach = 25;
 
 /* ---------- Junction box (SparkFun Load Sensor Combinator v1.1) ---------- */
 
@@ -77,22 +76,20 @@ jb_hole_d = 3.302;
 jb_peg_d = jb_hole_d - 0.2;
 jb_standoff = 4;
 
-pg7_nut = 22;           // locknuts, across corners
-pg9_nut = 26;
 gland_out_r = 13;       // PG9 body outside the wall
 jb_gland_gap = 2;
-jb_back_pitch = (pg7_nut + pg9_nut) / 2 + jb_gland_gap;
+jb_back_pitch = (pg7_gland()[1] + pg9_gland()[1]) / 2 + jb_gland_gap;
 jb_inner_y = 60;
-jb_inner_x = 2 * (jb_back_pitch + pg7_nut / 2 + case_inner_r() + 1);
+jb_inner_x = 2 * (jb_back_pitch + pg7_gland()[1] / 2 + case_inner_r() + 1);
 jb_wall = case_wall();
 jb_floor = case_floor();
+jb_gland_h = jb_floor + 13;
 // Tall enough that the lid's lugs clear the glands outside.
 jb_outer = [
   jb_inner_x + 2 * jb_wall,
   jb_inner_y + 2 * jb_wall,
-  jb_floor + case_gland_h() + gland_out_r + jb_gland_gap + lug_drop()
+  jb_gland_h + gland_out_r + jb_gland_gap + lug_drop()
 ];
-jb_gland_h = jb_floor + case_gland_h();
 jb_lugs = lug_places(jb_outer, [10, jb_outer[1] - 10], [jb_outer[0] / 2]);
 jb_height = jb_outer[2] + lid_thickness();
 echo(str("Junction box ", jb_outer[0], " x ", jb_outer[1], " x ", jb_height, " mm with its lid; O-ring cord length ", round(groove_length(jb_outer)), " mm"));
@@ -181,9 +178,9 @@ module cell_pad() {
 module junction_box() {
   translate([-jb_outer[0] / 2, -jb_outer[1] / 2, 0]) difference() {
     sealed_shell(jb_outer, jb_lugs);
-    wall_port([0, jb_outer[1] / 2, jb_gland_h], 180, pg7_hole_d());
-    wall_port([jb_outer[0], jb_outer[1] / 2, jb_gland_h], 0, pg7_hole_d());
-    for (i = [-1 : 1]) wall_port([jb_outer[0] / 2 + i * jb_back_pitch, 0, jb_gland_h], -90, i == 0 ? pg9_hole_d() : pg7_hole_d());
+    wall_port([0, jb_outer[1] / 2, jb_gland_h], 180, pg7_gland()[0]);
+    wall_port([jb_outer[0], jb_outer[1] / 2, jb_gland_h], 0, pg7_gland()[0]);
+    for (i = [-1 : 1]) wall_port([jb_outer[0] / 2 + i * jb_back_pitch, 0, jb_gland_h], -90, i == 0 ? pg9_gland()[0] : pg7_gland()[0]);
     wall_port([jb_outer[0] / 2, jb_outer[1], jb_gland_h], 90, case_vent_d());
   }
   for (h = jb_holes) translate([h[0] - jb_board[0] / 2, h[1] - jb_board[1] / 2, jb_floor - eps]) {
@@ -212,7 +209,7 @@ module blocks() {
 jb_gland_wz = block_top + jb_gland_h;
 function side_gland(c) = [jb_pos[0] + sign(c[0]) * jb_outer[0] / 2, jb_pos[1], jb_gland_wz];
 // Where a side's two cells' leads meet, just outside its gland.
-function gland_mouth(c) = side_gland(c) + [sign(c[0]) * gland_reach, 0, 0];
+function gland_mouth(c) = side_gland(c) + [sign(c[0]) * gland_reach(), 0, 0];
 function lead_angle(c) = let(m = gland_mouth(c)) atan2(m[1] - c[1], m[0] - c[0]);
 
 module cell_dummy() {
@@ -261,20 +258,13 @@ module main_box_placed() {
 // Lid, lugs and glands, grown by clearance
 module main_box_clearance() {
   b = main_box_bounds();
-  lo = b[0] - [clearance, gland_reach + clearance, 0];
+  lo = b[0] - [clearance, gland_reach() + clearance, 0];
   hi = b[1] + [clearance, clearance, clearance];
   translate(main_box_origin + lo + [eps, eps, 0]) cube(hi - lo - [2 * eps, 2 * eps, eps]);
 }
 
 module junction_box_placed() {
   translate([jb_pos[0], jb_pos[1], block_top]) junction_box_fitted();
-}
-
-module wire(pts, d) {
-  for (i = [0 : len(pts) - 2]) hull() {
-    translate(pts[i]) sphere(d = d, $fn = 8);
-    translate(pts[i + 1]) sphere(d = d, $fn = 8);
-  }
 }
 
 lead_z = block_top + sleeper_t + seat_z + 1.5;
@@ -304,7 +294,7 @@ assert(cell_gland[1] <= main_box_back, "the main box's glands don't face the bac
 cable_path = [
   [jb_pos[0], jb_pos[1] - jb_board[1] / 2, jb_board_z],
   [jb_pos[0], jb_pos[1] - jb_outer[1] / 2, jb_gland_wz],
-  [jb_pos[0], jb_pos[1] - jb_outer[1] / 2 - gland_reach, jb_gland_wz],
+  [jb_pos[0], jb_pos[1] - jb_outer[1] / 2 - gland_reach(), jb_gland_wz],
   [cable_x, jb_pos[1] - jb_outer[1] / 2 - 40, block_top + 6],
   [cable_x, back_block_y + 6, block_top + 6],
   [cell_gland[0], back_block_y + 6, cell_gland[2]],

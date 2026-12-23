@@ -33,7 +33,8 @@ excluder_t = 2;
 // Measured from the bottom left corner, seen from above with the cable leaving at the bottom.
 // script/check-hive-parts.py compares these with kicad/hive.
 board = [40, 30];
-board_t = 1;
+layout_t = 1;
+board_t = layout_t;         // the real board's, once measured
 sound_hole = [20, 18];
 cable_pads = [for (i = [0 : 7]) [16.85 + 0.9 * i, i % 2 == 0 ? 9 : 11]];
 tie_slots = [[16.8, 3], [23.2, 3]];
@@ -54,8 +55,9 @@ tie_head = [4.6, 4.6, 3.5];
 
 /* ---------- Cap ---------- */
 
-cap_h = 3.6;
+parts_h = 1.6;              // allowed for the parts and their solder
 cap_top = 1;
+cap_h = board_t + parts_h + cap_top;
 cap_wall = 1.6;
 cap_clr = 0.3;
 cap_r = 1.5;
@@ -122,10 +124,6 @@ notch_cable = -notch[1] + jacket_d / 2;               // cable's centre below th
 notch_plug = [notch[0] - notch_clr, hive_wall - rebate_w];
 
 /* ---------- Helpers ---------- */
-
-module at_centre(p) {
-  translate([p[0], p[1], 0]) children();
-}
 
 module box_at(p, s, z) {
   translate([p[0] - s[0] / 2, p[1] - s[1] / 2, z]) cube(s);
@@ -237,20 +235,14 @@ module notch_shape(w, depth) {
   translate([-w / 2, -depth + w / 2]) square([w, depth - w / 2]);
 }
 
-module flange_shape() {
-  translate([-flange[0] / 2, -flange[1]]) square([flange[0], flange[1]]);
-}
-
-module cable_arch() {
-  r = jacket_d / 2 + keeper_gap;
-  translate([0, notch_cable]) circle(r = r);
-  translate([-r, notch_cable - flange[1]]) square([2 * r, flange[1]]);
+module notch_flange() {
+  translate([-flange[0] / 2, -flange[1], -flange[2]]) cube(flange + [0, 0, eps]);
 }
 
 // Both notch parts: rim at y = 0, outside face of the hive at z = 0, flange below it
 module notch_blank() {
   linear_extrude(notch_plug[1]) notch_shape(notch_plug[0], notch[1] - notch_gap);
-  translate([0, 0, -flange[2]]) linear_extrude(flange[2] + eps) flange_shape();
+  notch_flange();
 }
 
 module notch_keeper() {
@@ -260,9 +252,12 @@ module notch_keeper() {
   difference() {
     union() {
       linear_extrude(notch_plug[1]) translate([-half, bottom]) square([notch_plug[0], -bottom]);
-      translate([0, 0, -flange[2]]) linear_extrude(flange[2] + eps) flange_shape();
+      notch_flange();
     }
-    translate([0, 0, -flange[2] - 1]) linear_extrude(notch_plug[1] + flange[2] + 2) cable_arch();
+    translate([0, 0, -flange[2] - 1]) linear_extrude(notch_plug[1] + flange[2] + 2) {
+      translate([0, notch_cable]) circle(r = r);
+      translate([-r, notch_cable - flange[1]]) square([2 * r, flange[1]]);
+    }
   }
 }
 
@@ -275,7 +270,7 @@ module in_notch() {
 module board_model() {
   color("seagreen") difference() {
     cube([board[0], board[1], board_t]);
-    at_centre(sound_hole) translate([0, 0, -1]) cylinder(d = 0.8, h = board_t + 2);
+    translate(sound_hole) translate([0, 0, -1]) cylinder(d = 0.8, h = board_t + 2);
     for (s = tie_slots) translate([s[0], s[1], -1]) linear_extrude(board_t + 2) hull()
       for (d = [-1, 1]) translate([0, d * (tie_slot[1] - tie_slot[0]) / 2]) circle(d = tie_slot[0]);
   }
@@ -286,20 +281,13 @@ module board_model() {
 
 module hive_board() {
   board_model();
-  color("dimgray") for (p = kicad_parts) translate(p[0]) cube(p[1] - p[0]);
+  color("dimgray") kicad_boxes(kicad_parts, layout_t, board_t);
 }
 
 module acoustic_vent() {
-  at_centre(sound_hole) translate([0, 0, -vent[1] - eps]) difference() {
+  translate(sound_hole) translate([0, 0, -vent[1] - eps]) difference() {
     cylinder(d = vent[0], h = vent[1]);
     translate([0, 0, -1]) cylinder(d = 2.4, h = vent[1] + 2);
-  }
-}
-
-module wire(points, d) {
-  for (i = [0 : len(points) - 2]) hull() {
-    translate(points[i]) sphere(d = d, $fn = 16);
-    translate(points[i + 1]) sphere(d = d, $fn = 16);
   }
 }
 
@@ -320,7 +308,7 @@ module hive_cable() {
     p = cable_pads[i];
     wire([
       [centre_x + (i - 3.5) * 0.45, 5.4, -jacket_d / 2], [p[0], p[1] - 1, -1.8], [p[0], p[1], -wire_d / 2 - eps]
-    ], wire_d);
+    ], wire_d, 16);
   }
 }
 
@@ -372,9 +360,8 @@ module clip_in_hive() {
 /* ---------- Checks ---------- */
 
 tallest = max([for (p = concat(esd_arrays, [microphone])) p[1][2]]);
-stack_margin = cavity - board_t - tallest - solder_t;
+stack_margin = parts_h - tallest - solder_t;
 echo(str("Room above the tallest part: ", stack_margin, " mm"));
-assert(cap_h == board_t + 1.6 + cap_top && cap_top == 1, "the board, its parts and the cap aren't 3.6 mm");
 assert(cap_h < top_space_min, "the cap can lift the excluder off the rim");
 assert(stack_margin >= 0, "the cap rests on a part");
 assert(joint_h <= cavity - board_t - 0.1, "the cable's joints touch the cap");
@@ -406,7 +393,7 @@ assert((clip_strip[0] - gap) / 2 >= 5, "the clip's strip doesn't reach the top b
 module fit() {
   echo(kicad = [
     ["outline", board],
-    ["thickness", board_t],
+    ["thickness", layout_t],
     ["cable pads", cable_pads],
     ["tie slots", [for (s = tie_slots) concat(s, tie_slot)]],
     ["sound hole", sound_hole],
@@ -445,8 +432,8 @@ module fit() {
   // Air straight up through the mesh to the microphone and the SHT40
   intersection() {
     union() {
-      at_centre(sound_hole) translate([0, 0, frame_bottom - 1]) cylinder(d = 0.8, h = -frame_bottom + 1 - eps);
-      at_centre(sht40[0]) translate([0, 0, frame_bottom - 1]) cylinder(d = sht40_opening, h = -frame_bottom - sensor_drop + 1 - eps);
+      translate(sound_hole) translate([0, 0, frame_bottom - 1]) cylinder(d = 0.8, h = -frame_bottom + 1 - eps);
+      translate(sht40[0]) translate([0, 0, frame_bottom - 1]) cylinder(d = sht40_opening, h = -frame_bottom - sensor_drop + 1 - eps);
     }
     union() {
       cap();
