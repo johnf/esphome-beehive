@@ -74,10 +74,6 @@ saved in each `.kicad_pro`:
 
 JLCPCB makes and assembles each board as its own order. Get a fresh quote first.
 
-Before the first main board order, check the fuel gauge's footprint (U5) against
-Maxim's land pattern 90-0063. Its datasheet cites that drawing without including
-it, so the pads have only been checked against the package's leads.
-
 | | Main board | Hive board |
 |---|---|---|
 | Layers | 4 | 2 |

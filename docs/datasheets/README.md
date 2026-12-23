@@ -12,6 +12,7 @@ and checked offline. Download a newer revision when one appears, and replace the
 | [wpn-series.pdf](wpn-series.pdf) | Sunlord WPN252012ER47MT (C317620) | buck-boost inductor, ADR 0008 | [mirror](https://static.chipdip.ru/lib/660/DOC012660034.pdf) | WPN series, July 2016; LCSC's copy wouldn't download |
 | [ina226.pdf](ina226.pdf) | TI INA226 (C49851) | solar and load monitors, ADR 0003 | [TI](https://www.ti.com/lit/ds/symlink/ina226.pdf) | SBOS547C, August 2026 |
 | [max17260.pdf](max17260.pdf) | ADI MAX17260 (C350946) | fuel gauge, ADR 0015 | LCSC copy; analog.com refused | Rev 1 |
+| [90-0063.pdf](90-0063.pdf) | Maxim land pattern 90-0063 | the MAX17260's footprint, which matches it: pads 0.075 mm longer, all else within 0.03 mm | [Internet Archive copy](https://web.archive.org/web/20261106134108/https://www.analog.com/media/en/package-pcb-resources/land-pattern/tdfn/90-0063.pdf); analog.com didn't answer | F |
 | [hy2112.pdf](hy2112.pdf) | HYCON HY2112-CB (C168764) | battery protection, ADR 0015 | [mirror](https://elektrotanya.com/sites/default/files/comment/2020/06/hy2112_hycon.pdf) | DS-HY2112-V08 |
 | [fs8205a.pdf](fs8205a.pdf) | TECH PUBLIC FS8205A (C2830320) | protection MOSFETs, ADR 0015 | LCSC | |
 | [ao3400a.pdf](ao3400a.pdf) | AOS AO3400A (C20917) | battery reverse polarity, ADR 0015 | [AOS](https://www.aosmd.com/res/datasheets/AO3400A.pdf) | Rev 3.1 |
