@@ -90,8 +90,8 @@ Rejected:
   are off in deep sleep, so they can't count the charge instead.
 - **A MAX17048, as on the Feather:** it estimates charge from voltage alone, which LiFePO4's flat
   curve defeats, and doesn't support LiFePO4.
-- **A MAX17262:** the same algorithm with the sense resistor built in, and more stock (349), but no
-  thermistor input.
+- **A MAX17262:** the same algorithm with the sense resistor built in, and more stock (349), but it
+  only comes in a wafer-level package, which can't be inspected or reworked.
 
 ## Consequences
 
@@ -102,7 +102,8 @@ Rejected:
   rejected: its centre ball can't escape without via-in-pad, and it can't be inspected or reworked.
   Check the TDFN's LCSC stock before the order; it is in production at Analog Devices, so it can be
   pre-ordered with the first boards, as the SHT40 is. The MAX17262 is the fallback, at the cost of
-  the thermistor input.
+  redrawing that part of the board: its wafer-level package can't be inspected or reworked either,
+  and it measures current through itself, in the battery's positive lead, not the negative one.
 - ESPHome has no MAX17260 component, so the firmware needs one of its own, beside `bee_audio`.
 - The HY2112 may hold a newly connected battery off until a charger appears, as its datasheet says.
   USB powers nothing (ADR 0008), so the build guide, once rewritten for the boards, says to power
