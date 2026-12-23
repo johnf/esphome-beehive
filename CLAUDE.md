@@ -168,7 +168,8 @@ mentions it once, in the README.
 `case/beehive-case.scad` is printed on a Bambu Lab A1 mini (180 mm cube). After
 changing it or `kicad/main/`, run `python3 script/check-main-box.py`, which compares the model with
 the KiCad layout and fails on any overlap. `case/hive-parts.scad` and
-`kicad/hive/` have `python3 script/check-hive-parts.py`. After changing a model, re-export every STL and image
+`kicad/hive/` have `python3 script/check-hive-parts.py`; run it after changing
+`case/beehive-case.scad` too, as they share helpers. After changing a model, re-export every STL and image
 with the commands in `docs/development.md`. Images come only from `part` values in the model, never
 from wrapper files.
 

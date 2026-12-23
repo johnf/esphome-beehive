@@ -22,7 +22,9 @@ design of record.
 - Agent edits go through Copperpour (an MCP server for KiCad). Schematic
   tools edit the `.kicad_sch` files directly; PCB tools need KiCad running
   with the board open.
-- The case model imports the board outline exported by `kicad-cli`, so the main box follows the PCB.
+- The case models hold their own copy of each board's outline, holes and terminals.
+  `script/check-main-box.py` and `script/check-hive-parts.py` compare them with the layouts, so run
+  them after changing a board.
 
 Fritzing is retired. The stripboard design, its custom parts, the
 `fzz_nets.py` extractor and the stripboard documentation live on the

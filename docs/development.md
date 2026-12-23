@@ -124,6 +124,7 @@ After changing it or the main board, check it. This takes about
 40 seconds and needs OpenSCAD and KiCad:
 
 ```bash
+cd "$(git rev-parse --show-toplevel)"
 python3 script/check-main-box.py
 ```
 
@@ -134,7 +135,7 @@ It fails if:
 - the battery, a screw or an insert is within 15 mm of the antenna, a terminal
   edge is within 30 mm of the wall it faces, or a gland isn't beside its terminal
 - anything overlaps: the box, lid, board, every part in KiCad's 3D export of it,
-  the plugs, battery, cable tie, glands with their locknuts, vent, silica gel and
+  the plugs, battery, thermistor beads, cable tie, glands with their locknuts, vent, silica gel and
   screws
 - a plug can't be pulled straight out of its header and lifted from the box
 
@@ -170,9 +171,11 @@ openscad -D 'part="seal_section"' --camera=0.99,-6.12,0,0,0,0,40 --projection=or
 between its cap and mesh frame, `"underside"` to see them together from below, `"section"` for a cut
 along the gap, or `"hive"` to see everything in place on the top bars.
 
-After changing it or the hive board, check it. This takes about 20 seconds:
+It shares helpers with `case/beehive-case.scad`. After changing either file or the hive board, check
+it. This takes about 20 seconds:
 
 ```bash
+cd "$(git rev-parse --show-toplevel)"
 python3 script/check-hive-parts.py
 ```
 

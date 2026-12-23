@@ -88,6 +88,8 @@ battery_clr = 0.25;
 cradle_w = 28;
 cradle_h = 10;
 cradle_stop = 2;
+bead_d = 3;                 // thermistor bead under its tape
+bead_x = 15;                // either side of the tie
 tie = [4.8, 1.3];
 tie_head = [5.5, 5.5, 7];
 
@@ -442,6 +444,13 @@ module battery_in_box() {
   to_inner() battery_body();
 }
 
+// Taped halfway up the battery's side, where the cradle and the board leave room
+module thermistor_beads() {
+  to_inner() for (s = [-1, 1])
+    translate([battery_pos[0] + battery[0] / 2 + s * bead_x, battery_pos[1] - battery[1] / 2 - bead_d / 2 - eps, battery_z + battery[1] / 2])
+      sphere(d = bead_d);
+}
+
 module cable_tie() {
   x = battery_pos[0] + (battery[0] - tie[0]) / 2;
   module loop() hull() {
@@ -544,6 +553,7 @@ module fit() {
     board_in_box();
     for (t = terminals) plug(t);
     battery_in_box();
+    thermistor_beads();
     cable_tie();
     silica_sachet();
     for (g = glands) gland(g);
@@ -562,6 +572,7 @@ module fit() {
       board_in_box();
       board_screws();
       battery_in_box();
+      thermistor_beads();
       silica_sachet();
       for (g = glands) gland(g);
       vent();
@@ -578,6 +589,7 @@ module label(t, size = 5) {
 // Colour only shows in preview (F5 / PNG export without --render).
 module contents(lift = 0) {
   color("royalblue") battery_in_box();
+  color("firebrick") thermistor_beads();
   color("black") cable_tie();
   color("white") silica_sachet();
   color("dimgray") {

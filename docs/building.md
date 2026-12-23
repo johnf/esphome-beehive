@@ -226,6 +226,8 @@ Before printing the hive parts, measure these and compare them with the variable
 `case/hive-parts.scad`:
 
 - the hive board's thickness (`board_t`), which the cap's height follows
+- its length from the cable edge to the far edge, nominally 30 mm (`real_len`), which sets how far
+  the cap's small hooks reach under it
 - the height of its two ESD arrays, the tallest parts, above the board, which must
   be no more than 1.6 mm (`esd_arrays`, `solder_t`)
 - how far the humidity sensor and the acoustic vent stand out underneath (`sht40`, `vent`). The
@@ -291,7 +293,9 @@ fit the battery first.
    the vent, and the glands with their locknuts inside.
 2. **Battery leads.** Solder a lead to each tab, long enough to reach the
    battery's terminal on the board's left edge. Tape both thermistor beads to
-   the battery, each on its own pair of wires. Insulate the tabs and joints.
+   the battery, each on its own pair of wires, halfway up its side and about 15 mm
+   either side of the middle, where the cable tie goes. On top they can press on
+   the pins under the board, and underneath they lift the battery. Insulate the tabs and joints.
 3. **Plugs.** Screw the battery's leads into its plug, matching the + and − on
    the board. Screw the beads into the BATT TEMP plug: one bead to ways 1 and 2,
    the other to ways 3 and 4, counting from the USB socket. Don't share a wire
@@ -312,7 +316,9 @@ fit the battery first.
    only 5 mm below. Lower it onto the four posts, clear of the battery's leads,
    and screw it down with four M3 x 10 screws. Put the silica gel in its tray by
    the left wall.
-8. **Cables.** Thread the solar, hive and load cell cables through their glands
+8. **Cables.** If the solar lead is two separate wires, gather them in 30-40 mm of
+   adhesive-lined heatshrink where they pass through the gland, so it seals round
+   them. Thread the solar, hive and load cell cables through their glands
    and screw them into their plugs. Leave each enough slack inside to pull its
    plug straight out. The board lists the wire colours; the load cell cable's
    are also under [Wiring](#wiring).

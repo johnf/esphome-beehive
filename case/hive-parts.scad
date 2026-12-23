@@ -35,6 +35,7 @@ excluder_t = 2;
 board = [40, 30];
 layout_t = 1;
 board_t = layout_t;         // the real board's, once measured
+real_len = board[1];        // the real board's, once measured, from the cable edge to the far edge
 sound_hole = [20, 18];
 cable_pads = [for (i = [0 : 7]) [16.85 + 0.9 * i, i % 2 == 0 ? 9 : 11]];
 tie_slots = [[16.8, 3], [23.2, 3]];
@@ -67,7 +68,8 @@ under_w = 7.5;              // everything that hangs in the gap is narrower than
 // 45° hooks under the board's edges, in the gap: a wide one at the closed end, and one each side of the cable
 hook_h = 1.2;
 far_hook = 1;
-near_hook = 0.75;
+near_hold = 0.15;           // reach under a board pushed to the far end; the near edge snaps past it
+near_hook = near_hold + 2 * cap_clr + board[1] - real_len;
 near_hook_w = 0.85;
 
 // Dovetail slot past the closed end of the cap, for the mesh frame
@@ -315,9 +317,11 @@ module hive_cable() {
 module cable_tie() {
   y = tie_slots[0][1];
   clr = 0.03;
+  // Up through the slots, or outside a jacket wider than they are
+  half = max(jacket_d / 2 + clr, (tie_slots[1][0] - tie_slots[0][0] - tie[1]) / 2);
   module inside() {
     translate([0, -jacket_d / 2]) circle(d = jacket_d + 2 * clr);
-    translate([-jacket_d / 2 - clr, -jacket_d / 2]) square([jacket_d + 2 * clr, jacket_d / 2 + board_t + clr]);
+    translate([-half, -jacket_d / 2]) square([2 * half, jacket_d / 2 + board_t + clr]);
   }
   module strap(width, thickness) translate([centre_x, 0, 0]) along_y(y - width / 2, width) difference() {
     offset(delta = thickness) inside();
@@ -370,8 +374,8 @@ for (w = [under_w, frame_w, clip_bore + 2 * clip_ring_wall, jacket_d + 2 * tie[1
   assert(w <= gap_min - 0.3, "something under the board is too wide for the gap");
 
 // The board goes in far edge first, then its near edge snaps past the two near hooks
-squeeze = near_hook - 2 * cap_clr;
-assert(squeeze > 0 && squeeze <= 0.2, "the near hooks don't hold the board, or it can't get past them");
+assert(near_hold > 0 && near_hold <= 0.2, "the near hooks don't hold the board, or it can't get past them");
+assert(abs(real_len - board[1]) <= 0.3, "the board is too long or too short for the cap");
 assert(far_hook > cap_clr + 0.3, "the far hook doesn't reach under the board");
 
 // Tipped as far as its slot lets it, the frame stays off the sensors and still keeps bees out

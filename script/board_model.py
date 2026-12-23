@@ -85,8 +85,8 @@ def flatten(value):
 
 
 def matches(name, model, layout):
-    if name == "holes":
-        model, layout = sorted(model), sorted(layout)
+    if name == "holes" and len(model) == len(layout):
+        layout = [min(layout, key=lambda hole: math.dist(hole, m)) for m in model]
     model, layout = flatten(model), flatten(layout)
     return len(model) == len(layout) and all(
         abs(a - b) <= TOLERANCE for a, b in zip(model, layout, strict=True)
@@ -128,26 +128,34 @@ def openscad(model, output, *defines):
         capture_output=True,
         text=True,
         check=False,
-    ).stderr
+    )
+
+
+def export_board(pcb_file, stl, origin):
+    export = subprocess.run(
+        ["kicad-cli", "pcb", "export", "stl", "--subst-models"]
+        + ["--user-origin", f"{origin[0]}x{origin[1]}mm", "-o", stl, pcb_file],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    output = export.stdout + export.stderr
+    if export.returncode or "Could not add 3D model" in output:
+        sys.exit(f"KiCad couldn't export every part's 3D model:\n{output}")
 
 
 def check(model_file, pcb_file, board, layout):
     """Exit with what's wrong, or say that nothing is."""
-    left, bottom = board["origin"]
     with tempfile.TemporaryDirectory() as folder:
         stl = Path(folder) / "board.stl"
-        subprocess.run(
-            ["kicad-cli", "pcb", "export", "stl", "--subst-models"]
-            + ["--user-origin", f"{left}x{bottom}mm", "-o", stl, pcb_file],
-            capture_output=True,
-            check=True,
-        )
+        export_board(pcb_file, stl, board["origin"])
         parts = read_parts(stl, board["outline"][0])
         overlaps = Path(folder) / "overlaps.stl"
-        log = openscad(
+        run = openscad(
             model_file, overlaps, 'part="fit"', f"kicad_parts={json.dumps(parts)}"
         )
 
+    log = run.stderr
     failures = [line for line in log.splitlines() if re.match(r"WARNING|ERROR", line)]
     found = re.search(r"^ECHO: kicad = (.*)$", log, re.MULTILINE)
     if not found:
@@ -161,7 +169,11 @@ def check(model_file, pcb_file, board, layout):
         or not matches(name, model[name], layout[name])
     ]
     if "Current top level object is empty" not in log:
-        failures.append("Parts overlap: export part fit from the model to see where")
+        failures.append(
+            f"OpenSCAD failed:\n{log}"
+            if run.returncode
+            else "Parts overlap: export part fit from the model to see where"
+        )
     if failures:
         sys.exit("\n".join(failures))
     print(
