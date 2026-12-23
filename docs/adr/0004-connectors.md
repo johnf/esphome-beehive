@@ -77,4 +77,4 @@ Rejected:
 - The two 8-way terminals take 29 mm of board edge each.
 - Screw terminals are not keyed, so the silkscreen names each terminal and carries its colour order.
   The solar input has a reverse-polarity MOSFET (ADR 0003), and so does the battery (ADR 0015), so
-  leads swapped in a terminal do no harm.
+  leads swapped in a terminal do no harm, provided the solar plug is out while the battery is fitted.

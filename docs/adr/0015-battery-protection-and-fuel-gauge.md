@@ -33,14 +33,20 @@ Joining them anywhere else bypasses both.
   the other way round, the body diode would carry a reversed battery and the protection would
   silently be gone. Its gate goes to the terminal's positive side through a resistor: with the
   battery the right way round it conducts both ways, fully on at 2.5 V of gate drive, and reversed
-  it stays off. Nothing connects across the terminal ahead of it, so nothing sees a reversed
-  battery. It adds about 25 mΩ, about 10 mV at 0.4 A, which the gauge's counting corrects. Rejected:
+  it stays off, as long as the solar panel is unplugged. Nothing connects across the terminal ahead
+  of it, so nothing sees a reversed battery. With the panel live and no battery fitted, the charger
+  raises the positive side itself and turns the MOSFET on. A battery then plugged in backwards puts
+  about -3 V on the charger's battery pin (limit -0.3 V), the gauge and the protection IC until the
+  gate discharges. The board therefore says "UNPLUG SOLAR FIRST" by the battery terminal, and the
+  build guide must too. It adds about 25 mΩ, about 10 mV at 0.4 A, which the gauge's counting corrects. Rejected:
   - No reverse protection: the battery terminal isn't keyed against swapped leads (ADR 0004), and a
     reversed battery would destroy the charger and the gauge.
   - The AO3400A after the FS8205A: the gauge and the protection IC would sit across a reversed
     battery ahead of it.
   - A P-channel MOSFET in the positive lead: the same protection, but its gate drive falls with the
     battery and it is a second part type for no gain.
+  - A gate drive that the charger can't raise: more parts, for a mistake that can only happen while
+    fitting the battery with the panel plugged in.
 - **Fuel gauge:** a MAX17260 in its 3 × 3 mm TDFN-14 (MAX17260SETD+, C350946), which supports
   LiFePO4, powered from the battery at all times. It counts the charge in and out of the battery
   through a 10 mΩ sense resistor in the battery's negative lead (C7467248), including the solar
