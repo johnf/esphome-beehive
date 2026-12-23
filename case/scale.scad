@@ -121,6 +121,7 @@ rail_z = sleeper_t + pad_z + pad_stack;
 paver_z = rail_z + timber[1];
 
 assert(paver_z - main_box[2] >= clearance, "main box doesn't clear the paver");
+assert(main_box_bounds()[1][0] - main_box[0] / 2 + clearance <= cell_x - timber[0] / 2, "the main box doesn't fit between the sleepers");
 assert(paver_z - jb_height >= clearance, "junction box doesn't clear the paver");
 assert(-cell_y - flange_d / 2 >= back_block_y && cell_y + flange_d / 2 <= block_front, "a cup overhangs an end");
 if (sleepers) assert(cell_x + timber[0] / 4 <= block[1] && flange_d <= timber[0], "a sleeper or cup overhangs");
@@ -250,20 +251,19 @@ module hive() {
   translate([-hive_footprint[0] / 2, -hive_footprint[1] / 2, block_top + paver_z + paver[2]]) cube([hive_footprint[0], hive_footprint[1], hive_h]);
 }
 
-// Turned so the glands face the back of the hive.
-main_box_origin = [-main_box[1] / 2, main_box_back + main_box[0], block_top];
-function main_box_to_world(p) = main_box_origin + [p[1], -p[0], p[2]];
+// The glands, on the box's -y wall, face the back of the hive.
+main_box_origin = [-main_box[0] / 2, main_box_back, block_top];
 
 module main_box_placed() {
-  translate(main_box_origin) rotate(-90) main_box_fitted();
+  translate(main_box_origin) main_box_fitted();
 }
 
 // Lid, lugs and glands, grown by clearance
 module main_box_clearance() {
   b = main_box_bounds();
-  lo = b[0] - [clearance, clearance, 0];
-  hi = b[1] + [gland_reach + clearance, clearance, clearance];
-  translate(main_box_origin + [lo[1] + eps, -hi[0] + eps, 0]) cube([hi[1] - lo[1] - 2 * eps, hi[0] - lo[0] - 2 * eps, hi[2] - eps]);
+  lo = b[0] - [clearance, gland_reach + clearance, 0];
+  hi = b[1] + [clearance, clearance, clearance];
+  translate(main_box_origin + lo + [eps, eps, 0]) cube(hi - lo - [2 * eps, 2 * eps, eps]);
 }
 
 module junction_box_placed() {
@@ -298,8 +298,9 @@ lead_need = max([for (c = cells) path_len(lead_path(c))]) + 30;
 assert(lead_need <= cell_lead_min, "a cell lead won't reach the junction box");
 echo(str("Cell leads need at least ", ceil(lead_need / 10) * 10, " mm"));
 
-cable_x = -main_box[1] / 2 - 25;
-cell_gland = main_box_to_world(main_box_glands()[0]);
+cable_x = main_box[0] / 2 + 25;
+cell_gland = main_box_origin + main_box_load_cell_gland();
+assert(cell_gland[1] <= main_box_back, "the main box's glands don't face the back of the hive");
 cable_path = [
   [jb_pos[0], jb_pos[1] - jb_board[1] / 2, jb_board_z],
   [jb_pos[0], jb_pos[1] - jb_outer[1] / 2, jb_gland_wz],

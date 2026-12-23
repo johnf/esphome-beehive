@@ -114,15 +114,40 @@ changing the board again, raise the revision in all three places.
 ## Case
 
 Every dimension in `case/beehive-case.scad` is a named variable at the top of
-the file. Open it in OpenSCAD with `part = "layout"` to see where the boards,
-battery and charger sit; colours only show in preview (F5), not in a full
-render (F6).
+the file. Open it in OpenSCAD with `part = "layout"` to see the main board, its
+plugs, the battery and the glands in the box, or `part = "assembly"` to see them
+apart; colours only show in preview (F5), not in a full render (F6).
 
-After changing it, re-export the STLs and images:
+After changing it or the main board, check it. This takes about a minute and
+needs OpenSCAD and KiCad:
+
+```bash
+python3 script/check-main-box.py
+```
+
+It fails if:
+
+- the board's outline, thickness, mounting holes, module or terminals differ from
+  the KiCad layout
+- the battery, a screw or an insert is within 15 mm of the antenna, a terminal
+  edge is within 30 mm of the wall it faces, or a gland isn't beside its terminal
+- anything overlaps: the box, lid, board, every part in KiCad's 3D export of it,
+  the plugs, battery, cable tie, glands with their locknuts, vent, silica gel and
+  screws
+- a plug can't be pulled straight out of its header and lifted from the box
+
+To see an overlap, render `part = "fit"` (F6), which shows only what overlaps.
+It uses the model's simplified board, without KiCad's parts.
+
+Do this before ordering the boards, while they can still be changed. Don't print
+the box until the real boards have been
+[measured against the model](building.md#measure-the-board-first).
+
+Then re-export the STLs and images:
 
 ```bash
 cd case
-for p in box lid clamp foot; do
+for p in box lid foot; do
   openscad -D "part=\"$p\"" -o stl/$p.stl beehive-case.scad
 done
 openscad -D 'part="layout"' --camera=0,0,0,50,0,25,600 --viewall --autocenter \
@@ -132,7 +157,7 @@ openscad -D 'part="layout"' --camera=0,0,0,0,0,0,600 --projection=ortho --viewal
   beehive-case.scad
 openscad -D 'part="assembly"' --camera=0,0,0,50,0,25,600 --viewall --autocenter \
   --imgsize=1600,1100 --colorscheme=Tomorrow -o images/assembly.png beehive-case.scad
-openscad -D 'part="seal_section"' --camera=0.99,37.98,0,0,0,0,40 --projection=ortho \
+openscad -D 'part="seal_section"' --camera=0.99,51.28,0,0,0,0,40 --projection=ortho \
   --imgsize=1600,1100 --colorscheme=Tomorrow -o images/seal-section.png \
   beehive-case.scad
 ```
@@ -143,7 +168,8 @@ it takes from `beehive-case.scad`. It echoes the height it adds and the cup and
 pad spacing that [Building](building.md#scale) quotes, and the junction box's
 size and O-ring cord length, so update those if they change. The junction box
 takes its rim, O-ring groove, lugs and lid from the same modules as the main
-box. The model asserts that both boxes clear the paver, every cell lead reaches
+box. The model asserts that both boxes clear the paver, the main box stands
+between the sleepers with its glands facing the back of the hive, every cell lead reaches
 its gland and the junction board within the parts list's minimum length, and the
 temperature probe's slot stays clear of the pad's skirt, the cup's base and the
 flange screws.
@@ -181,7 +207,7 @@ need supports. `a1mini.ini` approximates the A1 mini with the print settings in
 [Building](building.md#printing) and gives print times and filament use:
 
 ```bash
-for p in box lid clamp foot cell_cup cell_pad junction_box junction_lid; do
+for p in box lid foot cell_cup cell_pad junction_box junction_lid; do
   prusa-slicer --export-gcode --load a1mini.ini --center 90,90 \
     -o /tmp/$p.gcode stl/$p.stl 2>&1 | grep -A3 -i warning
 done

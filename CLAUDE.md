@@ -105,7 +105,9 @@ example.yaml          # Device config used for local builds and CI
 script/clang-tidy.py  # clang-tidy with the ESP32-S3 build's flags
 script/order_files.py # Makes a board's order files, for CI and releases
 dashboard.yaml        # Home Assistant dashboard (paste into raw config editor)
+script/check-main-box.py  # Main box model against the KiCad layout, and overlaps
 case/                 # OpenSCAD boxes and hive parts, and exported STLs
+  beehive-case.scad   # Main box, with the main board, plugs and battery in it
   scale.scad          # Load cell cups and pads, junction box, the scale under the paver
   explore/            # Models for research, created when a research doc needs one
 docs/                 # building, setup, using, how-it-works, development
@@ -161,15 +163,16 @@ mentions it once, in the README.
 ### Boxes and hive parts
 
 `case/beehive-case.scad` is printed on a Bambu Lab A1 mini (180 mm cube). After
-changing it, re-export every STL and image with the commands in
-`docs/development.md`. Images come only from `part` values in the model, never
+changing it or `kicad/main/`, run `python3 script/check-main-box.py`, which compares the model with
+the KiCad layout and fails on any overlap. After changing the model, re-export every STL and image
+with the commands in `docs/development.md`. Images come only from `part` values in the model, never
 from wrapper files.
 
 Validate printability by slicing every STL with PrusaSlicer and
 `case/a1mini.ini` (`docs/development.md` has the loop). Treat any warning as a
 defect. Keep `a1mini.ini` in step with the print settings in `docs/building.md`.
 
-To check fits, intersect parts in a scratch file that includes the model, and
+To check other fits, intersect parts in a scratch file that includes the model, and
 pass `-D 'part="none"'`. A `part` set inside the scratch file is overridden by
 the one in the model, so the assembly renders instead:
 
