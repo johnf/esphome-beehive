@@ -100,8 +100,7 @@ Rejected:
   empty, which a sunny day does, and its capacity estimate improves over the first few cycles.
 - The TDFN can be reworked with hot air. The 1.4 × 1.5 mm wafer-level package (MAX17260SEWL+T) was
   rejected: its centre ball can't escape without via-in-pad, and it can't be inspected or reworked.
-  Check the TDFN's LCSC stock before the order; it is in production at Analog Devices, so it can be
-  pre-ordered with the first boards, as the SHT40 is. The MAX17262 is the fallback, at the cost of
+  Check the TDFN's LCSC stock before the order. The MAX17262 is the fallback, at the cost of
   redrawing that part of the board: its wafer-level package can't be inspected or reworked either,
   and it measures current through itself, in the battery's positive lead, not the negative one.
 - ESPHome has no MAX17260 component, so the firmware needs one of its own, beside `bee_audio`.
