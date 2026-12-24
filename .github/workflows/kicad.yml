@@ -7,6 +7,9 @@ on:
     paths: &paths
       - kicad/**
       - script/*order_files.py
+      - case/*.scad
+      - script/board_model.py
+      - script/check-*.py
       - .github/workflows/kicad.yml
   pull_request:
     paths: *paths
@@ -48,6 +51,13 @@ jobs:
           --schematic-parity --refill-zones
           -o drc.rpt kicad/${{ matrix.board }}/beehive-${{ matrix.board }}.kicad_pcb
           || { cat drc.rpt; exit 1; }
+
+      - name: Case fits the board
+        if: github.ref_type != 'tag'
+        run: |
+          apt-get update
+          apt-get install --yes --no-install-recommends openscad
+          python3 script/check-${{ matrix.board == 'main' && 'main-box' || 'hive-parts' }}.py
 
       - name: Test the order files script
         if: github.ref_type != 'tag'

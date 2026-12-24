@@ -81,7 +81,8 @@ pnpm format             # fixes formatting when the first two fail
 CI runs only for what a change touches, and not at all for docs alone.
 `.github/workflows/firmware.yml` runs `esphome config` and `esphome compile` on
 `example.yaml`, with ccache, when `components/`, the YAML or `requirements.txt`
-change. `.github/workflows/kicad.yml` checks both boards when `kicad/` or the order files script changes.
+change. `.github/workflows/kicad.yml` checks both boards, and that the case
+models fit them, when `kicad/`, a case model, a case check or the order files script changes.
 A tag such as `main-rev1` makes it publish that board's order files as a release;
 `docs/development.md` has the steps. Firmware has no releases: device configurations track the default
 branch and use `refresh: always` so nothing is cached.
@@ -105,7 +106,12 @@ example.yaml          # Device config used for local builds and CI
 script/clang-tidy.py  # clang-tidy with the ESP32-S3 build's flags
 script/order_files.py # Makes a board's order files, for CI and releases
 dashboard.yaml        # Home Assistant dashboard (paste into raw config editor)
+script/check-main-box.py  # Main box model against the KiCad layout, and overlaps
+script/check-hive-parts.py  # The same for the hive parts and the hive board
+script/board_model.py # What those two checks share
 case/                 # OpenSCAD boxes and hive parts, and exported STLs
+  beehive-case.scad   # Main box, with the main board, plugs and battery in it
+  hive-parts.scad     # Hive board's cap, mesh frame and cable clip, and the notch's keeper and blank
   scale.scad          # Load cell cups and pads, junction box, the scale under the paver
   explore/            # Models for research, created when a research doc needs one
 docs/                 # building, setup, using, how-it-works, development
@@ -161,15 +167,18 @@ mentions it once, in the README.
 ### Boxes and hive parts
 
 `case/beehive-case.scad` is printed on a Bambu Lab A1 mini (180 mm cube). After
-changing it, re-export every STL and image with the commands in
-`docs/development.md`. Images come only from `part` values in the model, never
+changing it or `kicad/main/`, run `python3 script/check-main-box.py`, which compares the model with
+the KiCad layout and fails on any overlap. `case/hive-parts.scad` and
+`kicad/hive/` have `python3 script/check-hive-parts.py`; run it after changing
+`case/beehive-case.scad` too, as they share helpers. After changing a model, re-export every STL and image
+with the commands in `docs/development.md`. Images come only from `part` values in the model, never
 from wrapper files.
 
 Validate printability by slicing every STL with PrusaSlicer and
 `case/a1mini.ini` (`docs/development.md` has the loop). Treat any warning as a
 defect. Keep `a1mini.ini` in step with the print settings in `docs/building.md`.
 
-To check fits, intersect parts in a scratch file that includes the model, and
+To check other fits, intersect parts in a scratch file that includes the model, and
 pass `-D 'part="none"'`. A `part` set inside the scratch file is overridden by
 the one in the model, so the assembly renders instead:
 

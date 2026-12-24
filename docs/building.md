@@ -4,10 +4,10 @@ The monitor is two PCBs that JLCPCB makes and assembles, a scale under the hive,
 and a printed case. The boards are drawn in [`kicad/`](../kicad/) but not yet ordered or tested, and
 the [ADRs](adr/) explain the design. Once a board's revision is published, its order files are on the
 [releases page](https://github.com/johnf/esphome-beehive/releases). A pre-release is a revision that
-nobody has confirmed works yet. This guide covers the scale and the probes, which are current,
-and the main box, which still fits the stripboards. The stripboard build on the
-[`stripboard`](https://github.com/johnf/esphome-beehive/tree/stripboard) branch is the one that has
-been deployed.
+nobody has confirmed works yet. This guide covers the scale, the probes, the main box
+and the printed parts for the hive board. The
+stripboard build on the [`stripboard`](https://github.com/johnf/esphome-beehive/tree/stripboard)
+branch is the one that has been deployed.
 
 ## Parts
 
@@ -149,29 +149,31 @@ reads.
 
 `case/beehive-case.scad` is a parametric OpenSCAD model of the main box, with
 exported STLs in `case/stl/`. The [scale](#scale)'s junction box, in
-`case/scale.scad`, seals the same way.
+`case/scale.scad`, seals the same way. The [hive parts](#hive-parts) are in
+`case/hive-parts.scad`.
 
-> The main box was designed around the stripboards. It will be redesigned
-> around the new main board, and printed before the boards are ordered. The
-> hive board's cap, cable clip and notch parts
-> ([ADR 0007](adr/0007-hive-sensors-on-the-centre-top-bars.md)) are not modelled
-> yet.
+> The main box and the hive parts are designed around the boards' layouts. Before
+> ordering the boards, [check them on screen](development.md#case). Once they
+> arrive, measure them against the models as [below](#measure-the-boards-first),
+> and only then print.
 
 ![Assembly](../case/images/assembly.png)
 
-**Main box** sits under the hive and holds the main board and battery. Cables
-enter through two PG9 glands and a PG7 on one long wall; an M12 ePTFE vent on
-the end wall lets it breathe without leaving a gap for ants. A 2.4 mm O-ring
-sits in a groove in the rim. The lid closes flush on the rim, which squeezes the
-ring 25%, and screws into heat-set inserts in eight lugs. A skirt under the lid
-locates it inside the walls, and a lip around its edge stiffens it and keeps
-rain off the rim.
+**Main box** sits under the hive and holds the main board, with the battery in a
+cradle underneath it. It is about 158 x 138 mm and 67 mm tall with its lid and
+feet. The board screws onto four posts. Cables enter through one long wall, in
+the same order as the board's terminals: solar (PG7), hive cable (PG9) and load
+cell cable (PG9), left to right seen from outside. An M12 ePTFE vent on the left
+wall lets it breathe without leaving a gap for ants. A 2.4 mm O-ring sits in a
+groove in the rim. The lid closes flush on the rim, which squeezes the ring 25%,
+and screws into heat-set inserts in eight lugs. A skirt under the lid locates it
+inside the walls, and a lip around its edge stiffens it and keeps rain off the
+rim.
 
 ![Seal cross-section](../case/images/seal-section.png)
 
-The seal is a 155 mm OD x 2.4 mm nitrile O-ring (about 150 mm ID). It stretches
-about 2% to fit the groove, whose centre line is 488 mm (`groove_len`). A larger
-2.4 mm ring or cord also works: cut it to 488 mm and butt-join the ends with
+The seal is 2.4 mm nitrile O-ring cord, cut to 470 mm, the length of the groove's
+centre line (`groove_len`). Cut the ends square and butt-join them with
 cyanoacrylate.
 
 **Junction box** stands on the blocks under the paver and holds the junction
@@ -183,6 +185,61 @@ each temperature probe; the front wall has an M12 ePTFE vent. Its O-ring is
 98 mm OD x 2.4 mm (about 93 mm ID), on a groove whose centre line is 305 mm, or
 2.4 mm cord cut to 305 mm.
 
+### Hive parts
+
+Five small parts hold the hive board on the centre top bars, and its cable in the gap between them
+and out of the back wall ([ADR 0007](adr/0007-hive-sensors-on-the-centre-top-bars.md)).
+[Setting up](setup.md#fit-the-hive-board) covers fitting them to the hive.
+
+![Hive board between its cap and mesh frame](../case/images/hive-parts.png)
+
+- `cap` covers the board's top side. Its walls stand on the top bars with the board, and small hooks
+  in the gap keep the board from falling out when it's lifted.
+- `mesh_frame` keeps bees off the microphone and the humidity sensor, which face down into the gap.
+  The mesh is printed as part of it. It slides into the end of the cap and clicks, and comes out
+  again with the board still in the cap, so print a few spares.
+- `cable_clip` holds the cable up in the gap, halfway to the wall.
+- `notch_keeper` fills the notch in the back wall above the cable, and `notch_blank` fills it when
+  there is no cable.
+
+![Section along the gap, with the cable on the left](../case/images/hive-section.png)
+
+The cap stands 3.6 mm above the top bars: 1.0 mm of board, 1.6 mm for its parts and 1.0 mm of
+plastic. The tallest parts can be 1.45 mm, and about 0.1 mm of solder leaves 0.05 mm to spare. A board
+at the thick end of its tolerance uses that up and lifts the cap about 0.1 mm off the bars, which
+does no harm: the limit is 5 mm.
+
+### Measure the boards first
+
+The models follow the boards' KiCad layouts and the parts' datasheets, not real
+boards. Before printing `box` and `lid`, measure these and compare them with the
+variables at the top of `case/beehive-case.scad`:
+
+- the board's thickness (`board_t`)
+- how far each terminal's plug sticks out, rises above the
+  board and hangs below its top face (`connector`)
+- how far pins and ground loops stick out under the board (`tail`)
+- the battery with its tabs, which must be no more than 27 mm across and 72 mm
+  long (`battery`)
+
+Before printing the hive parts, measure these and compare them with the variables at the top of
+`case/hive-parts.scad`:
+
+- the hive board's thickness (`board_t`), which the cap's height follows
+- its length from the cable edge to the far edge, nominally 30 mm (`real_len`), which sets how far
+  the cap's small hooks reach under it
+- the height of its two ESD arrays, the tallest parts, above the board, which must
+  be no more than 1.6 mm (`esd_arrays`, `solder_t`)
+- how far the humidity sensor and the acoustic vent stand out underneath (`sht40`, `vent`). The
+  vent's 0.5 mm is a guess, as Gore's datasheet wasn't available
+- the cable's jacket, which must be no more than 5.5 mm across (`jacket_d`)
+- the narrowest gap between the two centre top bars, which must be at least 8 mm (`gap_min`)
+
+If anything differs, change the variable, then run the checks and exports in
+[Development](development.md#case). Also check each board's outline, holes and terminals against its
+KiCad layout. The models take those from the layout, so a difference there is a fault in the board,
+not something to change in the model.
+
 ### Printing
 
 Print in PLA. `cell_cup` and `cell_pad` carry the hive all year, and PLA creeps
@@ -190,30 +247,100 @@ under a constant load in summer heat: at each inspection, check the 1 mm gap
 between each pad and its cup's rim is still open, and reprint them if it isn't.
 A closed gap lets the rails rest on the cups, so the scale reads low with no
 other sign.
-Print the parts that go inside the hive (the cap, keeper, clip and notch blank)
-in food-safe PLA. PLA boxes are cheap to reprint: in summer heat their lid lugs
+Print the parts that go inside the hive (`cap`, `mesh_frame`, `cable_clip`,
+`notch_keeper` and `notch_blank`) in food-safe PLA, as exported. PLA boxes are cheap to reprint: in summer heat their lid lugs
 slowly relax and the O-ring loses its squeeze, so check the lid still seats
 firmly when you inspect the hive, and reprint the box if it doesn't.
 Start from the Bambu Lab A1 mini 0.20 mm Standard profile with
-4 wall loops, 35% infill and no brim (`box` and `lid` are 175 mm long on a
-180 mm bed). Iron the top surface of `lid` and `junction_lid`, which is their sealing
-face. Print `lid`, `junction_lid` and `cell_pad` as exported (outside face down). Press the heat-set inserts
-into the lid lugs, board posts and clamp towers with a soldering iron before
+4 wall loops, 35% infill and no brim. Iron the top surface of `lid` and
+`junction_lid`, which is their sealing face. Print `lid`, `junction_lid` and `cell_pad` as exported (outside face down). Press the heat-set inserts
+into the lid lugs and board posts with a soldering iron before
 assembly, flush or just below the surface; the lid must sit flat on the lugs.
 
 | Part | Qty |
 | ---- | --- |
 | `box`, `lid`, `junction_box`, `junction_lid` | 1 each |
-| `clamp` | 2 |
 | `foot` (glue into the floor) | 4 |
 | `cell_cup`, `cell_pad` | 4 each |
+| `cap`, `cable_clip`, `notch_keeper`, `notch_blank` | 1 each |
+| `mesh_frame` | 1, and spares |
 | PG9 cable gland, 4-8 mm (load cell cable at both ends, hive cable) | 3 |
 | PG7 cable gland, 3-6.5 mm (solar, cell leads, temperature probes) | 5 |
 | M12 ePTFE breather vent | 2 |
 | M3 x 10 socket head cap screw, stainless | 18 |
 | M3 x 5.7 mm heat-set insert, 4.0 mm hole (e.g. ruthex) | 18 |
-| O-ring, 155 mm OD x 2.4 mm, nitrile (main box) | 1 |
+| O-ring cord, 2.4 mm, nitrile, cut to 470 mm (main box) | 1 |
 | O-ring, 98 mm OD x 2.4 mm, nitrile (junction box) | 1 |
 | Adhesive-lined heatshrink, about 6 mm before shrinking (solar pair, two cell bundles) | 3 |
 | Silica gel sachet | 1 |
-| Removable double-sided mounting strip (battery to floor, e.g. 3M Command) | 1 |
+| Cable tie, up to 4.8 mm wide, at least 150 mm long (battery to cradle) | 1 |
+| Cable tie, 2.5 mm wide and at most 1.1 mm thick (hive cable to hive board) | 1 |
+| 26650 LiFePO4 battery with solder tabs, 2300 mAh or more ([sizing](adr/0013-battery-and-panel-sizing.md)) | 1 |
+| 10 kΩ B3950 NTC thermistor bead with leads, MF52A103F3950 (C13879) | 2 |
+| Plug, DB2EK-7.62-2P (C395887), solar | 1 |
+| Plug, DB2EK-5.08-2P (C395732), battery | 1 |
+| Plug, DB2EK-3.5-8P (C395844), hive cable and load cell cable | 2 |
+| Plug, DB2EK-3.5-4P (C395832), thermistor beads | 1 |
+
+### Putting the main box together
+
+![Main box from above, with the lid off](../case/images/layout-top.png)
+
+The board is shown with the antenna at the top. The battery is under it, so
+fit the battery first.
+
+1. **Box.** With the inserts pressed in, glue the four feet into the floor. Fit
+   the vent, and the glands with their locknuts inside.
+2. **Battery leads.** Solder a lead to each tab, long enough to reach the
+   battery's terminal on the board's left edge. Tape both thermistor beads to
+   the battery, each on its own pair of wires, halfway up its side and about 15 mm
+   either side of the middle, where the cable tie goes. On top they can press on
+   the pins under the board, and underneath they lift the battery. Insulate the tabs and joints.
+3. **Plugs.** Screw the battery's leads into its plug, matching the + and − on
+   the board. Screw the beads into the BATT TEMP plug: one bead to ways 1 and 2,
+   the other to ways 3 and 4, counting from the USB socket. Don't share a wire
+   between the beads.
+4. **Unplug the solar panel** before fitting the battery, now and every time.
+   With the panel connected, a battery plugged in backwards can destroy the
+   board.
+5. **Firmware.** [Install it](setup.md#install-the-firmware) at the desk with
+   the battery plugged in, as USB doesn't power the board. If a new battery gives
+   nothing, power the solar terminal once, from the panel or a 5 V supply, with
+   the battery already in the right way round. The USB socket can't be reached
+   once the board is in the box; later updates go over WiFi. Unplug the solar
+   terminal, then the battery.
+6. **Cradle.** Push the cable tie through the channel under the cradle. Lay the
+   battery in and bring all its leads out at the end nearest the wall with the
+   vent. Pull the tie tight with its head beside the battery, not on top.
+7. **Board.** Trim anything sticking out under it to 2 mm, as the battery sits
+   only 5 mm below. Lower it onto the four posts, clear of the battery's leads,
+   and screw it down with four M3 x 10 screws. Put the silica gel in its tray by
+   the left wall.
+8. **Cables.** If the solar lead is two separate wires, gather them in 30-40 mm of
+   adhesive-lined heatshrink where they pass through the gland, so it seals round
+   them. Thread the solar, hive and load cell cables through their glands
+   and screw them into their plugs. Leave each enough slack inside to pull its
+   plug straight out. The board lists the wire colours; the load cell cable's
+   are also under [Wiring](#wiring).
+9. **Power.** Plug in the battery, the beads, then the hive and load cell
+   cables, and the solar panel last.
+10. **Lid.** Tighten the glands, lay the O-ring in its groove and screw the lid
+    down.
+
+To change the battery, unplug the solar panel, then every other plug, and undo
+the board's four screws.
+
+### Putting the hive board in its cap
+
+Do this once the cable is soldered on, and the board is coated and has its acoustic vent.
+
+1. Trim the wires to 1.4 mm or less above the board, or they hold the cap up.
+2. Put the cable tie through its two slots with the head underneath, below the cable. There is no
+   room for it on top or beside the cable. Trim its tail.
+3. Hold the cap upside down. Slide the board's far edge, opposite the cable, under the wide hook,
+   push it hard against that wall, then press the cable's edge down past the two small hooks. The
+   cable passes between them.
+4. Slide the mesh frame into the slot in the end of the cap, mesh outwards, until it clicks. To take
+   it out, squeeze the two arms that stick out of the slot and pull.
+
+![Hive board in its cap from below, with the mesh frame fitted](../case/images/hive-underside.png)
