@@ -17,14 +17,14 @@ design of record.
   libraries referenced through `${KIPRJMOD}`, so the project opens identically
   on any machine and in CI.
 - Every part carries its LCSC part number for JLCPCB assembly.
-- CI runs `kicad-cli` ERC and DRC and exports each board's Gerbers, parts list, positions and
-  schematic PDF. Tagging a revision publishes them as a GitHub release.
+- CI runs `kicad-cli` ERC and DRC, checks that the case models fit the boards, and exports each
+  board's Gerbers, parts list, positions and schematic PDF. Tagging a revision publishes them as a
+  GitHub release.
 - Agent edits go through Copperpour (an MCP server for KiCad). Schematic
   tools edit the `.kicad_sch` files directly; PCB tools need KiCad running
   with the board open.
 - The case models hold their own copy of each board's outline, holes and terminals.
-  `script/check-main-box.py` and `script/check-hive-parts.py` compare them with the layouts, so run
-  them after changing a board.
+  `script/check-main-box.py` and `script/check-hive-parts.py` compare them with the layouts, in CI too.
 
 Fritzing is retired. The stripboard design, its custom parts, the
 `fzz_nets.py` extractor and the stripboard documentation live on the

@@ -57,8 +57,8 @@ Each board is its own KiCad 10 project, `kicad/main/` and `kicad/hive/`,
 sharing the symbols, footprints and 3D models in `kicad/lib/`. Every part
 carries an `LCSC` field with its JLCPCB part number.
 
-When `kicad/` changes, CI runs ERC and DRC and makes both boards'
-[order files](#order-files), which a PR's run keeps as downloads. DRC fails on
+When `kicad/`, a [case model](#case) or its check changes, CI runs ERC and DRC, checks that the case
+models fit the boards, and makes both boards' [order files](#order-files), which a PR's run keeps as downloads. DRC fails on
 any finding and honours the exclusions saved in each `.kicad_pro`:
 
 ```bash

@@ -81,7 +81,8 @@ pnpm format             # fixes formatting when the first two fail
 CI runs only for what a change touches, and not at all for docs alone.
 `.github/workflows/firmware.yml` runs `esphome config` and `esphome compile` on
 `example.yaml`, with ccache, when `components/`, the YAML or `requirements.txt`
-change. `.github/workflows/kicad.yml` checks both boards when `kicad/` or the order files script changes.
+change. `.github/workflows/kicad.yml` checks both boards, and that the case
+models fit them, when `kicad/`, a case model, a case check or the order files script changes.
 A tag such as `main-rev1` makes it publish that board's order files as a release;
 `docs/development.md` has the steps. Firmware has no releases: device configurations track the default
 branch and use `refresh: always` so nothing is cached.
