@@ -103,7 +103,7 @@ device in Home Assistant with a calibrated scale.
    - Subsequent updates can use **Wirelessly** once connected; see
      [OTA updates](#ota-updates) for how to keep the device awake
 
-There are no releases. The package tracks the default branch, so every install
+Firmware has no releases. The package tracks the default branch, so every install
 picks up the latest firmware.
 
 ## OTA updates

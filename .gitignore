@@ -13,3 +13,6 @@ _autosave-*
 .history/
 node_modules/
 .venv/
+__pycache__/
+/order-files/
+/notes.md

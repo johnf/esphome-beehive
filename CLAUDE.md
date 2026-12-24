@@ -66,22 +66,24 @@ esphome logs example.yaml
 ## Checks
 
 Run all of these before finishing any change, and fix what they find. Lefthook
-runs the first three on commit and fails rather than fixing; CI runs none of
-them. `setup-dev.sh` installs the tools; `docs/development.md` explains them.
+runs the first three on commit and fails rather than fixing; CI runs only the
+compile and the script's tests. `setup-dev.sh` installs the tools; `docs/development.md` explains them.
 
 ```bash
 pnpm lint:ruff          # Ruff, with ESPHome's rules
 pnpm lint:clang-format  # clang-format, with ESPHome's .clang-format
 pnpm lint:clang-tidy    # clang-tidy with the real build's flags; needs one esphome compile first
 .venv/bin/esphome compile example.yaml
+python3 -m unittest discover script  # the order files script, when it or kicad/ changes; needs kicad-cli
 pnpm format             # fixes formatting when the first two fail
 ```
 
 CI runs only for what a change touches, and not at all for docs alone.
 `.github/workflows/firmware.yml` runs `esphome config` and `esphome compile` on
 `example.yaml`, with ccache, when `components/`, the YAML or `requirements.txt`
-change. `.github/workflows/kicad.yml` checks both boards when `kicad/` changes.
-There are no releases: device configurations track the default
+change. `.github/workflows/kicad.yml` checks both boards when `kicad/` or the order files script changes.
+A tag such as `main-rev1` makes it publish that board's order files as a release;
+`docs/development.md` has the steps. Firmware has no releases: device configurations track the default
 branch and use `refresh: always` so nothing is cached.
 
 ## Development
@@ -101,6 +103,7 @@ components/
 beehive-monitor.yaml  # Main ESPHome package configuration
 example.yaml          # Device config used for local builds and CI
 script/clang-tidy.py  # clang-tidy with the ESP32-S3 build's flags
+script/order_files.py # Makes a board's order files, for CI and releases
 dashboard.yaml        # Home Assistant dashboard (paste into raw config editor)
 case/                 # OpenSCAD boxes and hive parts, and exported STLs
   scale.scad          # Load cell cups and pads, junction box, the scale under the paver
@@ -123,10 +126,9 @@ schematic.
 
 Edit KiCad files only through the Copperpour MCP tools, never as text. Both
 projects reference `kicad/lib/` via `${KIPRJMOD}/../lib/`. Every part carries
-an `LCSC` field with its JLCPCB part number. CI runs ERC and DRC and exports the
-schematic PDF and BOM for both boards. DRC fails on any finding and honours
-the exclusions saved in each `.kicad_pro` (exclude benign findings in the GUI
-DRC dialog):
+an `LCSC` field with its JLCPCB part number. CI runs ERC and DRC and makes both
+boards' order files. DRC fails on any finding and honours the exclusions saved in
+each `.kicad_pro` (exclude benign findings in the GUI DRC dialog):
 
 ```bash
 (

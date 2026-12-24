@@ -3,8 +3,10 @@ name: KiCad
 on:
   push:
     branches: [main]
+    tags: ["main-rev*", "hive-rev*"]
     paths: &paths
       - kicad/**
+      - script/*order_files.py
       - .github/workflows/kicad.yml
   pull_request:
     paths: *paths
@@ -12,7 +14,10 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+permissions:
+  contents: read
 
 jobs:
   kicad:
@@ -22,7 +27,7 @@ jobs:
       options: --user root
     strategy:
       matrix:
-        board: [main, hive]
+        board: ${{ fromJSON(github.ref_type != 'tag' && '["main", "hive"]' || startsWith(github.ref_name, 'main-') && '["main"]' || '["hive"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -44,10 +49,16 @@ jobs:
           -o drc.rpt kicad/${{ matrix.board }}/beehive-${{ matrix.board }}.kicad_pcb
           || { cat drc.rpt; exit 1; }
 
-      - name: Export schematic and BOM
-        run: |
-          kicad-cli sch export pdf -o beehive-${{ matrix.board }}.pdf kicad/${{ matrix.board }}/beehive-${{ matrix.board }}.kicad_sch
-          kicad-cli sch export bom --exclude-dnp --fields Value,Reference,Footprint,LCSC --labels Comment,Designator,Footprint,LCSC --group-by LCSC --ref-range-delimiter '' -o beehive-${{ matrix.board }}-bom.csv kicad/${{ matrix.board }}/beehive-${{ matrix.board }}.kicad_sch
+      - name: Test the order files script
+        if: github.ref_type != 'tag'
+        run: python3 -m unittest discover script
+
+      - name: Make the order files
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: >
+          python3 script/order_files.py ${{ matrix.board }} order-files
+          --notes notes.md ${TAG:+--tag "$TAG"}
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -56,5 +67,51 @@ jobs:
           path: |
             erc.rpt
             drc.rpt
-            beehive-${{ matrix.board }}.pdf
-            beehive-${{ matrix.board }}-bom.csv
+            order-files/
+            notes.md
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: kicad
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: Check the tagged commit is on main
+        run: |
+          status=$(gh api "repos/$GH_REPO/compare/main...$GITHUB_SHA" --jq .status)
+          if [[ $status != behind && $status != identical ]]; then
+            echo "::error::$TAG isn't on main"
+            exit 1
+          fi
+
+      - name: Check the revision hasn't been published
+        run: |
+          draft=$(gh release list --limit 1000 --json tagName,isDraft --jq '.[] | select(.tagName == env.TAG) | .isDraft')
+          if [[ $draft == true ]]; then
+            echo "::error::An interrupted run left a draft of $TAG. Delete the draft, then run this again."
+            exit 1
+          elif [[ -n $draft ]]; then
+            echo "::error::$TAG is already published. Give the board a new revision."
+            exit 1
+          fi
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: kicad-*
+          merge-multiple: true
+
+      - name: Publish the release
+        run: |
+          if [[ $(gh api "repos/$GH_REPO/commits/tags/$TAG" --jq .sha) != "$GITHUB_SHA" ]]; then
+            echo "::error::$TAG has moved since this run started"
+            exit 1
+          fi
+          printf '\nMade from commit %s.\n' "$GITHUB_SHA" >> notes.md
+          board=${TAG%%-*}
+          gh release create "$TAG" --verify-tag --prerelease \
+            --title "${board^} board, revision ${TAG#*-rev}" --notes-file notes.md order-files/*

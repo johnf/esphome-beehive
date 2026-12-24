@@ -2,7 +2,9 @@
 
 The monitor is two PCBs that JLCPCB makes and assembles, a scale under the hive, temperature probes
 and a printed case. The boards are drawn in [`kicad/`](../kicad/) but not yet ordered or tested, and
-the [ADRs](adr/) explain the design. This guide covers the scale and the probes, which are current,
+the [ADRs](adr/) explain the design. Once a board's revision is published, its order files are on the
+[releases page](https://github.com/johnf/esphome-beehive/releases). A pre-release is a revision that
+nobody has confirmed works yet. This guide covers the scale and the probes, which are current,
 and the main box, which still fits the stripboards. The stripboard build on the
 [`stripboard`](https://github.com/johnf/esphome-beehive/tree/stripboard) branch is the one that has
 been deployed.
