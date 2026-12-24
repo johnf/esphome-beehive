@@ -304,7 +304,9 @@ fit the battery first.
    With the panel connected, a battery plugged in backwards can destroy the
    board.
 5. **Firmware.** [Install it](setup.md#install-the-firmware) at the desk with
-   the battery plugged in, as USB doesn't power the board. If a new battery gives
+   the battery plugged in, as USB doesn't power the board. A USB plug wider than
+   14 mm may not fit beside the BATT TEMP plug: use a slimmer cable, or unplug
+   BATT TEMP while you install, then plug it back in. If a new battery gives
    nothing, power the solar terminal once, from the panel or a 5 V supply, with
    the battery already in the right way round. The USB socket can't be reached
    once the board is in the box; later updates go over WiFi. Unplug the solar
