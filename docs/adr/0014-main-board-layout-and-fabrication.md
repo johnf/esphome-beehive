@@ -14,8 +14,10 @@ main box is built around it afterwards. The hive board's size, layers and finish
   the cheapest for runs of 1-10 boards built from LCSC stock in October 2026.
 - **Assembly:** Standard, because JLCPCB doesn't assemble the ESP32-S3-WROOM-1 module on its cheaper
   Economic service. Its quote page switched to Standard for that reason on 27 December 2026. By its
-  published fees that adds roughly A$40 to an order of two assembled boards. Standard also needs edge
-  rails, which JLCPCB leaves on unless asked, and parts hang over three of this board's edges.
+  published fees that adds roughly A$40 to an order of two assembled boards. Standard also needs
+  boards of at least 70 × 70 mm with edge rails, so JLCPCB adds a 5 mm rail along the top and bottom
+  edges, making 92 × 75 mm. The module's antenna lies over the top rail and the cable plugs need the
+  bottom edge clear, so JLCPCB has to remove both, which is an option in the order.
 - **Size:** the main board is about 92 × 65 mm, because the main box is built around it and has to
   hold the battery too. That puts an M3 hole in each corner and leaves room to probe and rework the
   first boards. Rejected:

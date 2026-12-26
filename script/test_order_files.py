@@ -157,6 +157,7 @@ class NotesTest(unittest.TestCase):
         self.assertIn("| Thickness | 1.6 mm |", main)
         self.assertIn("| Finish | ENIG |", main)
         self.assertIn("| Smallest via hole | 0.3 mm |", main)
+        self.assertIn("| Confirm production file | yes |", main)
         hive = order_files.release_notes(
             "hive", "1", order_files.board_files("hive")[1]
         )
