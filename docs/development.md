@@ -70,11 +70,9 @@ any finding and honours the exclusions saved in each `.kicad_pro`:
 )
 ```
 
-### Ordering
-
-JLCPCB makes and assembles each board as its own order. Get a fresh quote first.
-
 ### Order files
+
+[Ordering the boards](ordering.md) covers ordering from JLCPCB and publishing a revision.
 
 `script/order_files.py` makes one board's order files: a zip of the Gerbers and
 drill files, the parts list, the positions and the schematic PDF. It needs only
@@ -87,33 +85,12 @@ python3 -m unittest discover script  # tests the script
 ```
 
 JLCPCB's library turns or centres some parts differently from our footprints. The script allows for
-the ones listed in its `LIBRARY_DIFFERENCES`, which came from JLCPCB's placement preview of the main
-board. When a new part looks wrong in the preview, add it there.
+the ones listed in its `LIBRARY_DIFFERENCES`, which came from JLCPCB's placement previews.
+When a new part looks wrong in the preview, add it there.
 
 The parts list and positions leave out the unfitted parts. The hive board's
 spare buffer (U3) mustn't be fitted while R2 is, because R2 joins its input to
 its output.
-
-### Publishing a revision
-
-Each board has its own revisions, published as
-[releases](https://github.com/johnf/esphome-beehive/releases) named after the
-"REV" text printed on it. Once a board on `main` is ready to order, tag it:
-
-```bash
-git fetch
-git tag main-rev1 origin/main  # or hive-rev1
-git push origin main-rev1
-```
-
-CI checks the board and publishes its order files as a pre-release. It refuses
-if ERC or DRC fails, the commit isn't on `main`, the revision is already
-published, or the tag doesn't match the revision in the schematic, in the PCB
-file and in the printed text. Clear the pre-release mark by hand once a board
-made from the files works.
-
-A published revision never changes, even if it was never ordered. Before
-changing the board again, raise the revision in all three places.
 
 ## Case
 
