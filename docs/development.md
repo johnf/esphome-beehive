@@ -86,6 +86,10 @@ python3 script/order_files.py main order-files --notes notes.md
 python3 -m unittest discover script  # tests the script
 ```
 
+JLCPCB's library turns or centres some parts differently from our footprints. The script allows for
+the ones listed in its `LIBRARY_DIFFERENCES`, which came from JLCPCB's placement preview of the main
+board. When a new part looks wrong in the preview, add it there.
+
 The parts list and positions leave out the unfitted parts. The hive board's
 spare buffer (U3) mustn't be fitted while R2 is, because R2 joins its input to
 its output.
