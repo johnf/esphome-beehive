@@ -123,6 +123,15 @@ class ExportTest(unittest.TestCase):
             with self.subTest(designator):
                 self.assertEqual(placed[designator], expected)
 
+    def test_microphone_matches_jlcpcb_library(self):
+        order_files.export_positions(order_files.board_files("hive")[1], self.output)
+        with self.output.open(encoding="utf-8", newline="") as file:
+            rows = {row["Designator"]: row for row in csv.DictReader(file)}
+        microphone = rows["MK1"]
+        self.assertAlmostEqual(float(microphone["Mid X"]), 120)
+        self.assertAlmostEqual(float(microphone["Mid Y"]), -110.9)
+        self.assertAlmostEqual(float(microphone["Rotation"]), 0)
+
     def test_parts_list_leaves_out_unfitted_parts(self):
         order_files.export_parts_list(order_files.board_files("hive")[0], self.output)
         with self.output.open(encoding="utf-8", newline="") as file:
@@ -162,4 +171,4 @@ class NotesTest(unittest.TestCase):
             "hive", "1", order_files.board_files("hive")[1]
         )
         self.assertIn("| Layers | 2 |", hive)
-        self.assertIn("| Thickness | 1.0 mm |", hive)
+        self.assertIn("| Thickness | 1.6 mm |", hive)

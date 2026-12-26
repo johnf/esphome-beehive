@@ -13,7 +13,6 @@ import zipfile
 ROOT = Path(__file__).resolve().parent.parent
 
 CHECKS = {
-    "Depanel boards and edge rail before delivery": "yes",
     "Confirm production file": "yes",
     "Confirm parts placement": "yes",
 }
@@ -23,11 +22,13 @@ SETTINGS = {
         "Colour": "green",
         "Assembly": "Standard, top side",
         "Edge rails/fiducials": "added by JLCPCB, along the top and bottom edges",
+        "Depanel boards and edge rail before delivery": "yes",
         **CHECKS,
     },
     "hive": {
-        "Colour": "any",
-        "Assembly": "Standard, both sides, in a panel of at least 70 × 70 mm",
+        "Colour": "green",
+        "Assembly": "Economic, top side, as a single board",
+        "Tooling holes": "added by JLCPCB",
         **CHECKS,
     },
 }
@@ -53,6 +54,7 @@ LIBRARY_DIFFERENCES = {
     "ESP32-S3-WROOM-1-N8R2": (0, 0, 3.77),
     "FS8205A": (180, 0, 0),
     "HY2112-CB": (180, 0, 0),
+    "IM73D122": (90, -0.42, 0),
     "INA226": (270, 0, 0),
     "MAX17260": (270, 0, 0),
     "NAU7802": (270, 0, 0),

@@ -1,6 +1,6 @@
 """Check the hive parts model against the hive board's KiCad layout, and that nothing overlaps.
 
-Compares the outline, thickness, cable pads and slots, sound hole and tall parts, then has OpenSCAD
+Compares the outline, thickness, cable pads, slots, sound hole and tall parts, then has OpenSCAD
 intersect the parts with the board, cable and hive, using the outer size of each part in KiCad's 3D
 export of the board.
 """
@@ -20,6 +20,11 @@ def main():
         "thickness": board["thickness"],
         "cable pads": [pad["at"] for pad in cable if pad["name"]],
         "tie slots": [pad["at"] + pad["size"] for pad in cable if not pad["name"]],
+        "air slots": [
+            pad["at"] + pad["size"][::-1]
+            for pad in footprints["U4"]["pads"]
+            if not pad["name"]
+        ],
         "sound hole": [
             pad["at"] for pad in footprints["MK1"]["pads"] if not pad["name"]
         ],

@@ -185,13 +185,13 @@ python3 script/check-hive-parts.py
 
 It fails if:
 
-- the board's outline, thickness, cable pads, tie slots, sound hole or tall parts differ from the
+- the board's outline, thickness, cable pads, slots, sound hole or tall parts differ from the
   KiCad layout
 - the cap is high enough to lift the excluder, or rests on a part at its tallest plus its solder
 - anything overlaps, with the top bars at their closest, 8 mm apart: the parts, board, every part in
   KiCad's 3D export of it, vent, cable, cable tie, top bars, notched wall and excluder
-- the mesh frame covers the air path to the microphone or the SHT40, can press on either when tipped
-  in its slot, or hits something as it slides out with the board in the cap
+- the mesh frame covers the air path to the microphone or the SHT40's slots, can press on the vent when
+  tipped in its slot, or hits something as it slides out with the board in the cap
 - a gap round or through the mesh would let a bee in
 - the keeper or blank stands above the rim, or leaves a hole in it
 

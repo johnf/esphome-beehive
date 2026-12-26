@@ -223,7 +223,7 @@ bars and leaves through a notch in the back wall.
 ![Hive board, cable clip and keeper in place, with the blank beside them](../case/images/hive-in-place.png)
 
 You need ten frames pushed together, a flat queen excluder, and at least 5 mm between the top bars
-and the box's rim. Lay a straight edge across the rim to measure it. The cap stands 3.6 mm above the
+and the box's rim. Lay a straight edge across the rim to measure it. The cap stands 4.2 mm above the
 top bars, or a little more if the board and its parts are at the thick end of their tolerances. With
 less than 5 mm, cut shallow rebates for the cap in the two centre top bars.
 
@@ -261,8 +261,9 @@ of the back wall in line with the gap between the two centre frames.
 3. Free the cap from the top bars with the hive tool. Lift the board and cable out together, holding
    the cable right behind the cap, and hang them over the back wall. The clip stays on the cable.
 4. Squeeze the mesh frame's two arms together and slide it out. The board stays in the cap. Look at
-   the humidity sensor and the microphone's vent without touching them. If either is sealed over with
-   propolis, it reads wrongly and needs replacing.
+   the microphone's vent, without touching it, and the humidity sensor's two air slots. If the vent
+   is sealed over with propolis, the microphone reads wrongly and needs replacing. If a slot is
+   blocked, unclip the cap and clear it, without touching the sensor between the slots.
 5. Scrape wax and propolis off the frame's mesh, or use a new `mesh_frame` if it's blocked. Slide it
    in until it clicks.
 6. After the inspection, push the frames back together, scrape the two centre bars, and
