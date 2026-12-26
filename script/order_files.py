@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import math
 from pathlib import Path
 import re
 import subprocess
@@ -14,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SETTINGS = {
     "main": {
         "Colour": "green",
-        "Assembly": "Economic, top side",
+        "Assembly": "Standard, top side",
     },
     "hive": {
         "Colour": "any",
@@ -28,6 +29,27 @@ POSITION_COLUMNS = {
     "PosY": "Mid Y",
     "Rot": "Rotation",
     "Side": "Layer",
+}
+
+# How JLCPCB's library differs from our footprints: degrees anticlockwise, then
+# millimetres right and down before the footprint is rotated.
+LIBRARY_DIFFERENCES = {
+    "AO3400A": (180, 0, 0),
+    "AO3401A": (180, 0, 0),
+    "BQ25185": (270, 0, 0),
+    "DB2ERC-3.5-4P": (0, 5.25, 0),
+    "DB2ERC-3.5-8P": (0, 12.25, 0),
+    "DB2ERC-5.08-2P": (0, 2.54, 0),
+    "DB2ERC-7.62-2P": (0, 3.81, 0),
+    "ESP32-S3-WROOM-1-N8R2": (0, 0, 3.77),
+    "FS8205A": (180, 0, 0),
+    "HY2112-CB": (180, 0, 0),
+    "INA226": (270, 0, 0),
+    "MAX17260": (270, 0, 0),
+    "NAU7802": (270, 0, 0),
+    "SRV05-4": (270, 0, 0),
+    "TPD4E1U06": (180, 0, 0),
+    "TYPE-C 16PIN 2MD(073)": (0, 0, -1.26),
 }
 
 
@@ -121,17 +143,34 @@ def export_parts_list(schematic, output):
         sys.exit(f"These parts have no LCSC number: {', '.join(unnumbered)}")
 
 
+def match_library(row):
+    turn, right, down = LIBRARY_DIFFERENCES.get(row["Val"], (0, 0, 0))
+    rotation = float(row["Rot"])
+    angle = math.radians(rotation)
+    x = float(row["PosX"]) + right * math.cos(angle) + down * math.sin(angle)
+    y = float(row["PosY"]) + right * math.sin(angle) - down * math.cos(angle)
+    return {
+        **row,
+        "PosX": f"{x:.6f}",
+        "PosY": f"{y:.6f}",
+        "Rot": f"{(rotation + turn) % 360:.6f}",
+    }
+
+
 def export_positions(pcb, output):
     kicad(
         *("pcb", "export", "pos", "--exclude-dnp", "--format", "csv", "--units", "mm"),
         *("-o", output, pcb),
     )
     with output.open(encoding="utf-8", newline="") as file:
-        header, *rows = csv.reader(file)
+        reader = csv.DictReader(file)
+        rows = [match_library(row) for row in reader]
     with output.open("w", encoding="utf-8", newline="") as file:
-        csv.writer(file).writerows(
-            [[POSITION_COLUMNS.get(column, column) for column in header], *rows]
+        writer = csv.writer(file)
+        writer.writerow(
+            [POSITION_COLUMNS.get(column, column) for column in reader.fieldnames]
         )
+        writer.writerows(row.values() for row in rows)
 
 
 def release_notes(board, revision, pcb):
@@ -154,9 +193,9 @@ While this is marked as a pre-release, nobody has confirmed that a board made fr
 |---|---|
 {table}
 
-**Before paying, check every part's position and rotation in JLCPCB's preview.** Its library can \
-place a part differently from KiCad's. Look at the screw terminals first: their positions here are \
-pin 1's, not the middle of the part.
+**Before paying, check every part's position and rotation in JLCPCB's preview.** The positions \
+already allow for the differences we know of between its library and KiCad's, but the library can \
+change.
 """
 
 

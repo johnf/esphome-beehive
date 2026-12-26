@@ -12,6 +12,10 @@ main box is built around it afterwards. The hive board's size, layers and finish
 
 - **Fabrication:** JLCPCB fabricates and assembles everything, through-hole parts included. It was
   the cheapest for runs of 1-10 boards built from LCSC stock in October 2026.
+- **Assembly:** Standard, because JLCPCB doesn't assemble the ESP32-S3-WROOM-1 module on its cheaper
+  Economic service. Its quote page switched to Standard for that reason on 27 December 2026. By its
+  published fees that adds roughly A$40 to an order of two assembled boards. Standard also needs edge
+  rails, which JLCPCB leaves on unless asked, and parts hang over three of this board's edges.
 - **Size:** the main board is about 92 × 65 mm, because the main box is built around it and has to
   hold the battery too. That puts an M3 hole in each corner and leaves room to probe and rework the
   first boards. Rejected:
@@ -32,15 +36,15 @@ main box is built around it afterwards. The hive board's size, layers and finish
 - **Layers:** the main board has four: parts and tracks on top, an unbroken ground plane with no
   tracks on the first inner layer, 3.3 V and the other supplies on the second, and crossing tracks
   with a ground fill on the bottom. Under the NAU7802 the second inner layer is ground too. Parts go
-  on the top only, which keeps JLCPCB's cheaper Economic assembly, and vias are 0.3 mm or larger,
-  because 0.2 mm adds US$37 or more an order. Rejected:
+  on the top only, because assembling both sides doubles JLCPCB's setup and stencil fees, and vias
+  are 0.3 mm or larger, because 0.2 mm adds US$37 or more an order. Rejected:
   - Two layers: every track that crosses another would cut the ground plane between the buck-boost
     and the NAU7802's 16 µV per kg signal, and a noisy scale means a second order. It saves only
     US$6-10 on five 72 × 56 mm boards (JLCPCB, 22 December 2026, normal build time), and nothing on
     assembly.
 - **Thickness and finish:** 1.6 mm thick, and green, with an ENIG finish: gold over nickel. ENIG
-  leaves the pads flat under the charger and fuel gauge, whose 0.4 mm pitch is the finest Economic
-  assembly takes, and keeps bare test pads from corroding in a damp box. Rejected:
+  leaves the pads flat under the charger and fuel gauge, whose pitch is only 0.4 mm, and keeps bare
+  test pads from corroding in a damp box. Rejected:
   - Lead-free HASL: US$13.20 for five bare boards against US$25.30 (JLCPCB, 23 December 2026, 92 ×
     65 mm), but its pads are uneven, and a bad joint under a chip is hard to see.
   - 1.2 mm: the same price, but it flexes more as plugs go in. 2.0 mm costs US$88 with ENIG.

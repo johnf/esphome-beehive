@@ -101,6 +101,28 @@ class ExportTest(unittest.TestCase):
         self.assertIn("U4", designators)
         self.assertNotIn("U3", designators)
 
+    def test_positions_match_jlcpcb_library(self):
+        order_files.export_positions(order_files.board_files("main")[1], self.output)
+        with self.output.open(encoding="utf-8", newline="") as file:
+            placed = {
+                row["Designator"]: tuple(
+                    round(float(row[column]), 2)
+                    for column in ("Mid X", "Mid Y", "Rotation")
+                )
+                for row in csv.DictReader(file)
+            }
+        for designator, expected in {
+            "J1": (115.71, -105.2, 0),
+            "J2": (109.9, -93.74, 270),
+            "J6": (104.91, -62.9, 270),
+            "U5": (118.6, -88.4, 270),
+            "U7": (152, -60.52, 0),
+            "U8": (169.3, -89, 0),
+            "R1": (135.5, -99.4, 0),
+        }.items():
+            with self.subTest(designator):
+                self.assertEqual(placed[designator], expected)
+
     def test_parts_list_leaves_out_unfitted_parts(self):
         order_files.export_parts_list(order_files.board_files("hive")[0], self.output)
         with self.output.open(encoding="utf-8", newline="") as file:
