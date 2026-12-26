@@ -33,7 +33,8 @@ The stripboard build, its wiring and its firmware live on the
 ## Getting started
 
 1. [Build it](docs/building.md): the scale, the temperature probes and the
-   case. The boards come once they are tested.
+   case. The boards come once they are tested, and
+   [ordering them](docs/ordering.md) has its own guide.
 2. [Set it up](docs/setup.md): install the firmware with ESPHome, add it to Home
    Assistant and calibrate the scale.
 3. [Use it](docs/using.md): what each sensor means, the dashboard, alerts and

@@ -1,7 +1,7 @@
 # ESP32 Beehive Monitor
 
 ESPHome-based beehive monitoring system. [README.md](README.md) is the landing
-page; building, setup, use, how it works and development are in `docs/`.
+page; ordering, building, setup, use, how it works and development are in `docs/`.
 
 ## How we work
 
@@ -84,7 +84,7 @@ CI runs only for what a change touches, and not at all for docs alone.
 change. `.github/workflows/kicad.yml` checks both boards, and that the case
 models fit them, when `kicad/`, a case model, a case check or the order files script changes.
 A tag such as `main-rev1` makes it publish that board's order files as a release;
-`docs/development.md` has the steps. Firmware has no releases: device configurations track the default
+`docs/ordering.md` has the steps. Firmware has no releases: device configurations track the default
 branch and use `refresh: always` so nothing is cached.
 
 ## Development
@@ -114,7 +114,7 @@ case/                 # OpenSCAD boxes and hive parts, and exported STLs
   hive-parts.scad     # Hive board's cap, mesh frame and cable clip, and the notch's keeper and blank
   scale.scad          # Load cell cups and pads, junction box, the scale under the paver
   explore/            # Models for research, created when a research doc needs one
-docs/                 # building, setup, using, how-it-works, development
+docs/                 # ordering, building, setup, using, how-it-works, development
   adr/                # Architecture decision records
   research/           # Literature reviews and options compared
   datasheets/         # Datasheets for the parts the ADRs name, with an index
@@ -149,7 +149,8 @@ Where things go:
 
 - `README.md`: a short landing page for someone who will order the boards and
   use the monitor in Home Assistant. It links to everything else.
-- `docs/building.md`, `setup.md`, `using.md`: that person's journey.
+- `docs/ordering.md`, `building.md`, `setup.md`, `using.md`: that person's journey. The settings to
+  order each board with are in `script/order_files.py`, not in `ordering.md`.
 - `docs/how-it-works.md`: what the device and `bee_audio` do.
 - `docs/development.md`: building firmware, KiCad checks, case exports.
 - `docs/adr/`: why. Design rationale goes here, not in the other docs.
