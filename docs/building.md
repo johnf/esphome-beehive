@@ -145,6 +145,12 @@ pair twisted right up to the screws. The hive cable's plug is identical, so chec
 the label before plugging either in; swapping them does no damage, but nothing
 reads.
 
+> [!WARNING]
+> Don't let the blue (E+) and white-blue (E−) wires touch. They are side by side
+> in the plug, and a short between them burns out a resistor on the main board
+> (R24, 10 Ω), so the scale stops reading until it's replaced. Before plugging
+> in, measure between the two with a multimeter: it should read over 500 Ω.
+
 ## Case
 
 `case/beehive-case.scad` is a parametric OpenSCAD model of the main box, with
