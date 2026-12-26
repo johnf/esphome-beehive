@@ -1,0 +1,6 @@
+(version 1)
+
+(rule "Ground pour away from bare live pads"
+  (condition "A.Type == 'Zone' && B.Type == 'Pad' && (B.memberOfFootprint('J1') || B.memberOfFootprint('J2') || B.memberOfFootprint('TP*'))")
+  (layer outer)
+  (constraint clearance (min 0.5mm)))

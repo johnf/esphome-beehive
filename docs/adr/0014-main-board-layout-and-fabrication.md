@@ -59,6 +59,10 @@ main box is built around it afterwards. The hive board's size, layers and finish
   - A 0 Ω link after the buck-boost, to isolate it or measure the module's sleep current: a meter in
     the battery lead reads the whole board's, and lifting the load monitor's shunt cuts the
     buck-boost's input.
+- **Bare pads:** on the outer layers, the copper pours stay 0.5 mm from the solar and battery
+  terminals and the test points, against 0.2 mm elsewhere. Those pads are always bare and often live,
+  and condensation in the box could slowly grow a short across a narrower gap. A custom rule in
+  `beehive-main.kicad_dru` enforces it.
 - **Module's ground pad:** it takes 0.3 mm holes. KiCad's stock footprint has 0.2 mm ones.
 
 ## Consequences
