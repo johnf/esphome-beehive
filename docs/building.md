@@ -201,7 +201,8 @@ and out of the back wall ([ADR 0007](adr/0007-hive-sensors-on-the-centre-top-bar
 
 - `cap` covers the board's top side. Its walls stand on the top bars with the board, and small hooks
   in the gap keep the board from falling out when it's lifted.
-- `mesh_frame` keeps bees off the microphone and the humidity sensor, which face down into the gap.
+- `mesh_frame` keeps bees off the microphone's vent and the humidity sensor's two air slots, which
+  open into the gap.
   The mesh is printed as part of it. It slides into the end of the cap and clicks, and comes out
   again with the board still in the cap, so print a few spares.
 - `cable_clip` holds the cable up in the gap, halfway to the wall.
@@ -210,7 +211,7 @@ and out of the back wall ([ADR 0007](adr/0007-hive-sensors-on-the-centre-top-bar
 
 ![Section along the gap, with the cable on the left](../case/images/hive-section.png)
 
-The cap stands 3.6 mm above the top bars: 1.0 mm of board, 1.6 mm for its parts and 1.0 mm of
+The cap stands 4.2 mm above the top bars: 1.6 mm of board, 1.6 mm for its parts and 1.0 mm of
 plastic. The tallest parts can be 1.45 mm, and about 0.1 mm of solder leaves 0.05 mm to spare. A board
 at the thick end of its tolerance uses that up and lifts the cap about 0.1 mm off the bars, which
 does no harm: the limit is 5 mm.
@@ -236,8 +237,8 @@ Before printing the hive parts, measure these and compare them with the variable
   the cap's small hooks reach under it
 - the height of its two ESD arrays, the tallest parts, above the board, which must
   be no more than 1.6 mm (`esd_arrays`, `solder_t`)
-- how far the humidity sensor and the acoustic vent stand out underneath (`sht40`, `vent`). The
-  vent's 0.5 mm is a guess, as Gore's datasheet wasn't available
+- how far the acoustic vent stands out underneath (`vent`). The 0.5 mm is a guess, as Gore's
+  datasheet wasn't available
 - the cable's jacket, which must be no more than 5.5 mm across (`jacket_d`)
 - the narrowest gap between the two centre top bars, which must be at least 8 mm (`gap_min`)
 

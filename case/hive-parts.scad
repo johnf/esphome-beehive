@@ -33,7 +33,7 @@ excluder_t = 2;
 // Measured from the bottom left corner, seen from above with the cable leaving at the bottom.
 // script/check-hive-parts.py compares these with kicad/hive.
 board = [40, 30];
-layout_t = 1;
+layout_t = 1.6;
 board_t = layout_t;         // the real board's, once measured
 real_len = board[1];        // the real board's, once measured, from the cable edge to the far edge
 sound_hole = [20, 18];
@@ -44,7 +44,9 @@ tie_slot = [1.5, 3];
 esd_arrays = [[[12.5, 10], [2.9, 2.8, 1.45]], [[27.5, 11], [2.8, 2.9, 1.45]]];
 microphone = [[20, 18.68], [3, 4, 1.3]];
 sht40 = [[20, 25.8], [1.6, 1.6, 0.73]];
-sht40_opening = 0.7;
+air_slots = [[18.1, 25.8], [21.9, 25.8]];
+air_slot = [1.2, 4];
+air_path = 0.5;             // clear width wanted straight up through the mesh and each slot
 
 solder_t = 0.1;             // lifts a part off the board
 vent = [6, 0.5];            // the acoustic vent, with room for the 6 mm size and an off-centre one
@@ -83,11 +85,11 @@ frame_clr = 0.2;
 frame_w = 7.4;
 frame_wall = 1.2;
 frame_y = 13;               // clears the cable's wires
-frame_top = -1.4;           // clear of the sensors, and too narrow a gap for a bee
+frame_top = -1.4;           // clear of the vent, and too narrow a gap for a bee
 frame_bottom = -4;
 mesh_t = 0.8;
 mesh_rib = 0.6;
-mesh_pitch = 2.6;           // a third of the distance between the sensors, so each has an opening below it
+mesh_pitch = 2.6;           // a third of the distance from the microphone to the SHT40, so there are openings below the sound hole and the slots
 chamber_end = 31;
 tongue_land = 0.4;
 tongue_flare = 1;
@@ -124,6 +126,7 @@ back_outside = back_inside - hive_wall;
 clip_y = back_inside / 2;
 notch_cable = -notch[1] + jacket_d / 2;               // cable's centre below the rim
 notch_plug = [notch[0] - notch_clr, hive_wall - rebate_w];
+top_parts = concat(esd_arrays, [microphone, sht40]);
 
 /* ---------- Helpers ---------- */
 
@@ -270,15 +273,19 @@ module in_notch() {
 
 /* ---------- What the parts fit round ---------- */
 
+module slots(centres, size) {
+  for (c = centres) translate([c[0], c[1], -1]) linear_extrude(board_t + 2) hull()
+    for (d = [-1, 1]) translate([0, d * (size[1] - size[0]) / 2]) circle(d = size[0]);
+}
+
 module board_model() {
   color("seagreen") difference() {
     cube([board[0], board[1], board_t]);
     translate(sound_hole) translate([0, 0, -1]) cylinder(d = 0.8, h = board_t + 2);
-    for (s = tie_slots) translate([s[0], s[1], -1]) linear_extrude(board_t + 2) hull()
-      for (d = [-1, 1]) translate([0, d * (tie_slot[1] - tie_slot[0]) / 2]) circle(d = tie_slot[0]);
+    slots(tie_slots, tie_slot);
+    slots(air_slots, air_slot);
   }
-  color("dimgray") for (p = concat(esd_arrays, [microphone])) box_at(p[0], p[1] + [0, 0, solder_t + eps], board_t - eps);
-  color("dimgray") box_at(sht40[0], sht40[1] + [0, 0, solder_t], -sht40[1][2] - solder_t);
+  color("dimgray") for (p = top_parts) box_at(p[0], p[1] + [0, 0, solder_t + eps], board_t - eps);
   color("silver") for (p = cable_pads) translate([p[0], p[1], 0]) cylinder(d = 1.3, h = board_t + joint_h);
 }
 
@@ -364,7 +371,7 @@ module clip_in_hive() {
 
 /* ---------- Checks ---------- */
 
-tallest = max([for (p = concat(esd_arrays, [microphone])) p[1][2]]);
+tallest = max([for (p = top_parts) p[1][2]]);
 stack_margin = parts_h - tallest - solder_t;
 echo(str("Room above the tallest part: ", stack_margin, " mm"));
 assert(cap_h < top_space_min, "the cap can lift the excluder off the rim");
@@ -379,17 +386,15 @@ assert(near_hold > 0 && near_hold <= 0.2, "the near hooks don't hold the board, 
 assert(abs(real_len - board[1]) <= 0.3, "the board is too long or too short for the cap");
 assert(far_hook > cap_clr + 0.3, "the far hook doesn't reach under the board");
 
-// Tipped as far as its slot lets it, the frame stays off the sensors and still keeps bees out
+// Tipped as far as its slot lets it, the frame stays off the vent and still keeps bees out
 tip = 2 * frame_clr / slot_len;
 function rise(y) = frame_clr + tip * (slot_y - y);
-sensor_drop = sht40[1][2] + solder_t;
-assert(-frame_top - rise(sht40[0][1] - sht40[1][1] / 2) > sensor_drop, "the frame can press on the SHT40");
 assert(-frame_top - rise(sound_hole[1] - vent[0] / 2) > vent[1], "the frame can press on the vent");
 bee = 3;
 assert(-frame_top + rise(frame_y) < bee, "a bee fits between the frame and the board");
 assert(mesh_pitch - mesh_rib < bee, "a bee fits through the mesh");
 assert(catch > frame_clr && catch - frame_clr < arm_slit[1], "the frame doesn't catch, or can't be released");
-assert(frame_y < sound_hole[1] - vent[0] / 2 && chamber_end > board[1], "the mesh doesn't cover the sensors");
+assert(frame_y < sound_hole[1] - vent[0] / 2 && chamber_end > board[1], "the mesh doesn't cover the sound hole and the slots");
 
 assert(clip_strip[2] <= 1.2, "the clip's strip is too thick");
 assert((clip_strip[0] - gap) / 2 >= 5, "the clip's strip doesn't reach the top bars");
@@ -400,6 +405,7 @@ module fit() {
     ["thickness", layout_t],
     ["cable pads", cable_pads],
     ["tie slots", [for (s = tie_slots) concat(s, tie_slot)]],
+    ["air slots", [for (s = air_slots) concat(s, air_slot)]],
     ["sound hole", sound_hole],
     ["ESD arrays", [for (p = esd_arrays) p[0]]],
     ["microphone", microphone[0]],
@@ -433,15 +439,16 @@ module fit() {
       in_notch() notch_keeper();
     }
   }
-  // Air straight up through the mesh to the microphone and the SHT40
+  // Air straight up through the mesh to the microphone, and through the slots to the SHT40
   intersection() {
     union() {
       translate(sound_hole) translate([0, 0, frame_bottom - 1]) cylinder(d = 0.8, h = -frame_bottom + 1 - eps);
-      translate(sht40[0]) translate([0, 0, frame_bottom - 1]) cylinder(d = sht40_opening, h = -frame_bottom - sensor_drop + 1 - eps);
+      for (s = air_slots) translate([s[0], s[1], frame_bottom - 1]) cylinder(d = air_path, h = cavity - frame_bottom + 1 - eps);
     }
     union() {
       cap();
       mesh_frame();
+      hive_board();
       acoustic_vent();
     }
   }
@@ -484,7 +491,7 @@ module section_cut() {
   color("white") slice() acoustic_vent();
   color("steelblue") slice() hive_cable();
   color("black") slice() cable_tie();
-  color("dimgray") slice() for (p = concat(esd_arrays, [microphone])) translate([0, 0, eps]) box_at(p[0], p[1], board_t + solder_t);
+  color("dimgray") slice() for (p = top_parts) translate([0, 0, eps]) box_at(p[0], p[1], board_t + solder_t);
 }
 
 // Along the gap, through the microphone and the SHT40

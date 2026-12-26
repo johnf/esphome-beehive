@@ -13,7 +13,6 @@ import zipfile
 ROOT = Path(__file__).resolve().parent.parent
 
 CHECKS = {
-    "Depanel boards and edge rail before delivery": "yes",
     "Confirm production file": "yes",
     "Confirm parts placement": "yes",
 }
@@ -23,11 +22,13 @@ SETTINGS = {
         "Colour": "green",
         "Assembly": "Standard, top side",
         "Edge rails/fiducials": "added by JLCPCB, along the top and bottom edges",
+        "Depanel boards and edge rail before delivery": "yes",
         **CHECKS,
     },
     "hive": {
-        "Colour": "any",
-        "Assembly": "Standard, both sides, in a panel of at least 70 × 70 mm",
+        "Colour": "green",
+        "Assembly": "Economic, top side, as a single board",
+        "Tooling holes": "added by JLCPCB",
         **CHECKS,
     },
 }

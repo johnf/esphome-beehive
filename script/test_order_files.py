@@ -171,4 +171,4 @@ class NotesTest(unittest.TestCase):
             "hive", "1", order_files.board_files("hive")[1]
         )
         self.assertIn("| Layers | 2 |", hive)
-        self.assertIn("| Thickness | 1.0 mm |", hive)
+        self.assertIn("| Thickness | 1.6 mm |", hive)

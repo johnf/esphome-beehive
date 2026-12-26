@@ -34,8 +34,11 @@ the ICS-43434 chosen then was listed as obsolete.
   5.0 mm across with a 2.4 mm opening, placed by hand after assembly. The 6.0 mm
   size would fill the 6 mm strip and leave no room for error. A 6 mm circle
   around the hole stays flat solder mask, so another make can fit. The SHT40 is on the
-  underside, reading the air in the gap between the top bars. Mesh across the
-  underside keeps bees off both. The board, the hive cable's joints included,
+  top side, because JLCPCB's cheaper assembly fits parts on one side only (ADR 0007). Its
+  opening faces up, so a hole under it would do nothing. Instead, two 1.2 × 4 mm slots, one
+  each side of it, let air up from the gap between the top bars. Mesh across the
+  underside keeps bees off the slots and the microphone's vent. The board, the hive
+  cable's joints included,
   is conformally coated with an acrylic coating that can be soldered through,
   except over the microphone port and the SHT40.
 
@@ -46,5 +49,7 @@ the ICS-43434 chosen then was listed as obsolete.
   the PDM-to-PCM gain is unknown.
 - The PDM clock, data and their returns over the hive cable, and the
   precautions for it, are [ADR 0012](0012-hive-cable.md).
-- If bees propolise the mesh, the SHT40 reads stale air. It is checked at each
+- The SHT40 reads the air under the cap, which reaches it only through the two slots, so it follows
+  changes in the gap more slowly than it would on the underside. How much more isn't measured.
+- If bees propolise the mesh or the slots, the SHT40 reads stale air. It is checked at each
   inspection, when the board is lifted out, and replaced if it is sealed.

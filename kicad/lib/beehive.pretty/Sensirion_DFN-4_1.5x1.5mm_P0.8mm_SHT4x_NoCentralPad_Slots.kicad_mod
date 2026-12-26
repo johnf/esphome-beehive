@@ -1,0 +1,130 @@
+(footprint "Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad_Slots"
+	(version 20260206)
+	(generator "copperpour")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Sensirion SHT4x, DFN-4, 1.5 x 1.5 mm, no central pad, with a 1.2 x 4 mm air slot on each side. The board needs its own rule area to keep copper out from under the sensor: KiCad's API changes one inside a footprint, so DRC reports a library mismatch.")
+	(property "Reference" "REF**"
+		(at 0 -3.75 0)
+		(layer "F.SilkS")
+		(uuid "dd327f4c-9446-44d7-8549-1345acc18ae9")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad_Slots"
+		(at 0 3.75 0)
+		(layer "F.Fab")
+		(uuid "d0786d8b-6a7f-4466-9249-ee4c9e26b4a3")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "b415a3e7-e5e1-4a84-b843-bb0d53d92a67")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "79405b21-2b2e-497b-84c4-8bcc90070355")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -2.25 -2.75)
+		(end 2.25 2.75)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "B.CrtYd")
+		(uuid "52012127-53ff-45b1-a220-3d2b324e10e4")
+	)
+	(fp_rect (start -1.2 -1) (end 1.2 1) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))
+	(fp_poly
+		(pts
+			(xy -0.75 -0.375) (xy -0.375 -0.75) (xy 0.75 -0.75) (xy 0.75 0.75) (xy -0.75 0.75)
+		)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "3a6047f6-a21c-4bf2-aae2-5358f165e532")
+	)
+	(fp_line (start -0.75 -0.86) (end 0.75 -0.86) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
+	(fp_line (start -0.75 0.86) (end 0.75 0.86) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
+	(fp_poly (pts (xy -1.2 -0.6) (xy -1.48 -0.6) (xy -1.2 -0.88)) (stroke (width 0.12) (type solid)) (fill solid) (layer "F.SilkS"))
+	(pad "" np_thru_hole oval
+		(at 0 -1.9)
+		(size 4 1.2)
+		(drill oval 4 1.2)
+		(layers "*.Cu" "*.Mask")
+		(uuid "e5d9b6a1-27b8-4725-8a04-bbd02c4a9c23")
+	)
+	(pad "" np_thru_hole oval
+		(at 0 1.9)
+		(size 4 1.2)
+		(drill oval 4 1.2)
+		(layers "*.Cu" "*.Mask")
+		(uuid "f9c4cc3c-3a9c-4bb6-9cf0-257b9be4e887")
+	)
+	(pad "1" smd rect
+		(at -0.7 -0.4)
+		(size 0.5 0.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "18a4a510-4d61-4738-b653-3b9a4f0a112c")
+	)
+	(pad "2" smd rect
+		(at -0.7 0.4)
+		(size 0.5 0.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "bd1dea13-c6e5-4286-b2ea-f8ce4d1a31bf")
+	)
+	(pad "3" smd rect
+		(at 0.7 0.4)
+		(size 0.5 0.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "440e7787-3f1e-4ff6-8f6c-da6804abddff")
+	)
+	(pad "4" smd rect
+		(at 0.7 -0.4)
+		(size 0.5 0.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "e3394ccf-8dab-477b-b045-fbecf4bb8936")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/../lib/beehive.3dshapes/Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

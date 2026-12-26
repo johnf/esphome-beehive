@@ -3263,7 +3263,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "beehive:Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad"
+		(property "Footprint" "beehive:Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad_Slots"
 			(at 215.9 50.8 0)
 			(hide yes)
 			(effects
