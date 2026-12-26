@@ -9548,8 +9548,8 @@
 		(uuid "ccb8cd61-7bc3-48e3-9c65-41b985b7154d")
 	)
 	(no_connect
-		(at 322.58 167.64)
-		(uuid "1dfaa909-89ef-4107-8693-e98012fcf5c1")
+		(at 322.58 205.74)
+		(uuid "6b2025dc-fbda-4252-a70b-08414240c60d")
 	)
 	(wire
 		(pts
@@ -12713,13 +12713,13 @@
 	)
 	(wire
 		(pts
-			(xy 322.58 205.74) (xy 320.04 205.74)
+			(xy 322.58 167.64) (xy 320.04 167.64)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "93ccb4ca-ed0d-4bcd-aad0-9552c4eb213f")
+		(uuid "889f1046-f10b-4d58-b305-de8a4c19e85e")
 	)
 	(text "Solar input and charger"
 		(at 20.32 43.18 0)
@@ -13847,14 +13847,14 @@
 		(uuid "fdc60b00-d5dd-497e-9911-37fbba4b4218")
 	)
 	(label "LC_S-"
-		(at 320.04 205.74 180)
+		(at 320.04 167.64 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "409961fc-892e-414d-84d4-8b206cb3873d")
+		(uuid "2f1ef295-c3cb-405d-8175-abd500148562")
 	)
 	(symbol
 		(lib_id "beehive:Screw_Terminal_01x02")

@@ -32,7 +32,8 @@ with about 15 mV of ripple at 40 kHz or more, read off its datasheet's figures.
   all seven lines: E+, E−, S+, S−, and the probes' 3.3 V and two data lines (ADR 0010). S+ and S−
   need low leakage, because it flows through the bridge's roughly 1 kΩ and reads as weight that
   moves with temperature. This part typically leaks about 10 pA at 50 °C, or about a gram. TI
-  guarantees only 10 nA, which is under a kilogram. Rejected:
+  guarantees only 10 nA, which is under a kilogram. S+ and S− share one array, so that what leaks
+  from each is more nearly equal and cancels. Rejected:
   - SRV05-4 arrays, the board's other clamp, on the lines that aren't signal: about US$2 less per
     five boards, but the two parts share a footprint, so a mix-up would quietly spoil the weight.
 - **Input filter:** 100 Ω in series with each of S+ and S−, between the clamp and the NAU7802, then
@@ -49,4 +50,7 @@ with about 15 mV of ripple at 40 kHz or more, read off its datasheet's figures.
   worse with WiFi on than off. If the supply's noise shows, removing the 10 Ω resistor and setting
   `ldo_voltage: 3.0V` changes to the internal regulator without a new board. The regulator must never
   be on with the resistor fitted, because the two supplies would fight.
+- A short between E+ and E− puts about 1 W through the 10 Ω resistor, which is rated for 0.1 W, and
+  burns it out. More resistance would lower AVDD towards its 3.0 V limit, so the build guide warns
+  about it instead, and the resistor is easy to replace.
 - The clamps are an Extended part: about US$7 per five boards, with JLCPCB's US$3 fee.
